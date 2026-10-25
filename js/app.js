@@ -40,8 +40,10 @@
     {
       title: 'Country A strategy', open: true, params: [
         { key: 'allow_strikes', type: 'toggle', label: 'Allow strikes', help: 'A may forfeit all inspections to destroy everything at one facility' },
-        { key: 'intel_confidence', label: 'Intel confidence', min: 0.05, max: 1, step: 0.05, dp: 2, help: 'How much A trusts heat as a guide to B’s materiel. Inspections and strikes are discounted by this; a blockade’s haul is certain' },
-        { key: 'a_temp', label: 'Randomness', min: 0.05, max: 1, step: 0.05, dp: 2, help: 'How often A picks an action other than its best one. Near 0, A almost always takes the best. B knows these odds but not the draw' },
+        { key: 'phi_low', label: 'Low-type confidence ϕL', min: 0.05, max: 1, step: 0.05, dp: 2, help: 'How much a low-intelligence A trusts heat as a guide to B’s materiel. Inspections and strikes are discounted by this; a blockade’s haul is certain' },
+        { key: 'phi_high', label: 'High-type confidence ϕH', min: 0.05, max: 1, step: 0.05, dp: 2, help: 'The same for a high-intelligence A' },
+        { key: 'prior_high', label: 'Prior Pr(high type)', min: 0, max: 1, step: 0.05, dp: 2, help: 'q₁: B’s starting belief that A is the high type. Also the odds used when the type is drawn at random' },
+        { key: 'a_temp', label: 'Randomness', min: 0, max: 1, step: 0.05, dp: 2, help: 'How often A picks an action other than its best one. At 0, A always takes the best and splits ties evenly, as in the report' },
       ],
     },
     {
@@ -73,6 +75,8 @@
     return el;
   };
   const maxRound = () => sim.params.rounds;
+  // The last playable round: earlier than maxRound() if B breaks out first
+  const lastRound = () => sim.end_round ?? maxRound();
   const solvedRound = () => sim.history.length - 1;
 
   // ---------- setup form ----------
@@ -117,11 +121,15 @@
 
     setForm(Object.assign({}, S.DEFAULTS), S.randomStockpile(S.DEFAULTS.seed));
 
-    $('setup-form').addEventListener('input', (e) => {
+    const onInput = (e) => {
       if (e.target.type === 'range') syncRange(e.target);
       updateStockTotal();
+      updateTypeLabels();
       scheduleApply();
-    });
+    };
+    // The sliders sit in their own panel lower on the page, outside the setup form
+    $('setup-form').addEventListener('input', onInput);
+    $('params-panel').addEventListener('input', onInput);
     $('setup-form').addEventListener('submit', (e) => {
       e.preventDefault();
       applyForm();
@@ -155,11 +163,18 @@
       syncRange(el);
     });
     $('p-seed').value = params.seed;
+    document.querySelector(`input[name="a_type"][value="${params.a_type}"]`).checked = true;
+    $('p-b_belief').value = params.b_belief;
     readStockInputs(stock);
     updateStockTotal();
+    updateTypeLabels();
   }
   function readForm() {
-    const params = { seed: parseInt($('p-seed').value, 10) || 0 };
+    const params = {
+      seed: parseInt($('p-seed').value, 10) || 0,
+      a_type: document.querySelector('input[name="a_type"]:checked').value,
+      b_belief: $('p-b_belief').value,
+    };
     PARAM_DEFS.forEach((p) => {
       const el = $(`p-${p.key}`);
       params[p.key] = p.type === 'toggle' ? (el.checked ? 1 : 0) : parseFloat(el.value);
@@ -167,6 +182,12 @@
     const stock = [];
     for (let i = 1; i <= N; i++) stock.push(Math.max(0, parseFloat($(`stock-${i}`).value) || 0));
     return { params, stock };
+  }
+  // Show the current confidence values on the type buttons
+  function updateTypeLabels() {
+    $('type-phi-L').textContent = `ϕ ${fmt(parseFloat($('p-phi_low').value), 2)}`;
+    $('type-phi-H').textContent = `ϕ ${fmt(parseFloat($('p-phi_high').value), 2)}`;
+    $('type-phi-random').textContent = `${fmt(parseFloat($('p-prior_high').value) * 100, 0)}% high`;
   }
   function updateStockTotal() {
     $('stock-total').textContent = `${fmt(sum(readForm().stock), 0)} units`;
@@ -203,7 +224,7 @@
   async function runSolves() {
     showOverlay(true);
     try {
-      while (solvedRound() < solveTarget) {
+      while (solvedRound() < Math.min(solveTarget, lastRound())) {
         const current = sim;
         $('map-overlay-text').textContent = `Solving round ${solvedRound() + 1}…`;
         await S.stepSim(current);
@@ -225,7 +246,7 @@
   async function goTo(r) {
     if (!sim) return;
     const current = sim;
-    r = Math.max(0, Math.min(maxRound(), r));
+    r = Math.max(0, Math.min(lastRound(), r));
     if (r > solvedRound()) {
       await ensureSolved(r);
       // A reset while waiting starts its own navigation
@@ -238,7 +259,7 @@
 
   function togglePlay() { playing ? stopPlay() : startPlay(); }
   function startPlay() {
-    if (view >= maxRound()) view = 0;
+    if (view >= lastRound()) view = 0;
     playing = true;
     updatePlayButton();
     tick();
@@ -247,7 +268,7 @@
     if (!playing) return;
     await goTo(view + 1);
     if (!playing) return;
-    if (view >= maxRound()) { stopPlay(); return; }
+    if (view >= lastRound()) { stopPlay(); return; }
     playTimer = setTimeout(tick, parseInt($('speed').value, 10));
   }
   function stopPlay() {
@@ -442,6 +463,8 @@
     svg('line', { class: 'ship-gun', x1: 108, y1: -24, x2: 136, y2: -30 }, ship);
   }
 
+  const typeName = (t) => (t === 'H' ? 'high' : 'low');
+
   function isStruck(st, i) {
     return !!st.strike && st.strike.kind === 'facility' && st.strike.id === i;
   }
@@ -492,7 +515,7 @@
     }
     if (ev) {
       const kp = ev.kind_probs, pct = (x) => `${fmt(x * 100, 0)}%`;
-      badges.innerHTML += `<p class="a-why">Confidence-weighted, A expected ${fmt(ev.inspect, 1)} from its best inspection` +
+      badges.innerHTML += `<p class="a-why">A is the <b>${typeName(st.a_type)}</b> type (ϕ ${fmt(ev.phi, 2)}). Confidence-weighted, A expected ${fmt(ev.inspect, 1)} from its best inspection` +
         (ev.best_strike ? `, ${fmt(ev.best_strike.value, 1)} from striking ${strikeName(ev.best_strike)}` : '') +
         `, and a certain ${fmt(sim.params.import_amount * S.IMPORT_NODES.length, 1)} from a blockade. ` +
         `Odds: inspect ${pct(kp.inspect)} · strike ${pct(kp.facility)} · blockade ${pct(kp.blockade)}; this exact pick ${pct(ev.choice_prob)}</p>`;
@@ -500,7 +523,12 @@
     const flows = st.flows.length ? st.flows.map((f) => `${f.from}→${f.to} ${fmt(f.amount, 1)}`).join(' · ') : '—';
     const po = st.posture, p = sim.params;
     const mood = po.need <= 0 ? 'Broken out' : po.on_schedule >= 1 ? 'On schedule' : po.on_schedule <= 0 ? 'Desperate' : 'Pressing';
+    const bl = st.belief, pct = (x) => `${fmt(x * 100, 0)}%`;
+    const beliefText = p.b_belief === 'known' ? `Told A is ${typeName(st.a_type)}`
+      : p.b_belief === 'prior' ? `Pr(high) stays ${pct(bl.q)}`
+      : `Pr(high) ${pct(bl.q)} → ${pct(bl.q_next)} after seeing A’s action (likelihood low ${pct(bl.like_low)} · high ${pct(bl.like_high)})`;
     b.innerHTML = `
+      <dt>Belief</dt><dd>${beliefText}</dd>
       <dt>Posture</dt><dd>${mood} · threats weighted ×${fmt(po.gamma, 2)} · needs ${fmt(po.need, 0)} in ${po.rounds_left} round${po.rounds_left === 1 ? '' : 's'} (${fmt(po.required_pace, 0)}/round, ${fmt(po.urgency * 100, 0)}% of top pace)</dd>
       <dt>Imports</dt><dd>${listNodes(st.imports, 1, 0.05)}</dd>
       <dt>Open research</dt><dd>${listNodes(st.n_open)}</dd>
@@ -701,6 +729,7 @@
     renderCharts();
 
     $('top-round').textContent = view;
+    $('type-chip-text').textContent = `A: ${typeName(sim.type)} type${sim.params.a_type === 'random' ? ' (drawn)' : ''}`;
     $('scrub-value').textContent = view;
     const sc = $('scrubber');
     sc.value = view;
@@ -717,10 +746,11 @@
         : st.strike
         ? `Round ${view} of ${R} · Country A strikes ${strikeName(st.strike)} instead of inspecting`
         : `Round ${view} of ${R} · Country A inspects ${insp.map((i) => 'F' + i).join(', ')}`;
+    if (view > 0 && view === sim.end_round) $('round-caption').textContent += ' · B breaks out, game over';
 
     $('btn-prev').disabled = view === 0;
     $('btn-reset').disabled = view === 0;
-    const atEnd = view >= R;
+    const atEnd = view >= lastRound();
     $('btn-next').disabled = atEnd;
     $('next-label').textContent = atEnd ? 'Done' : view < solvedRound() ? 'Next' : 'Step';
     $('btn-next').title = view < solvedRound() ? 'Next round (→)' : 'Solve the next round (→)';

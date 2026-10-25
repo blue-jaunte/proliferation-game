@@ -5,7 +5,10 @@
  *   Country A estimates where B's materiel is from heat, values each of its pure actions
  *   (inspect any 3 facilities, strike one facility, or blockade the ports) by the materiel it
  *   expects to remove or deny, and picks one with a logit (softmax) rule.
- *   Country B knows A's resulting probabilities (not the draw) and solves a linear program
+ *   A has a private type, low or high confidence phi, fixed for the game. B knows both types'
+ *   policies but not which one A is, so it plans against their mix weighted by its belief and
+ *   updates that belief by Bayes' rule once it sees A's action.
+ *   Country B takes those predicted probabilities (not the draw) and solves a linear program
  *   (HiGHS compiled to WebAssembly) to split each facility's stock between open research, covert
  *   research, idle storage and transport. It prices the heat its research creates and gets more
  *   desperate as the deadline nears.
@@ -45,13 +48,18 @@
     penalty_idle: 0.60,
     v_material: 2.5,
     heat_aversion: 0.05,
-    intel_confidence: 0.2,
+    // Country A's private type (report section 3): its confidence in heat-based estimates
+    a_type: 'random',           // 'L', 'H', or 'random' (drawn once per game from the prior)
+    phi_low: 0.2,
+    phi_high: 0.7,
+    prior_high: 0.5,            // q_1 = Pr(type H)
+    b_belief: 'bayes',          // 'known' (B is told), 'prior' (B keeps q_1), 'bayes' (B updates q_t)
     risk_aversion: 1.0,
     comfort: 0.5,
     cooling_rate: 0.55,
     breakout_goal: 1000,
     allow_strikes: 1,
-    a_temp: 0.25,
+    a_temp: 0,
     seed: 42,
   };
   // Heat from one unit of covert research, relative to one unit of open research
@@ -83,8 +91,14 @@
   function createSim(params, initialStock) {
     const p = Object.assign({}, DEFAULTS, params);
     const m0 = initialStock.map((x) => Math.max(0, +x || 0));
+    // Nature draws A's type once, from its own stream so the draw doesn't shift A's later picks
+    const type = p.a_type === 'L' || p.a_type === 'H' ? p.a_type
+      : (makeRng((p.seed * 104729 + 3) >>> 0)() < p.prior_high ? 'H' : 'L');
     return {
       params: p,
+      type,
+      // B's probability that A is the high type, at the start of the next round
+      q: p.b_belief === 'known' ? (type === 'H' ? 1 : 0) : p.prior_high,
       // Random stream for Country A's draws, seeded separately from the stockpile.
       rng: makeRng((p.seed * 7919 + 17) >>> 0),
       curr_m: m0.slice(),
@@ -93,6 +107,7 @@
       cum_s: 0,
       cum_d: 0,
       cum_b: 0,
+      end_round: null,          // set when B reaches the breakout goal, which ends the game
       history: [{
         round: 0,
         m: m0.slice(),
@@ -112,6 +127,8 @@
         blockade: false,
         blocked: 0,
         a_eval: null,
+        a_type: type,
+        belief: null,
         destroyed: 0,
         cum_destroyed: 0,
         cum_blocked: 0,
@@ -155,27 +172,31 @@
   //   strike facility j:        phi * m_hat_j
   //   blockade:                 the imports it stops, which is certain
   // A picks action a with probability proportional to exp(V(a) / (a_temp * max V)); as a_temp
-  // goes to 0 it always takes the single best action.
-  function assessA(sim) {
+  // goes to 0 it always takes the single best action, splitting ties evenly (the report's rule).
+  // phi is the confidence of the type being evaluated: phi_low or phi_high.
+  function assessA(sim, phi) {
     const p = sim.params, h = sim.curr_h;
     const M = sum(sim.curr_m);
     const H = sum(h);
     const m_hat = h.map((x) => (H > 1e-6 ? M * x / H : M / N));
-    const phi = p.intel_confidence;
 
     const actions = TRIPLES.map((S) => ({ kind: 'inspect', set: S, value: phi * p.penalty_idle * sum(S.map((i) => m_hat[i])) }));
     if (p.allow_strikes) m_hat.forEach((m, j) => actions.push({ kind: 'facility', id: j + 1, value: phi * m }));
     actions.push({ kind: 'blockade', value: p.import_amount * IMPORT_NODES.length });
     const probs = softmax(actions.map((a) => a.value), p.a_temp);
     actions.forEach((a, k) => { a.prob = probs[k]; });
+    return { m_hat, actions };
+  }
 
-    // What B plans against: each facility's chance of being inspected or struck this round
+  // What B plans against: each facility's chance of being inspected or struck this round,
+  // under B's predicted action distribution
+  function marginals(actions, probs) {
     const pi = zeros(), atk = zeros();
-    actions.forEach((a) => {
-      if (a.kind === 'inspect') a.set.forEach((i) => { pi[i] += a.prob; });
-      else if (a.kind === 'facility') atk[a.id - 1] += a.prob;
+    actions.forEach((a, k) => {
+      if (a.kind === 'inspect') a.set.forEach((i) => { pi[i] += probs[k]; });
+      else if (a.kind === 'facility') atk[a.id - 1] += probs[k];
     });
-    return { m_hat, actions, pi, atk };
+    return { pi, atk };
   }
 
   // ---- Country B: one linear program per round (CPLEX LP format, read by HiGHS) ----
@@ -264,12 +285,29 @@
   async function stepSim(sim) {
     const p = sim.params;
     const t = sim.history.length;
-    if (t > p.rounds) return null;
+    if (t > p.rounds || sim.end_round) return null;
     const { curr_m, curr_h } = sim;
 
-    // Country A draws one action from its mixed strategy
-    const { m_hat, actions, pi, atk } = assessA(sim);
-    const choice = actions[sample(actions.map((a) => a.prob), sim.rng)];
+    // Both types' policies are common knowledge; both list the same actions in the same order
+    const low = assessA(sim, p.phi_low);
+    const high = assessA(sim, p.phi_high);
+    const { m_hat, actions } = sim.type === 'H' ? high : low;
+    const pL = low.actions.map((a) => a.prob), pH = high.actions.map((a) => a.prob);
+    // B can't see A's type, so it plans against the belief-weighted mix of the two policies
+    const q = sim.q;
+    const predicted = pL.map((x, k) => (1 - q) * x + q * pH[k]);
+    const { pi, atk } = marginals(actions, predicted);
+
+    // Country A draws one action from its own type's policy
+    const choiceIdx = sample(actions.map((a) => a.prob), sim.rng);
+    const choice = actions[choiceIdx];
+    // After seeing the action, B updates its belief by Bayes' rule (pre-action state likelihoods)
+    let qNext = q;
+    if (p.b_belief === 'bayes') {
+      const denom = (1 - q) * pL[choiceIdx] + q * pH[choiceIdx];
+      if (denom > 1e-300) qNext = q * pH[choiceIdx] / denom;
+    }
+    sim.q = qNext;
     const insp = zeros();
     if (choice.kind === 'inspect') choice.set.forEach((i) => { insp[i] = 1; });
     const strike = choice.kind === 'facility' ? { kind: 'facility', id: choice.id } : null;
@@ -349,6 +387,8 @@
     sim.cum_s += seized;
     sim.cum_d += destroyed;
     sim.cum_b += blocked;
+    // The game ends once cumulative progress reaches the breakout goal (C >= G)
+    if (sim.cum_p >= p.breakout_goal) sim.end_round = t;
 
     const bestBy = (kind) => actions.filter((a) => a.kind === kind).reduce((b, a) => (!b || a.value > b.value ? a : b), null);
     const kindProb = (kind) => sum(actions.filter((a) => a.kind === kind).map((a) => a.prob));
@@ -372,7 +412,10 @@
         inspect: bestBy('inspect').value, best_strike: bestBy('facility'), m_hat,
         kind_probs: { inspect: kindProb('inspect'), facility: kindProb('facility'), blockade: kindProb('blockade') },
         choice_prob: choice.prob,
+        phi: sim.type === 'H' ? p.phi_high : p.phi_low,
       },
+      a_type: sim.type,
+      belief: { q, q_next: qNext, like_low: pL[choiceIdx], like_high: pH[choiceIdx] },
       destroyed,
       cum_destroyed: sim.cum_d,
       cum_blocked: sim.cum_b,

@@ -43,6 +43,7 @@
       </div>
     </div>
     <div class="topbar-right">
+      <span class="chip chip-type"><span class="chip-text" id="type-chip-text">A: low type</span></span>
       <span class="chip" id="solver-chip" role="status" aria-live="polite"><span class="dot"></span><span class="chip-text">Loading solver…</span></span>
       <span class="round-pill" aria-live="polite"><span class="label">Round</span> <b id="top-round">0</b><span class="muted">/<span id="top-rounds">20</span></span></span>
     </div>
@@ -56,6 +57,22 @@
       </div>
 
       <form id="setup-form" novalidate>
+        <fieldset class="group">
+          <legend>Country A type</legend>
+          <div class="segmented" role="radiogroup" aria-label="Country A type">
+            <label><input type="radio" name="a_type" value="L"><span>Low<small id="type-phi-L">ϕ 0.20</small></span></label>
+            <label><input type="radio" name="a_type" value="H"><span>High<small id="type-phi-H">ϕ 0.70</small></span></label>
+            <label><input type="radio" name="a_type" value="random"><span>Random<small id="type-phi-random">50% high</small></span></label>
+          </div>
+          <p class="hint">A’s private intelligence capability, fixed for the whole game. Random draws it from the prior using the seed.</p>
+          <label for="p-b_belief" class="select-label">Country B</label>
+          <select id="p-b_belief" name="b_belief" class="select">
+            <option value="bayes">Updates its belief from A’s actions</option>
+            <option value="prior">Keeps the prior belief</option>
+            <option value="known">Is told A’s type</option>
+          </select>
+        </fieldset>
+
         <fieldset class="group">
           <legend>Initial stockpile <span class="legend-meta" id="stock-total">200 units</span></legend>
           <div class="stock-grid" id="stock-grid"></div>
@@ -71,12 +88,10 @@
           </div>
         </fieldset>
 
-        <div id="param-groups"></div>
-
         <button type="submit" class="btn btn-primary btn-block" id="btn-apply">
           <svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg>Restart from round 0
         </button>
-        <p class="hint">Changes apply as you make them: the game is re-run up to the round you're viewing. Each round is solved live in your browser.</p>
+        <p class="hint">Changes apply as you make them: the game is re-run up to the round you're viewing. Each round is solved live in your browser. Model parameters are at the bottom of the page.</p>
       </form>
     </aside>
 
@@ -255,6 +270,14 @@
           <tbody id="table-body"></tbody>
         </table>
       </div>
+    </section>
+
+    <!-- ===================== PARAMETERS ===================== -->
+    <section class="panel params" id="params-panel" aria-labelledby="params-title">
+      <div class="panel-head">
+        <h2 id="params-title">Model parameters</h2>
+      </div>
+      <div id="param-groups" class="param-groups"></div>
     </section>
   </main>
 
