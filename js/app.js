@@ -14,7 +14,7 @@
         { key: 'heat_aversion', label: 'Heat aversion', min: 0, max: 0.5, step: 0.01, dp: 2, help: 'Each unit of heat B creates costs this many units of next round’s materiel value' },
         { key: 'c_trans', label: 'Transport cost', min: 0.01, max: 1, step: 0.01, dp: 2 },
         { key: 'import_amount', label: 'Imports per port', min: 0, max: 10, step: 1, dp: 0, help: 'Arrives each round at each of the port facilities 1–3' },
-        { key: 'budget', label: 'Budget', min: 10, max: 300, step: 5, dp: 0, help: 'Max materiel B can put into research (open + covert) per round, across all facilities' },
+        { key: 'budget', label: 'Budget', min: 10, max: 300, step: 1, dp: 0, help: 'Max materiel B can put into research (open + covert) per round, across all facilities' },
       ],
     },
     {

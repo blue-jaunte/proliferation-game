@@ -38,7 +38,7 @@
 
   const DEFAULTS = {
     rounds: 20,
-    budget: 80,
+    budget: 62,                 // calibrated so about half of games end in breakout
     import_amount: 5,           // per port, per round
     c_trans: 0.10,
     alpha_open: 1.0,
@@ -64,6 +64,8 @@
   };
   // Heat from one unit of covert research, relative to one unit of open research
   const HEAT_COVERT = 0.15;
+  // Progress B plans beyond the goal, so solver tolerance can't leave it just short (see stepSim)
+  const NEED_MARGIN = 0.01;
 
   // Seeded PRNG (mulberry32). Not bit-identical to numpy, but deterministic per seed.
   function makeRng(seed) {
@@ -330,7 +332,10 @@
     const gamma = 1 + (p.risk_aversion - 1) * clamp((1 - urgency) / (1 - comfort), 0, 1);
     const inflate = (x) => Math.min(1, gamma * x);
 
-    const result = await solveLP(buildLP(p, curr_m, pi.map(inflate), atk.map(inflate), { v, heatCost, need }));
+    // B aims a hair past the goal: with the cap at exactly `need`, solver tolerance could leave
+    // progress a few millionths short, and the leftover gap is too small for B to bother closing.
+    const target = need > 0 ? need + NEED_MARGIN : 0;
+    const result = await solveLP(buildLP(p, curr_m, pi.map(inflate), atk.map(inflate), { v, heatCost, need: target }));
     if (result.Status !== 'Optimal') throw new Error(`Round ${t}: solver returned "${result.Status}"`);
     const col = (name) => (result.Columns[name] ? result.Columns[name].Primal : 0);
     const clean = (x) => (Math.abs(x) < 1e-9 ? 0 : x);
