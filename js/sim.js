@@ -38,7 +38,7 @@
 
   const DEFAULTS = {
     rounds: 20,
-    budget: 62,                 // calibrated so about half of games end in breakout
+    budget: 58,                 // calibrated so about half of games end in breakout
     import_amount: 5,           // per port, per round
     c_trans: 0.10,
     alpha_open: 1.0,
