@@ -43,7 +43,7 @@
         { key: 'phi_low', label: 'Low-type confidence ϕL', min: 0.05, max: 1, step: 0.05, dp: 2, help: 'How much a low-intelligence A trusts heat as a guide to B’s materiel. Inspections and strikes are discounted by this; a blockade’s haul is certain' },
         { key: 'phi_high', label: 'High-type confidence ϕH', min: 0.05, max: 1, step: 0.05, dp: 2, help: 'The same for a high-intelligence A' },
         { key: 'prior_high', label: 'Prior Pr(high type)', min: 0, max: 1, step: 0.05, dp: 2, help: 'q₁: B’s starting belief that A is the high type. Also the odds used when the type is drawn at random' },
-        { key: 'a_temp', label: 'Randomness', min: 0, max: 1, step: 0.05, dp: 2, help: 'How often A picks an action other than its best one. At 0, A always takes the best and splits ties evenly, as in the report' },
+        { key: 'zeta', label: 'Mode randomness ζ', min: 0, max: 30, step: 0.5, dp: 1, help: 'A picks inspect, strike or blockade with odds ∝ exp(best score / ζ), then that mode’s best target. Larger ζ hides A’s type longer; 0 = always the best mode' },
       ],
     },
     {

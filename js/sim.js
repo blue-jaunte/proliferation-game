@@ -4,7 +4,8 @@
  * Each round:
  *   Country A estimates where B's materiel is from heat, values each of its pure actions
  *   (inspect any 3 facilities, strike one facility, or blockade the ports) by the materiel it
- *   expects to remove or deny, and picks one with a logit (softmax) rule.
+ *   expects to remove or deny, picks an enforcement mode with a logit (softmax) rule over each
+ *   mode's best score, then takes that mode's best target.
  *   A has a private type, low or high confidence phi, fixed for the game. B knows both types'
  *   policies but not which one A is, so it plans against their mix weighted by its belief and
  *   updates that belief by Bayes' rule once it sees A's action.
@@ -38,7 +39,7 @@
 
   const DEFAULTS = {
     rounds: 20,
-    budget: 58,                 // calibrated so about half of games end in breakout
+    budget: 80,                 // report default; about half of games break out at zeta = 10
     import_amount: 5,           // per port, per round
     c_trans: 0.10,
     alpha_open: 1.0,
@@ -59,7 +60,7 @@
     cooling_rate: 0.55,
     breakout_goal: 1000,
     allow_strikes: 1,
-    a_temp: 0,
+    zeta: 10,                   // mode temperature ζ in score units; 0 = always the best mode
     seed: 42,
   };
   // Heat from one unit of covert research, relative to one unit of open research
@@ -146,15 +147,21 @@
     };
   }
 
-  // Softmax with temperature relative to the largest value, so `temp` is scale-free:
-  // an option worth (1 - temp) of the best one gets weight e^-1 relative to it.
-  function softmax(values, temp) {
+  // Softmax with temperature `zeta` in the values' own units. At zeta = 0 it puts equal weight
+  // on the values tied for best.
+  function softmax(values, zeta) {
     const vmax = Math.max(...values);
-    const T = Math.max(1e-6, temp * Math.max(vmax, 1e-6));
-    const w = values.map((v) => Math.exp((v - vmax) / T));
+    if (!(zeta > 0)) {
+      const best = values.map((v) => (isBest(v, vmax) ? 1 : 0));
+      const n = sum(best);
+      return best.map((b) => b / n);
+    }
+    const w = values.map((v) => Math.exp((v - vmax) / zeta));
     const tot = sum(w);
     return w.map((x) => x / tot);
   }
+  // Equal to the best value up to floating-point error
+  const isBest = (v, vmax) => v >= vmax - 1e-9 * Math.max(1, Math.abs(vmax));
 
   function sample(probs, rng) {
     let r = rng();
@@ -173,9 +180,12 @@
   //   inspect S (3 facilities): phi * delta_idle * sum_{i in S} m_hat_i
   //   strike facility j:        phi * m_hat_j
   //   blockade:                 the imports it stops, which is certain
-  // A picks action a with probability proportional to exp(V(a) / (a_temp * max V)); as a_temp
-  // goes to 0 it always takes the single best action, splitting ties evenly (the report's rule).
-  // phi is the confidence of the type being evaluated: phi_low or phi_high.
+  // A first picks a mode r (inspect, strike, blockade) with probability proportional to
+  // exp(U(r) / zeta), where U(r) is the mode's best score, then splits that probability evenly
+  // over the mode's best targets (report eqs. 2-3). Choosing the mode first keeps inspection from
+  // being favored just because it has 120 possible target sets. At zeta = 0 A always takes its
+  // best mode. phi is the confidence of the type being evaluated: phi_low or phi_high.
+  // Both types share the same best targets, so only the mode carries information about the type.
   function assessA(sim, phi) {
     const p = sim.params, h = sim.curr_h;
     const M = sum(sim.curr_m);
@@ -185,8 +195,14 @@
     const actions = TRIPLES.map((S) => ({ kind: 'inspect', set: S, value: phi * p.penalty_idle * sum(S.map((i) => m_hat[i])) }));
     if (p.allow_strikes) m_hat.forEach((m, j) => actions.push({ kind: 'facility', id: j + 1, value: phi * m }));
     actions.push({ kind: 'blockade', value: p.import_amount * IMPORT_NODES.length });
-    const probs = softmax(actions.map((a) => a.value), p.a_temp);
-    actions.forEach((a, k) => { a.prob = probs[k]; });
+    const modes = ['inspect', 'facility', 'blockade'].filter((kind) => actions.some((a) => a.kind === kind));
+    const best = modes.map((kind) => Math.max(...actions.filter((a) => a.kind === kind).map((a) => a.value)));
+    const modeProbs = softmax(best, p.zeta);
+    actions.forEach((a) => { a.prob = 0; });
+    modes.forEach((kind, r) => {
+      const targets = actions.filter((a) => a.kind === kind && isBest(a.value, best[r]));
+      targets.forEach((a) => { a.prob = modeProbs[r] / targets.length; });
+    });
     return { m_hat, actions };
   }
 
