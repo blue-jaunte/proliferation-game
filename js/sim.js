@@ -62,7 +62,13 @@
     allow_strikes: 1,
     zeta: 10,                   // mode temperature ζ in score units; 0 = always the best mode
     seed: 42,
+    // Workshop 2 experiments (each matches a branch of the Python testbed, wargame/)
+    a_policy: 'heat',           // 'heat' (report), 'corrected', 'stage_eq', 'doctrine_game', 'doctrine_round'
+    b_posture: 'baseline',      // 'baseline' (report), 'rush', 'stealth', 'cautious', 'stash_surge'
   };
+  // Fictitious-play equilibrium of the doctrine game (fictitious-play branch): A commits to
+  // 'always inspect' with this probability, otherwise to 'always strike'
+  const DOCTRINE_INSPECT = 0.29;
   // Heat from one unit of covert research, relative to one unit of open research
   const HEAT_COVERT = 0.15;
   // Progress B plans beyond the goal, so solver tolerance can't leave it just short (see stepSim)
@@ -104,6 +110,8 @@
       q: p.b_belief === 'known' ? (type === 'H' ? 1 : 0) : p.prior_high,
       // Random stream for Country A's draws, seeded separately from the stockpile.
       rng: makeRng((p.seed * 7919 + 17) >>> 0),
+      // doctrine_game: A draws its doctrine once per game, from its own stream
+      doctrine: makeRng((p.seed * 15485863 + 29) >>> 0)() < DOCTRINE_INSPECT ? 'inspect' : 'facility',
       curr_m: m0.slice(),
       curr_h: zeros(),
       cum_p: 0,
@@ -248,7 +256,7 @@
    * stock if i is inspected: kept with probability 1 - atk_j - pi_i d_idle.
    * pi and atk are A's probabilities, already inflated by B's caution.
    */
-  function buildLP(p, m, pi, atk, { v, heatCost, need }) {
+  function buildLP(p, m, pi, atk, { v, heatCost, need, openCap }) {
     const obj = [[1, 'Q']];
     const prog = [[1, 'Q']];
     const bud = [];
@@ -269,6 +277,9 @@
     }
     cons.push(`budget: ${terms(bud)} <= ${num(p.budget)}`);
     cons.push(`progress: ${terms(prog)} <= 0`);
+    if (openCap !== undefined) {
+      cons.push(`opencap: ${terms(Array.from({ length: N }, (_, k) => [1, `o_${k + 1}`]))} <= ${num(Math.max(0, openCap))}`);
+    }
     return `Maximize\n obj: ${terms(obj)}\nSubject To\n ${cons.join('\n ')}\n` +
       `Bounds\n Q <= ${num(Math.max(0, need))}\nEnd\n`;
   }
@@ -299,6 +310,159 @@
     }
   }
 
+
+  // ---- Workshop 2: other policies for Country A ----
+  // Each returns A's probabilities over the same 131 actions as assessA. B does not know A has
+  // switched: it still predicts A with the report's heat rule.
+
+  // Heat rule scores and probabilities on a given stock estimate
+  function assessOn(sim, phi, est) {
+    const saved = sim.curr_h;
+    const total = sum(est);
+    // assessA reads heat; feed it the estimate as "heat" so m_hat = M * est / sum(est) = est
+    sim.curr_h = total > 1e-9 ? est.map((x) => x * sum(sim.curr_m) / total) : est;
+    const out = assessA(sim, phi);
+    sim.curr_h = saved;
+    return out;
+  }
+
+  // corrected (exploration-trap branch): heat decays at a known rate, so last round's research
+  // at i is h_i(now) - lambda * h_i(before). The rest of the stock is hidden; spread it evenly.
+  function correctedEstimate(sim) {
+    const lam = sim.params.cooling_rate;
+    const prev = sim.history[sim.history.length - 1].h;
+    const r = sim.curr_h.map((h, i) => Math.max(0, h - lam * prev[i]));
+    const hidden = Math.max(0, sum(sim.curr_m) - sum(r));
+    return r.map((x) => x + hidden / N);
+  }
+
+  // stage_eq (stage-game branch): the minimax mix of one round, solved as one LP (B's round LP
+  // replaced by its dual), for A's heat estimate of the stock. Assumes the progress cap is slack.
+  function stageLP(p, m, t) {
+    const T = p.rounds;
+    const worth = (round) => p.v_material * Math.max(0, T - round) / Math.max(1, T - 1);
+    const v = worth(t), kappa = p.heat_aversion * worth(t + 1);
+    const ao = p.alpha_open, ak = p.alpha_covert, dO = p.penalty_open, dK = p.penalty_covert, dS = p.penalty_idle;
+    const I = p.import_amount * IMPORT_NODES.length;
+    const obj = [[-v * I, 'beta'], [p.budget, 'mu']];
+    for (let i = 1; i <= N; i++) obj.push([m[i - 1], `lam_${i}`]);
+    const rows = [];
+    let k = 0;
+    // lambda_i (+ mu) >= const + coef . x
+    const dual = (cnst, cPi, cA, i, withMu) => {
+      const lst = [];
+      for (const [j, c] of cPi) lst.push([c, `pi_${j}`]);
+      for (const [j, c] of cA) lst.push([c, `a_${j}`]);
+      lst.push([-1, `lam_${i}`]);
+      if (withMu) lst.push([-1, 'mu']);
+      rows.push(`d${k++}: ${terms(lst)} <= ${cnst > 0 ? '-' : ''}${num(cnst)}`);
+    };
+    for (let i = 1; i <= N; i++) {
+      dual(ao + v - kappa, [[i, -ao - v * dO]], [[i, -ao - v]], i, true);
+      dual(ak + v - kappa * HEAT_COVERT, [[i, -v * dK]], [[i, -ak - v]], i, true);
+      dual(v, [[i, -v * dS]], [[i, -v]], i, false);
+      NEIGHBORS[i].forEach((w) => dual(v - p.c_trans, [[w, -v * dS]], [[i, -v]], i, false));
+      rows.push(`cap_${i}: + 1 pi_${i} - 1 PI <= 0`);
+    }
+    const piSum = [], aSum = [];
+    for (let i = 1; i <= N; i++) { piSum.push([1, `pi_${i}`]); aSum.push([1, `a_${i}`]); }
+    rows.push(`total: + 1 PI + 1 PS + 1 beta = 1`);
+    rows.push(`insp: ${terms(piSum)} - 3 PI = 0`);
+    rows.push(`strk: ${terms(aSum)} - 1 PS = 0`);
+    const bounds = [];
+    for (let i = 1; i <= N; i++) bounds.push(` lam_${i} free`);
+    if (!p.allow_strikes) { for (let i = 1; i <= N; i++) bounds.push(` a_${i} = 0`); bounds.push(' PS = 0'); }
+    return `Minimize\n obj: ${terms(obj)}\nSubject To\n ${rows.join('\n ')}\nBounds\n${bounds.join('\n')}\nEnd\n`;
+  }
+
+  // A distribution over 3-facility sets with inclusion probabilities w (summing to 3), by
+  // systematic sampling. Returns a Map from 'a,b,c' (0-based, sorted) to probability.
+  function tripleProbs(w) {
+    const cum = [0];
+    w.forEach((x) => cum.push(cum[cum.length - 1] + x));
+    const frac = (x) => x - Math.floor(x);
+    const cuts = [0, 1];
+    cum.forEach((x) => { const f = frac(x); if (f > 1e-12 && f < 1 - 1e-12) cuts.push(f); });
+    cuts.sort((a, b) => a - b);
+    const out = new Map();
+    for (let c = 0; c + 1 < cuts.length; c++) {
+      const lo = cuts[c], hi = cuts[c + 1];
+      if (hi - lo < 1e-15) continue;
+      const u = (lo + hi) / 2;
+      const chosen = new Set();
+      for (let k = 0; k < 3; k++) {
+        let i = 0;
+        while (i < N && !(cum[i] <= u + k && u + k < cum[i + 1])) i++;
+        if (i < N) chosen.add(i);
+      }
+      if (chosen.size === 3) {
+        const key = [...chosen].sort((a, b) => a - b).join(',');
+        out.set(key, (out.get(key) || 0) + hi - lo);
+      }
+    }
+    const tot = [...out.values()].reduce((s, x) => s + x, 0);
+    out.forEach((x, key) => out.set(key, x / tot));
+    return out;
+  }
+
+  async function stageEquilibriumProbs(sim, actions, m_hat, t) {
+    const p = sim.params;
+    const res = await solveLP(stageLP(p, m_hat, t));
+    if (res.Status !== 'Optimal') throw new Error(`Round ${t}: stage LP returned "${res.Status}"`);
+    const col = (name) => Math.max(0, res.Columns[name] ? res.Columns[name].Primal : 0);
+    const PI = col('PI'), PS = col('PS'), beta = col('beta');
+    const pi = Array.from({ length: N }, (_, i) => col(`pi_${i + 1}`));
+    let tp = new Map();
+    if (PI > 1e-12) {
+      const w = pi.map((x) => Math.min(1, x / PI));
+      const scale = 3 / sum(w);
+      tp = tripleProbs(w.map((x) => x * scale));
+    }
+    const probs = actions.map((a) => {
+      if (a.kind === 'inspect') return PI * (tp.get(a.set.join(',')) || 0);
+      if (a.kind === 'facility') return col(`a_${a.id}`);
+      return beta;
+    });
+    const tot = sum(probs);
+    return { probs: probs.map((x) => x / tot), eq: { PI, PS, beta, pi } };
+  }
+
+  // Doctrines (fictitious-play branch). doctrine_game is the equilibrium of the doctrine game:
+  // A commits for the whole game to always inspecting (probability DOCTRINE_INSPECT) or always
+  // striking its best target. doctrine_round instead re-draws between the two every round, a
+  // strategy that was not on the fictitious-play menu.
+  function doctrineProbs(actions, ownValues, only) {
+    const bestOf = (kind) => {
+      let b = -1;
+      actions.forEach((a, k) => { if (a.kind === kind && (b < 0 || ownValues[k] > ownValues[b])) b = k; });
+      return b;
+    };
+    const probs = actions.map(() => 0);
+    const bi = bestOf('inspect'), bs = bestOf('facility');
+    if (bs < 0 || only === 'inspect') { probs[bi] = 1; return probs; }
+    if (only === 'facility') { probs[bs] = 1; return probs; }
+    probs[bi] = DOCTRINE_INSPECT;
+    probs[bs] = 1 - DOCTRINE_INSPECT;
+    return probs;
+  }
+
+  // ---- Workshop 2: Country B postures (groundwork branch, wargame/postures.py) ----
+  function applyPosture(p, t, plan) {
+    const rushIt = () => { plan.v = 0; plan.heatCost = 0; };
+    switch (p.b_posture) {
+      case 'rush': rushIt(); break;
+      case 'stealth': plan.heatCost *= 3; break;
+      case 'cautious':
+        plan.pi = plan.pi.map((x) => Math.min(1, 2 * x));
+        plan.atk = plan.atk.map((x) => Math.min(1, 2 * x));
+        break;
+      case 'stash_surge':
+        if (t <= Math.floor(p.rounds / 4)) plan.openCap = 0; else rushIt();
+        break;
+      default: break;
+    }
+  }
+
   // ---- One round ----
   async function stepSim(sim) {
     const p = sim.params;
@@ -316,8 +480,22 @@
     const predicted = pL.map((x, k) => (1 - q) * x + q * pH[k]);
     const { pi, atk } = marginals(actions, predicted);
 
-    // Country A draws one action from its own type's policy
-    const choiceIdx = sample(actions.map((a) => a.prob), sim.rng);
+    // Country A draws one action from its policy: by default its own type's heat rule
+    let ownProbs = actions.map((a) => a.prob);
+    let policyInfo = null;
+    if (p.a_policy === 'corrected') {
+      const est = correctedEstimate(sim);
+      ownProbs = assessOn(sim, sim.type === 'H' ? p.phi_high : p.phi_low, est).actions.map((a) => a.prob);
+      policyInfo = { estimate: est };
+    } else if (p.a_policy === 'stage_eq') {
+      const r = await stageEquilibriumProbs(sim, actions, m_hat, t);
+      ownProbs = r.probs;
+      policyInfo = r.eq;
+    } else if (p.a_policy === 'doctrine_game' || p.a_policy === 'doctrine_round') {
+      ownProbs = doctrineProbs(actions, actions.map((a) => a.value), p.a_policy === 'doctrine_game' ? sim.doctrine : null);
+      policyInfo = p.a_policy === 'doctrine_game' ? { doctrine: sim.doctrine } : null;
+    }
+    const choiceIdx = sample(ownProbs, sim.rng);
     const choice = actions[choiceIdx];
     // After seeing the action, B updates its belief by Bayes' rule (pre-action state likelihoods)
     let qNext = q;
@@ -351,7 +529,9 @@
     // B aims a hair past the goal: with the cap at exactly `need`, solver tolerance could leave
     // progress a few millionths short, and the leftover gap is too small for B to bother closing.
     const target = need > 0 ? need + NEED_MARGIN : 0;
-    const result = await solveLP(buildLP(p, curr_m, pi.map(inflate), atk.map(inflate), { v, heatCost, need: target }));
+    const plan = { pi: pi.map(inflate), atk: atk.map(inflate), v, heatCost, need: target, openCap: undefined };
+    applyPosture(p, t, plan);
+    const result = await solveLP(buildLP(p, curr_m, plan.pi, plan.atk, plan));
     if (result.Status !== 'Optimal') throw new Error(`Round ${t}: solver returned "${result.Status}"`);
     const col = (name) => (result.Columns[name] ? result.Columns[name].Primal : 0);
     const clean = (x) => (Math.abs(x) < 1e-9 ? 0 : x);
@@ -412,7 +592,7 @@
     if (sim.cum_p >= p.breakout_goal) sim.end_round = t;
 
     const bestBy = (kind) => actions.filter((a) => a.kind === kind).reduce((b, a) => (!b || a.value > b.value ? a : b), null);
-    const kindProb = (kind) => sum(actions.filter((a) => a.kind === kind).map((a) => a.prob));
+    const kindProb = (kind) => sum(actions.map((a, k) => (a.kind === kind ? ownProbs[k] : 0)));
     const state = {
       round: t,
       m: curr_m.slice(),
@@ -432,7 +612,9 @@
       a_eval: {
         inspect: bestBy('inspect').value, best_strike: bestBy('facility'), m_hat,
         kind_probs: { inspect: kindProb('inspect'), facility: kindProb('facility'), blockade: kindProb('blockade') },
-        choice_prob: choice.prob,
+        choice_prob: ownProbs[choiceIdx],
+        policy: p.a_policy,
+        policy_info: policyInfo,
         phi: sim.type === 'H' ? p.phi_high : p.phi_low,
       },
       a_type: sim.type,

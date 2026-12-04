@@ -58,6 +58,28 @@
 
       <form id="setup-form" novalidate>
         <fieldset class="group">
+          <legend>Experiment</legend>
+          <label for="p-a_policy" class="select-label">Country A policy</label>
+          <select id="p-a_policy" name="a_policy" class="select">
+            <option value="heat">Heat rule (report)</option>
+            <option value="corrected">Corrected heat reading</option>
+            <option value="stage_eq">One-round equilibrium</option>
+            <option value="doctrine_game">Doctrine mix, per game</option>
+            <option value="doctrine_round">Doctrine mix, per round</option>
+          </select>
+          <p class="hint" id="a-policy-hint"></p>
+          <label for="p-b_posture" class="select-label">Country B strategy</label>
+          <select id="p-b_posture" name="b_posture" class="select">
+            <option value="baseline">Baseline LP (report)</option>
+            <option value="rush">Rush</option>
+            <option value="stealth">Stealth</option>
+            <option value="cautious">Cautious</option>
+            <option value="stash_surge">Stash, then surge</option>
+          </select>
+          <p class="hint" id="b-posture-hint"></p>
+          <p class="hint">Each option matches a branch of the Python testbed (<code>wargame/</code>). Rollout and Q-learning run only in Python.</p>
+        </fieldset>
+        <fieldset class="group">
           <legend>Country A type</legend>
           <div class="segmented" role="radiogroup" aria-label="Country A type">
             <label><input type="radio" name="a_type" value="L"><span>Low<small id="type-phi-L">ϕ 0.20</small></span></label>
@@ -185,6 +207,15 @@
       </div>
     </section>
 
+    <!-- ===================== FINDINGS ===================== -->
+    <section class="panel findings" id="findings-panel" aria-labelledby="findings-title">
+      <div class="panel-head">
+        <h2 id="findings-title">What this run shows</h2>
+      </div>
+      <p class="findings-text" id="findings-game" aria-live="polite"></p>
+      <p class="findings-text" id="findings-batch"></p>
+    </section>
+
     <!-- ===================== STATS ===================== -->
     <aside class="panel stats" aria-labelledby="stats-title">
       <h2 id="stats-title" class="sr-only">Round statistics</h2>
@@ -285,6 +316,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/highs@1.8.0/build/highs.js"></script>
   <script src="js/sim.js"></script>
+  <script src="js/findings-data.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

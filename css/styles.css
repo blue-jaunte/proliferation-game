@@ -107,10 +107,15 @@ button, input, select { font: inherit; color: inherit; }
   grid-template-columns: 290px minmax(0, 1fr) 310px;
   grid-template-areas:
     "setup map stats"
+    "setup findings stats"
     "setup bottom stats"
     "setup params params";
   align-items: start;
 }
+.findings { grid-area: findings; }
+.findings-text { margin: 0 0 10px; line-height: 1.55; color: var(--text); font-size: 14px; }
+.findings-text:last-child { margin-bottom: 0; color: var(--text-2); }
+.findings-text b { color: var(--text); }
 .params { grid-area: params; }
 .setup { grid-area: setup; }
 .map-panel { grid-area: map; }
@@ -489,6 +494,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 5px rgba(1
     grid-template-areas:
       "setup map"
       "setup stats"
+      "findings findings"
       "bottom bottom"
       "params params";
   }
@@ -502,7 +508,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 5px rgba(1
 @media (max-width: 960px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "map" "stats" "setup" "bottom" "params";
+    grid-template-areas: "map" "findings" "stats" "setup" "bottom" "params";
     padding: 12px 16px 24px;
   }
   .setup { position: static; max-height: none; }

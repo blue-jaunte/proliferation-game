@@ -55,6 +55,42 @@
   ];
   const PARAM_DEFS = PARAM_GROUPS.flatMap((g) => g.params);
 
+  // ---------- Workshop 2 experiments ----------
+  const POLICY_TEXT = {
+    heat: {
+      name: 'the heat rule',
+      short: 'Splits the stock it can’t see in proportion to heat, picks a mode by softmax, then hits the hottest targets.',
+      long: 'Under the report’s heat rule A always targets the hottest facilities. B’s LP knows this, so it moves stock out of a hot facility before the inspection it can predict.',
+    },
+    corrected: {
+      name: 'the corrected heat reading',
+      short: 'Heat decays at a known rate, so A reads last round’s research as h − λh(before) instead of treating old heat as stock; the rest is spread evenly.',
+      long: 'Reading research from heat correctly, with no other change, is worth more than any exploration rule we tried (exploration-trap branch): the heat rule’s main mistake is misreading its own signal.',
+    },
+    stage_eq: {
+      name: 'the one-round equilibrium',
+      short: 'Each round A solves the one-round zero-sum game on its heat estimate (one LP) and plays the minimax mix of inspections, strikes and blockade.',
+      long: 'The equilibrium spreads its inspections over several facilities, so B can’t dodge them by moving stock, and it never blockades (stage-game branch). It holds B to zero breakouts in our 100-seed batches against every B strategy.',
+    },
+    doctrine_game: {
+      name: 'the doctrine mix (fixed per game)',
+      short: 'Fictitious play’s equilibrium of the doctrine game: A commits for the whole game to always inspecting (29%) or always striking (71%).',
+      long: 'Always-inspect stops a rushing B but fails against the baseline B, and always-strike is the reverse, like matching pennies. Fictitious play converges to this mix from every starting history (fictitious-play branch).',
+    },
+    doctrine_round: {
+      name: 'the doctrine mix (redrawn each round)',
+      short: 'The same two doctrines, but A redraws between them every round, which the fictitious-play menu did not include.',
+      long: 'Redrawing every round, a strategy that was not on the fictitious-play menu, does far better than the menu’s equilibrium: an equilibrium is only as good as the menu it is computed over.',
+    },
+  };
+  const POSTURE_TEXT = {
+    baseline: 'The report’s LP: weighs progress now against stock kept and heat made.',
+    rush: 'Maximizes this round’s expected progress; ignores leftover stock and heat.',
+    stealth: 'Prices heat three times as high, so it leans on covert research.',
+    cautious: 'Plans as if A’s inspections and strikes were twice as likely.',
+    stash_surge: 'Covert research only for the first quarter of the game, then rushes.',
+  };
+
   // ---------- state ----------
   let applied = null;          // { params, stock }
   let sim = null;
@@ -163,6 +199,8 @@
       syncRange(el);
     });
     $('p-seed').value = params.seed;
+    $('p-a_policy').value = params.a_policy;
+    $('p-b_posture').value = params.b_posture;
     document.querySelector(`input[name="a_type"][value="${params.a_type}"]`).checked = true;
     $('p-b_belief').value = params.b_belief;
     readStockInputs(stock);
@@ -174,6 +212,8 @@
       seed: parseInt($('p-seed').value, 10) || 0,
       a_type: document.querySelector('input[name="a_type"]:checked').value,
       b_belief: $('p-b_belief').value,
+      a_policy: $('p-a_policy').value,
+      b_posture: $('p-b_posture').value,
     };
     PARAM_DEFS.forEach((p) => {
       const el = $(`p-${p.key}`);
@@ -184,7 +224,12 @@
     return { params, stock };
   }
   // Show the current confidence values on the type buttons
+  function updateExperimentHints() {
+    $('a-policy-hint').textContent = POLICY_TEXT[$('p-a_policy').value].short;
+    $('b-posture-hint').textContent = POSTURE_TEXT[$('p-b_posture').value];
+  }
   function updateTypeLabels() {
+    updateExperimentHints();
     $('type-phi-L').textContent = `ϕ ${fmt(parseFloat($('p-phi_low').value), 2)}`;
     $('type-phi-H').textContent = `ϕ ${fmt(parseFloat($('p-phi_high').value), 2)}`;
     $('type-phi-random').textContent = `${fmt(parseFloat($('p-prior_high').value) * 100, 0)}% high`;
@@ -513,7 +558,14 @@
       badges.innerHTML = ids.map((i) =>
         `<span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Facility ${i} · ${st.losses[i - 1] > 0.05 ? `−${fmt(st.losses[i - 1], 1)} seized` : 'nothing seized'}</span>`).join('');
     }
-    if (ev) {
+    if (ev && ev.policy && ev.policy !== 'heat') {
+      const kp = ev.kind_probs, pct = (x) => `${fmt(x * 100, 0)}%`;
+      const extra = ev.policy === 'doctrine_game' && ev.policy_info
+        ? ` This game A committed to <b>always ${ev.policy_info.doctrine === 'inspect' ? 'inspecting' : 'striking'}</b>.` : '';
+      badges.innerHTML += `<p class="a-why">A plays <b>${POLICY_TEXT[ev.policy].name}</b>.${extra} ` +
+        `Odds: inspect ${pct(kp.inspect)} · strike ${pct(kp.facility)} · blockade ${pct(kp.blockade)}; this exact pick ${pct(ev.choice_prob)}. ` +
+        `B still predicts A with the report’s heat rule.</p>`;
+    } else if (ev) {
       const kp = ev.kind_probs, pct = (x) => `${fmt(x * 100, 0)}%`;
       badges.innerHTML += `<p class="a-why">A is the <b>${typeName(st.a_type)}</b> type (ϕ ${fmt(ev.phi, 2)}). Confidence-weighted, A expected ${fmt(ev.inspect, 1)} from its best inspection` +
         (ev.best_strike ? `, ${fmt(ev.best_strike.value, 1)} from striking ${strikeName(ev.best_strike)}` : '') +
@@ -717,6 +769,70 @@
     $('solved-count').textContent = solvedRound();
   }
 
+  // ---------- findings paragraphs ----------
+  function renderFindings() {
+    const p = sim.params, pctf = (x) => `${fmt(100 * x, 0)}%`;
+    const hist = sim.history.slice(1, view + 1);
+    const pol = POLICY_TEXT[p.a_policy] || POLICY_TEXT.heat;
+    const typeTxt = `${typeName(sim.type)}-type`;
+    let game;
+    if (!hist.length) {
+      game = `A plays <b>${pol.name}</b> as a ${typeTxt} A, against B’s <b>${p.b_posture.replace('_', '-')}</b> strategy. Step or play the game to see what happens.`;
+    } else {
+      const last = hist[hist.length - 1];
+      const done = view >= lastRound();
+      const seized = sum(hist.map((s) => s.seized)), destroyed = sum(hist.map((s) => s.destroyed));
+      const blocked = sum(hist.map((s) => s.blocked));
+      const nIns = hist.filter((s) => !s.blockade && !s.strike).length;
+      const nStr = hist.filter((s) => s.strike).length, nBlk = hist.filter((s) => s.blockade).length;
+      const parts = [];
+      if (sim.end_round && view >= sim.end_round) parts.push(`<b>B broke out in round ${sim.end_round}</b> of ${maxRound()}.`);
+      else if (done) parts.push(`<b>A held B to ${fmt(last.cum_progress, 0)} progress</b>, short of the ${fmt(p.breakout_goal, 0)} it needed.`);
+      else parts.push(`After ${view} round${view === 1 ? '' : 's'}, B has ${fmt(last.cum_progress, 0)} progress (${pctf(last.cum_progress / p.breakout_goal)} of the goal).`);
+      parts.push(`A (${typeTxt}, playing ${pol.name}) inspected in ${nIns} round${nIns === 1 ? '' : 's'}, struck in ${nStr} and blockaded in ${nBlk}, ` +
+        `removing ${fmt(seized + destroyed, 0)} units (${fmt(seized, 0)} seized, ${fmt(destroyed, 0)} destroyed) and stopping ${fmt(blocked, 0)} units of imports.`);
+      // Did B move stock out of the hottest facility just before A inspected it?
+      let hotInsp = 0, shipped = 0, stockThere = 0;
+      hist.forEach((s) => {
+        if (s.blockade || s.strike) return;
+        const H = Math.max(...s.h);
+        if (H <= 0) return;
+        const i = s.h.indexOf(H);
+        if (!s.inspections[i] || s.m[i] <= 1) return;
+        hotInsp++;
+        stockThere += s.m[i];
+        shipped += Math.max(0, s.m[i] - s.n_open[i] - s.n_covert[i] - s.s_idle[i]);
+      });
+      if (hotInsp) {
+        parts.push(`In the ${hotInsp} round${hotInsp === 1 ? '' : 's'} A inspected the hottest facility, B had already shipped out ` +
+          `<b>${pctf(shipped / stockThere)}</b> of the stock there.`);
+      }
+      if (p.b_belief === 'bayes' && p.a_policy === 'heat') {
+        const truth = (q) => (sim.type === 'H' ? q : 1 - q);
+        const k = hist.findIndex((s) => truth(s.belief.q_next) >= 0.95);
+        parts.push(`B’s belief that A is the high type went from ${pctf(hist[0].belief.q)} to ${pctf(last.belief.q_next)}` +
+          (k >= 0 ? `; it was 95% sure of the true type after round ${hist[k].round}.` : '; it is not yet 95% sure of the true type.'));
+      }
+      game = parts.join(' ');
+    }
+    $('findings-game').innerHTML = game;
+
+    const F = window.BREAKOUT_FINDINGS;
+    const cell = (pol_, pos, t) => F && F.cells[`${pol_}|${pos}|${t}`];
+    const L = cell(p.a_policy, p.b_posture, 'L'), Hh = cell(p.a_policy, p.b_posture, 'H');
+    const base = cell('heat', 'baseline', 'L'), baseH = cell('heat', 'baseline', 'H');
+    const modelChanged = PARAM_DEFS.some((d) => p[d.key] !== S.DEFAULTS[d.key]) || p.b_belief !== 'bayes';
+    let batch = pol.long;
+    if (L && Hh) {
+      batch += ` Across ${F.seeds[1] - F.seeds[0] + 1} seeds with this A policy and B strategy, B breaks out in <b>${L.breakouts}%</b> of games against a Low-type A ` +
+        `and <b>${Hh.breakouts}%</b> against a High-type A`;
+      batch += (p.a_policy === 'heat' && p.b_posture === 'baseline') ? ' (the Workshop 1 report’s setting).'
+        : ` (report’s heat rule against the baseline B: ${base.breakouts}% and ${baseH.breakouts}%).`;
+      if (modelChanged) batch += ' These batch numbers use the default model parameters, so they may not match the settings you have changed.';
+    }
+    $('findings-batch').innerHTML = batch;
+  }
+
   function render() {
     const st = sim.history[view];
     const R = maxRound();
@@ -727,6 +843,7 @@
     renderDetail(st);
     renderTable(st);
     renderCharts();
+    renderFindings();
 
     $('top-round').textContent = view;
     $('type-chip-text').textContent = `A: ${typeName(sim.type)} type${sim.params.a_type === 'random' ? ' (drawn)' : ''}`;
