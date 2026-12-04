@@ -376,8 +376,11 @@ def heat_rule(ctx: AContext) -> list:
     return ctx.probs_own
 
 
-def step(g: Game, a_policy: Optional[APolicy] = None, b_posture=None, a_action: Optional[int] = None):
+def step(g: Game, a_policy: Optional[APolicy] = None, b_posture=None, a_action: Optional[int] = None,
+         b_predict: Optional[APolicy] = None):
     """Play one round. ``a_action`` forces A's action index (used by rollout and tests).
+    ``b_predict(ctx)``, if given, replaces B's prediction of A's action probabilities (by default
+    the belief-weighted mix of both types' heat rules), for example when B knows A's policy.
     Returns the round record, or None if the game is over."""
     if g.done:
         return None
@@ -386,10 +389,13 @@ def step(g: Game, a_policy: Optional[APolicy] = None, b_posture=None, a_action: 
     pL, _ = heat_rule_probs(p, m_hat, p['phi_low'], actions)
     pH, _ = heat_rule_probs(p, m_hat, p['phi_high'], actions)
     q = g.q
-    predicted = [(1 - q) * x + q * y for x, y in zip(pL, pH)]
+    own = pH if g.type == 'H' else pL
+    if b_predict is None:
+        predicted = [(1 - q) * x + q * y for x, y in zip(pL, pH)]
+    else:
+        predicted = b_predict(AContext(g, m_hat, pL, pH, own))
     pi, atk = marginals(actions, predicted)
 
-    own = pH if g.type == 'H' else pL
     if a_action is None:
         probs = (a_policy or heat_rule)(AContext(g, m_hat, pL, pH, own))
         idx = sample(probs, g.rng)
@@ -465,8 +471,8 @@ def step(g: Game, a_policy: Optional[APolicy] = None, b_posture=None, a_action: 
     return rec
 
 
-def play(params: Optional[dict] = None, stock=None, a_policy=None, b_posture=None) -> Game:
+def play(params: Optional[dict] = None, stock=None, a_policy=None, b_posture=None, b_predict=None) -> Game:
     g = new_game(params, stock)
-    while step(g, a_policy, b_posture) is not None:
+    while step(g, a_policy, b_posture, b_predict=b_predict) is not None:
         pass
     return g
