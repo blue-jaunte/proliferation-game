@@ -1,0 +1,1201 @@
+zeta,budget,b_belief,seed,a_type,breakout,end_round,rounds,progress,seized,destroyed,blocked,inspect_rounds,strike_rounds,blockade_rounds,rounds_to_95,wrong_95_round,final_q_true,variant,true_b
+10,80,bayes,1,L,1,19,19,1011.1997,205.4307,107.92,135.0,9,1,9,2,none,0.987548,heat rule (report),baseline
+10,80,bayes,2,L,1,15,15,1001.3365,55.1,168.1,120.0,3,4,8,8,none,0.999811,heat rule (report),baseline
+10,80,bayes,3,L,1,15,15,1005.3025,18.0,207.0,120.0,2,5,8,2,none,0.999998,heat rule (report),baseline
+10,80,bayes,4,L,1,19,19,1006.5611,46.75,220.0,180.0,2,5,12,2,none,0.999995,heat rule (report),baseline
+10,80,bayes,5,L,0,,20,694.515,101.0875,260.1875,105.0,5,8,7,4,none,0.911875,heat rule (report),baseline
+10,80,bayes,6,L,1,19,19,1004.7,9.85,305.15,135.0,2,8,9,5,none,0.999799,heat rule (report),baseline
+10,80,bayes,7,L,0,,20,812.5488,89.7069,241.2,150.0,5,5,10,5,none,0.999947,heat rule (report),baseline
+10,80,bayes,8,L,0,,20,606.505,117.1619,187.5794,165.0,4,5,11,2,none,0.999869,heat rule (report),baseline
+10,80,bayes,9,L,1,13,13,1005.8521,63.5,70.0,105.0,5,1,7,2,none,1.0,heat rule (report),baseline
+10,80,bayes,10,L,0,,20,961.375,115.8537,244.35,120.0,6,6,8,5,none,0.973414,heat rule (report),baseline
+10,80,bayes,11,L,0,,20,787.02,63.45,270.05,135.0,3,8,9,5,none,0.997852,heat rule (report),baseline
+10,80,bayes,12,L,1,18,18,1001.9375,49.25,258.5,135.0,6,3,9,3,none,1.0,heat rule (report),baseline
+10,80,bayes,13,L,0,,20,895.65,36.65,270.35,165.0,3,6,11,3,none,0.999927,heat rule (report),baseline
+10,80,bayes,14,L,1,15,15,1016.7,9.0,159.0,120.0,5,2,8,2,none,1.0,heat rule (report),baseline
+10,80,bayes,15,L,1,19,19,1001.9331,159.2562,151.95,135.0,6,4,9,13,none,0.995182,heat rule (report),baseline
+10,80,bayes,16,L,1,20,20,1013.44,126.6781,184.5231,150.0,4,6,10,3,none,0.999998,heat rule (report),baseline
+10,80,bayes,17,L,0,,20,717.303,140.7538,206.1375,135.0,7,4,9,5,none,0.984372,heat rule (report),baseline
+10,80,bayes,18,L,0,,20,953.9625,120.5,208.1875,135.0,5,6,9,7,none,0.983419,heat rule (report),baseline
+10,80,bayes,19,L,1,14,14,1001.5703,1.5,190.0,120.0,4,2,8,8,none,0.999995,heat rule (report),baseline
+10,80,bayes,20,L,0,,20,974.0012,153.8988,187.55,135.0,7,4,9,2,none,1.0,heat rule (report),baseline
+10,80,bayes,21,L,1,15,15,1002.163,110.35,111.65,120.0,4,3,8,2,none,0.999919,heat rule (report),baseline
+10,80,bayes,22,L,1,15,15,1001.225,120.095,110.0,90.0,7,2,6,5,none,0.999994,heat rule (report),baseline
+10,80,bayes,23,L,1,15,15,1018.6275,62.75,126.0,135.0,4,2,9,6,none,1.0,heat rule (report),baseline
+10,80,bayes,24,L,1,19,19,1003.9836,91.9125,195.7,165.0,4,4,11,4,none,0.999995,heat rule (report),baseline
+10,80,bayes,25,L,0,,20,955.9283,187.8003,181.0155,90.0,9,5,6,none,5,0.486127,heat rule (report),baseline
+10,80,bayes,26,L,1,18,18,1000.1034,51.763,239.62,135.0,5,4,9,4,none,1.0,heat rule (report),baseline
+10,80,bayes,27,L,0,,20,930.6,89.9119,256.25,135.0,5,6,9,3,none,0.999998,heat rule (report),baseline
+10,80,bayes,28,L,1,18,18,1000.1981,8.0827,298.0,105.0,3,8,7,9,none,0.987935,heat rule (report),baseline
+10,80,bayes,29,L,1,17,17,1007.7159,182.467,111.9,105.0,7,3,7,9,none,0.998728,heat rule (report),baseline
+10,80,bayes,30,L,1,16,16,1006.2975,67.75,165.0,135.0,3,4,9,9,none,0.99679,heat rule (report),baseline
+10,80,bayes,31,L,1,16,16,1001.9594,73.8231,204.7137,75.0,8,3,5,13,7,0.963232,heat rule (report),baseline
+10,80,bayes,32,L,1,14,14,1007.5849,34.2946,145.0,90.0,5,3,6,2,none,1.0,heat rule (report),baseline
+10,80,bayes,33,L,1,16,16,1011.6403,69.5402,218.0777,90.0,4,6,6,4,none,0.999463,heat rule (report),baseline
+10,80,bayes,34,L,1,15,15,1000.5412,68.56,179.0,105.0,3,5,7,2,none,0.999818,heat rule (report),baseline
+10,80,bayes,35,L,0,,20,765.675,81.7913,280.25,120.0,6,6,8,2,none,0.986824,heat rule (report),baseline
+10,80,bayes,36,L,1,15,15,1003.8559,27.25,131.5,120.0,5,2,8,6,none,0.999983,heat rule (report),baseline
+10,80,bayes,37,L,1,17,17,1009.5069,77.2252,234.64,90.0,5,6,6,8,none,0.999897,heat rule (report),baseline
+10,80,bayes,38,L,0,,20,951.6875,84.6125,244.4125,135.0,3,8,9,5,none,0.999927,heat rule (report),baseline
+10,80,bayes,39,L,0,,20,934.4623,64.825,265.475,105.0,7,6,7,20,4,0.964474,heat rule (report),baseline
+10,80,bayes,40,L,0,,20,954.3,89.225,273.525,105.0,5,8,7,2,none,0.999781,heat rule (report),baseline
+10,80,bayes,41,L,1,15,15,1025.2,91.8,108.1,135.0,3,3,9,3,none,1.0,heat rule (report),baseline
+10,80,bayes,42,L,1,15,15,1000.5199,51.115,177.0,120.0,3,4,8,2,none,0.998907,heat rule (report),baseline
+10,80,bayes,43,L,1,18,18,1002.1353,106.9411,206.0,120.0,5,5,8,4,none,0.989981,heat rule (report),baseline
+10,80,bayes,44,L,1,19,19,1005.4128,55.25,211.0,180.0,1,6,12,2,none,1.0,heat rule (report),baseline
+10,80,bayes,45,L,1,14,14,1021.0638,68.8,165.0,45.0,9,2,3,none,none,0.826848,heat rule (report),baseline
+10,80,bayes,46,L,0,,20,919.0,58.075,289.0,135.0,6,5,9,3,none,0.999993,heat rule (report),baseline
+10,80,bayes,47,L,0,,20,648.0307,101.0364,274.93,105.0,7,6,7,6,none,0.930158,heat rule (report),baseline
+10,80,bayes,48,L,1,15,15,1012.6082,45.3,122.0,120.0,5,2,8,3,none,1.0,heat rule (report),baseline
+10,80,bayes,49,L,1,19,19,1016.2428,77.9025,230.875,105.0,7,5,7,14,none,0.990817,heat rule (report),baseline
+10,80,bayes,50,L,1,15,15,1000.7155,69.1578,199.8185,45.0,8,4,3,2,none,0.95071,heat rule (report),baseline
+10,80,bayes,51,L,1,16,16,1004.5643,8.81,225.4,150.0,4,2,10,3,none,1.0,heat rule (report),baseline
+10,80,bayes,52,L,0,,20,791.6375,76.7875,218.9,180.0,3,5,12,9,none,0.990826,heat rule (report),baseline
+10,80,bayes,53,L,1,19,19,1012.5326,34.81,268.04,135.0,5,5,9,18,none,0.979213,heat rule (report),baseline
+10,80,bayes,54,L,1,13,13,1000.01,1.0,84.0,45.0,8,2,3,2,none,0.997466,heat rule (report),baseline
+10,80,bayes,55,L,1,15,15,1003.2601,30.27,60.0,120.0,6,1,8,7,none,1.0,heat rule (report),baseline
+10,80,bayes,56,L,1,15,15,1000.01,79.275,80.0,90.0,6,3,6,8,none,1.0,heat rule (report),baseline
+10,80,bayes,57,L,0,,20,806.35,29.5,270.5,165.0,3,6,11,5,none,0.999988,heat rule (report),baseline
+10,80,bayes,58,L,0,,20,842.8275,81.2792,221.0,180.0,5,3,12,2,none,0.999998,heat rule (report),baseline
+10,80,bayes,59,L,1,17,17,1001.5084,112.3775,185.25,90.0,7,4,6,4,none,0.98465,heat rule (report),baseline
+10,80,bayes,60,L,1,19,19,1010.3117,95.08,297.67,60.0,9,6,4,none,9,0.910763,heat rule (report),baseline
+10,80,bayes,61,L,0,,20,814.44,147.5012,204.95,120.0,5,7,8,none,none,0.779495,heat rule (report),baseline
+10,80,bayes,62,L,1,17,17,1005.3111,107.275,194.9913,90.0,4,7,6,9,none,0.99983,heat rule (report),baseline
+10,80,bayes,63,L,0,,20,778.1925,128.0662,203.0,150.0,8,2,10,5,none,0.998285,heat rule (report),baseline
+10,80,bayes,64,L,1,13,13,1006.4272,65.8748,80.0,60.0,8,1,4,4,none,0.999996,heat rule (report),baseline
+10,80,bayes,65,L,1,16,16,1004.5055,39.7465,150.3,90.0,6,4,6,9,none,1.0,heat rule (report),baseline
+10,80,bayes,66,L,1,17,17,1004.9849,65.6625,177.25,165.0,2,4,11,2,none,1.0,heat rule (report),baseline
+10,80,bayes,67,L,1,15,15,1003.0831,125.3,9.0,150.0,4,1,10,4,none,1.0,heat rule (report),baseline
+10,80,bayes,68,L,1,17,17,1008.6902,180.2644,76.5694,150.0,5,2,10,2,none,0.999999,heat rule (report),baseline
+10,80,bayes,69,L,0,,20,963.75,62.3,285.45,120.0,6,6,8,6,none,0.999968,heat rule (report),baseline
+10,80,bayes,70,L,1,16,16,1000.88,25.8,120.0,150.0,4,2,10,3,none,1.0,heat rule (report),baseline
+10,80,bayes,71,L,1,20,20,1026.25,106.965,216.3015,135.0,7,4,9,4,none,0.966681,heat rule (report),baseline
+10,80,bayes,72,L,1,14,14,1000.01,23.71,80.0,120.0,5,1,8,5,none,0.999999,heat rule (report),baseline
+10,80,bayes,73,L,1,15,15,1012.3125,85.3975,130.0,105.0,6,2,7,6,none,1.0,heat rule (report),baseline
+10,80,bayes,74,L,1,14,14,1005.8528,41.5,220.0,15.0,9,4,1,none,none,0.766114,heat rule (report),baseline
+10,80,bayes,75,L,0,,20,653.9062,62.2156,260.975,150.0,4,6,10,2,none,0.99998,heat rule (report),baseline
+10,80,bayes,76,L,0,,20,993.2,57.47,306.03,105.0,5,8,7,3,none,0.945951,heat rule (report),baseline
+10,80,bayes,77,L,1,17,17,1018.16,16.15,261.65,105.0,6,4,7,11,none,0.970028,heat rule (report),baseline
+10,80,bayes,78,L,1,20,20,1001.9652,111.908,203.359,120.0,7,5,8,none,13,0.460692,heat rule (report),baseline
+10,80,bayes,79,L,1,18,18,1007.5875,45.775,238.0,135.0,4,5,9,5,none,0.999995,heat rule (report),baseline
+10,80,bayes,80,L,0,,20,959.3851,76.7499,285.0,120.0,5,7,8,10,none,0.999752,heat rule (report),baseline
+10,80,bayes,81,L,1,18,18,1014.5228,103.5125,160.7519,135.0,4,5,9,3,none,1.0,heat rule (report),baseline
+10,80,bayes,82,L,1,19,19,1002.5431,60.4838,216.3125,165.0,4,4,11,2,none,1.0,heat rule (report),baseline
+10,80,bayes,83,L,1,16,16,1000.7844,32.25,299.75,60.0,6,6,4,4,none,0.908697,heat rule (report),baseline
+10,80,bayes,84,L,0,,20,988.695,72.1762,275.0,120.0,5,7,8,7,none,0.995422,heat rule (report),baseline
+10,80,bayes,85,L,1,20,20,1022.91,153.0475,153.5,165.0,6,3,11,3,none,0.998986,heat rule (report),baseline
+10,80,bayes,86,L,1,14,14,1012.1071,116.35,70.0,135.0,4,1,9,3,none,1.0,heat rule (report),baseline
+10,80,bayes,87,L,0,,20,974.9,59.3,288.525,120.0,3,9,8,2,none,0.999377,heat rule (report),baseline
+10,80,bayes,88,L,1,17,17,1006.6,50.85,205.0,135.0,2,6,9,4,none,0.993482,heat rule (report),baseline
+10,80,bayes,89,L,0,,20,963.95,81.95,234.75,150.0,4,6,10,2,none,0.999987,heat rule (report),baseline
+10,80,bayes,90,L,1,17,17,1007.85,33.0,230.5,120.0,4,5,8,16,8,0.98368,heat rule (report),baseline
+10,80,bayes,91,L,1,16,16,1002.25,8.5,336.5,60.0,6,6,4,5,none,0.999913,heat rule (report),baseline
+10,80,bayes,92,L,0,,20,724.6125,94.71,298.79,75.0,5,10,5,4,none,0.77542,heat rule (report),baseline
+10,80,bayes,93,L,1,17,17,1011.425,42.62,249.1,105.0,4,6,7,7,none,0.999995,heat rule (report),baseline
+10,80,bayes,94,L,1,17,17,1019.9291,137.7713,125.4165,105.0,7,3,7,4,none,0.999537,heat rule (report),baseline
+10,80,bayes,95,L,0,,20,741.78,132.8975,197.2875,150.0,5,5,10,2,none,0.99869,heat rule (report),baseline
+10,80,bayes,96,L,0,,20,905.8325,122.3925,253.1,105.0,7,6,7,7,none,0.933697,heat rule (report),baseline
+10,80,bayes,97,L,0,,20,950.8,74.9,281.125,120.0,4,8,8,3,none,0.999698,heat rule (report),baseline
+10,80,bayes,98,L,0,,20,877.0987,75.1838,224.0,180.0,5,3,12,4,none,0.998992,heat rule (report),baseline
+10,80,bayes,99,L,1,14,14,1012.945,22.7,175.7,60.0,7,3,4,3,none,0.999001,heat rule (report),baseline
+10,80,bayes,100,L,1,16,16,1003.2906,43.35,170.25,150.0,2,4,10,7,none,0.99998,heat rule (report),baseline
+10,80,bayes,1,H,0,,20,902.8827,205.845,211.7738,30.0,13,5,2,9,none,0.999313,heat rule (report),baseline
+10,80,bayes,2,H,0,,20,952.5802,171.8975,244.21,60.0,12,4,4,11,none,0.968967,heat rule (report),baseline
+10,80,bayes,3,H,0,,20,940.1478,151.0214,242.44,60.0,11,5,4,10,none,0.997415,heat rule (report),baseline
+10,80,bayes,4,H,0,,20,960.9848,82.6722,348.3528,45.0,9,8,3,none,none,0.928375,heat rule (report),baseline
+10,80,bayes,5,H,0,,20,796.8491,204.7083,178.518,90.0,11,3,6,16,none,0.975205,heat rule (report),baseline
+10,80,bayes,6,H,1,20,20,1020.751,57.5601,367.4399,30.0,9,9,2,9,none,0.998791,heat rule (report),baseline
+10,80,bayes,7,H,0,,20,852.7713,65.9967,371.541,30.0,10,8,2,8,none,0.999146,heat rule (report),baseline
+10,80,bayes,8,H,1,19,19,1015.1357,96.5233,254.1422,45.0,11,5,3,10,none,0.995956,heat rule (report),baseline
+10,80,bayes,9,H,0,,20,831.9077,27.423,382.577,60.0,6,10,4,8,none,0.993084,heat rule (report),baseline
+10,80,bayes,10,H,0,,20,835.4122,77.162,359.913,45.0,11,6,3,9,none,0.998875,heat rule (report),baseline
+10,80,bayes,11,H,0,,20,896.5684,155.0237,290.1005,30.0,12,6,2,7,none,0.9989,heat rule (report),baseline
+10,80,bayes,12,H,0,,20,808.6412,223.8419,237.1945,15.0,13,6,1,5,none,0.999881,heat rule (report),baseline
+10,80,bayes,13,H,1,17,17,1000.1712,106.4767,180.982,15.0,12,4,1,10,none,0.999653,heat rule (report),baseline
+10,80,bayes,14,H,0,,20,861.7352,115.9772,257.5,105.0,8,5,7,none,none,0.682609,heat rule (report),baseline
+10,80,bayes,15,H,0,,20,990.1858,129.2456,256.2544,60.0,11,5,4,6,none,0.986258,heat rule (report),baseline
+10,80,bayes,16,H,1,16,16,1003.7174,37.1306,234.9,30.0,12,2,2,7,none,0.998431,heat rule (report),baseline
+10,80,bayes,17,H,0,,20,735.2417,153.8629,292.821,30.0,11,7,2,8,none,0.999309,heat rule (report),baseline
+10,80,bayes,18,H,0,,20,976.9974,137.3225,290.5718,15.0,14,5,1,4,none,0.999997,heat rule (report),baseline
+10,80,bayes,19,H,1,20,20,1006.4392,56.0744,350.3181,45.0,9,8,3,17,none,0.994021,heat rule (report),baseline
+10,80,bayes,20,H,1,20,20,1003.298,114.006,293.9175,15.0,11,8,1,7,none,0.999953,heat rule (report),baseline
+10,80,bayes,21,H,0,,20,970.5397,118.9665,285.8,30.0,11,7,2,5,none,0.999857,heat rule (report),baseline
+10,80,bayes,22,H,1,17,17,1006.5225,91.1823,186.17,15.0,12,4,1,5,none,0.999096,heat rule (report),baseline
+10,80,bayes,23,H,0,,20,865.7955,175.2445,245.308,60.0,10,6,4,5,none,0.949613,heat rule (report),baseline
+10,80,bayes,24,H,1,16,16,1002.945,84.67,219.69,15.0,12,3,1,5,none,0.999528,heat rule (report),baseline
+10,80,bayes,25,H,1,15,15,1000.01,183.9898,73.0,15.0,13,1,1,5,none,0.996517,heat rule (report),baseline
+10,80,bayes,26,H,1,19,19,1006.448,60.47,324.28,75.0,7,7,5,6,none,0.837036,heat rule (report),baseline
+10,80,bayes,27,H,0,,20,882.9289,251.6193,181.7993,30.0,12,6,2,9,none,0.991113,heat rule (report),baseline
+10,80,bayes,28,H,0,,20,595.4087,86.2862,315.3375,75.0,7,8,5,17,none,0.985302,heat rule (report),baseline
+10,80,bayes,29,H,1,18,18,1021.8391,161.8181,219.2026,0.0,14,4,0,8,none,0.999904,heat rule (report),baseline
+10,80,bayes,30,H,0,,20,951.3793,115.8901,299.238,15.0,11,8,1,4,none,0.999935,heat rule (report),baseline
+10,80,bayes,31,H,1,17,17,1025.3855,132.7529,143.043,15.0,14,2,1,5,none,0.999414,heat rule (report),baseline
+10,80,bayes,32,H,1,14,14,1000.1559,56.2391,134.0,15.0,10,3,1,10,none,0.926411,heat rule (report),baseline
+10,80,bayes,33,H,1,16,16,1008.9395,29.9762,307.4262,15.0,9,6,1,8,none,0.999649,heat rule (report),baseline
+10,80,bayes,34,H,1,17,17,1020.0449,95.1173,225.603,15.0,12,4,1,7,none,0.998422,heat rule (report),baseline
+10,80,bayes,35,H,0,,20,656.05,119.37,331.0175,30.0,10,8,2,7,none,0.999475,heat rule (report),baseline
+10,80,bayes,36,H,1,19,19,1011.2681,71.2227,351.1838,30.0,9,8,2,7,none,0.997715,heat rule (report),baseline
+10,80,bayes,37,H,0,,20,824.1585,115.0275,303.4925,45.0,9,8,3,5,none,0.999326,heat rule (report),baseline
+10,80,bayes,38,H,0,,20,984.2352,176.2936,281.0903,0.0,14,6,0,5,none,0.999998,heat rule (report),baseline
+10,80,bayes,39,H,1,16,16,1006.6294,87.85,285.49,15.0,12,3,1,4,none,0.999853,heat rule (report),baseline
+10,80,bayes,40,H,0,,20,741.3105,141.4126,295.25,45.0,13,4,3,5,none,0.999303,heat rule (report),baseline
+10,80,bayes,41,H,0,,20,789.3945,116.0095,261.045,105.0,8,5,7,none,4,0.374199,heat rule (report),baseline
+10,80,bayes,42,H,0,,20,725.8658,81.5577,326.9423,60.0,7,9,4,11,none,0.984985,heat rule (report),baseline
+10,80,bayes,43,H,1,15,15,1001.7132,37.2877,237.0,30.0,10,3,2,7,none,0.998298,heat rule (report),baseline
+10,80,bayes,44,H,0,,20,998.8179,132.8101,227.6,45.0,10,7,3,6,none,0.9925,heat rule (report),baseline
+10,80,bayes,45,H,0,,20,858.1,73.4,374.4,30.0,9,9,2,6,none,0.998687,heat rule (report),baseline
+10,80,bayes,46,H,0,,20,841.6592,89.1748,353.6256,0.0,13,7,0,7,none,0.999895,heat rule (report),baseline
+10,80,bayes,47,H,0,,20,965.7047,209.6884,216.7749,15.0,14,5,1,7,none,0.999976,heat rule (report),baseline
+10,80,bayes,48,H,0,,20,993.2649,155.0801,176.95,135.0,8,3,9,none,3,0.015712,heat rule (report),baseline
+10,80,bayes,49,H,0,,20,977.2539,196.0901,219.8586,30.0,14,4,2,8,none,0.999852,heat rule (report),baseline
+10,80,bayes,50,H,1,16,16,1000.01,232.5942,52.5,0.0,14,2,0,5,none,0.999972,heat rule (report),baseline
+10,80,bayes,51,H,1,19,19,1004.0409,31.9058,341.145,60.0,7,8,4,6,none,0.884848,heat rule (report),baseline
+10,80,bayes,52,H,0,,20,933.9332,70.8074,343.8645,45.0,9,8,3,5,none,0.998997,heat rule (report),baseline
+10,80,bayes,53,H,1,14,14,1006.2035,76.589,152.5,15.0,11,2,1,8,none,0.999436,heat rule (report),baseline
+10,80,bayes,54,H,1,20,20,1005.2306,124.4827,278.4,30.0,13,5,2,11,none,0.999873,heat rule (report),baseline
+10,80,bayes,55,H,0,,20,765.9808,181.4093,240.7846,45.0,10,7,3,6,none,0.999266,heat rule (report),baseline
+10,80,bayes,56,H,0,,20,949.5613,108.492,299.3908,60.0,10,6,4,7,none,0.998865,heat rule (report),baseline
+10,80,bayes,57,H,0,,20,612.1273,115.8141,315.1617,45.0,8,9,3,12,none,0.991971,heat rule (report),baseline
+10,80,bayes,58,H,1,17,17,1003.9581,117.2958,166.0,30.0,11,4,2,11,none,0.997169,heat rule (report),baseline
+10,80,bayes,59,H,0,,20,833.8221,193.7335,209.0,75.0,12,3,5,20,none,0.959438,heat rule (report),baseline
+10,80,bayes,60,H,1,16,16,1015.7705,97.723,245.84,0.0,13,3,0,4,none,0.99993,heat rule (report),baseline
+10,80,bayes,61,H,0,,20,755.0375,150.8925,265.02,60.0,9,7,4,4,none,0.998912,heat rule (report),baseline
+10,80,bayes,62,H,0,,20,933.883,211.3387,268.9835,0.0,14,6,0,4,none,0.999991,heat rule (report),baseline
+10,80,bayes,63,H,1,18,18,1020.6486,114.5584,219.947,30.0,12,4,2,9,none,0.999326,heat rule (report),baseline
+10,80,bayes,64,H,1,18,18,1013.278,62.3225,303.4025,30.0,9,7,2,14,none,0.965526,heat rule (report),baseline
+10,80,bayes,65,H,1,18,18,1006.1103,129.636,184.988,30.0,11,5,2,6,none,0.997073,heat rule (report),baseline
+10,80,bayes,66,H,0,,20,932.1922,112.5715,352.4285,0.0,10,10,0,8,none,0.999954,heat rule (report),baseline
+10,80,bayes,67,H,0,,20,817.7035,85.618,319.292,60.0,9,7,4,5,none,0.995461,heat rule (report),baseline
+10,80,bayes,68,H,0,,20,890.2558,133.7157,270.1155,75.0,10,5,5,7,none,0.986629,heat rule (report),baseline
+10,80,bayes,69,H,0,,20,621.1137,97.158,300.9508,75.0,9,6,5,7,none,0.968442,heat rule (report),baseline
+10,80,bayes,70,H,1,20,20,1006.4836,128.9327,283.9485,45.0,11,6,3,11,none,0.994744,heat rule (report),baseline
+10,80,bayes,71,H,1,17,17,1027.1007,94.971,196.1074,30.0,10,5,2,6,none,0.996405,heat rule (report),baseline
+10,80,bayes,72,H,1,17,17,1013.0342,28.0,288.265,45.0,7,7,3,10,none,0.983064,heat rule (report),baseline
+10,80,bayes,73,H,0,,20,971.2612,157.5816,244.585,15.0,14,5,1,5,none,0.999967,heat rule (report),baseline
+10,80,bayes,74,H,1,16,16,1006.305,192.47,174.78,15.0,12,3,1,6,none,0.999443,heat rule (report),baseline
+10,80,bayes,75,H,0,,20,707.6635,99.1903,333.2419,15.0,10,9,1,10,none,0.999055,heat rule (report),baseline
+10,80,bayes,76,H,0,,20,839.0425,58.7625,372.9,45.0,10,7,3,8,none,0.999069,heat rule (report),baseline
+10,80,bayes,77,H,1,19,19,1000.3498,71.4251,292.173,15.0,12,6,1,6,none,0.999852,heat rule (report),baseline
+10,80,bayes,78,H,1,18,18,1000.9339,90.4861,284.7265,30.0,12,4,2,5,none,0.998247,heat rule (report),baseline
+10,80,bayes,79,H,0,,20,839.8489,134.9683,331.9464,15.0,12,7,1,7,none,0.999827,heat rule (report),baseline
+10,80,bayes,80,H,0,,20,788.9618,124.6632,326.5493,30.0,10,8,2,5,none,0.998138,heat rule (report),baseline
+10,80,bayes,81,H,1,18,18,1013.687,81.5102,275.7927,30.0,10,6,2,8,none,0.996506,heat rule (report),baseline
+10,80,bayes,82,H,1,17,17,1001.2285,155.4991,146.7125,30.0,12,3,2,9,none,0.987282,heat rule (report),baseline
+10,80,bayes,83,H,0,,20,948.1553,228.4389,206.8494,30.0,11,7,2,16,none,0.994158,heat rule (report),baseline
+10,80,bayes,84,H,1,17,17,1002.9472,88.1772,263.8574,15.0,11,5,1,5,none,0.999676,heat rule (report),baseline
+10,80,bayes,85,H,1,18,18,1003.6631,75.2294,288.6115,45.0,9,6,3,8,none,0.990321,heat rule (report),baseline
+10,80,bayes,86,H,0,,20,797.1686,111.8562,297.94,60.0,9,7,4,7,none,0.995431,heat rule (report),baseline
+10,80,bayes,87,H,1,14,14,1000.1657,159.5561,30.0,15.0,12,1,1,8,none,0.997705,heat rule (report),baseline
+10,80,bayes,88,H,1,18,18,1000.8768,63.6736,326.498,30.0,7,9,2,7,none,0.99313,heat rule (report),baseline
+10,80,bayes,89,H,1,18,18,1022.3124,96.582,272.2615,15.0,10,7,1,11,none,0.994817,heat rule (report),baseline
+10,80,bayes,90,H,1,16,16,1014.105,89.562,188.0,30.0,11,3,2,5,none,0.976026,heat rule (report),baseline
+10,80,bayes,91,H,0,,20,979.8846,196.4603,272.8825,0.0,13,7,0,7,none,0.999982,heat rule (report),baseline
+10,80,bayes,92,H,1,18,18,1023.6163,173.3838,114.903,15.0,15,2,1,14,none,0.998356,heat rule (report),baseline
+10,80,bayes,93,H,0,,20,583.5125,102.9375,321.0875,45.0,7,10,3,4,none,0.998562,heat rule (report),baseline
+10,80,bayes,94,H,1,18,18,1000.9664,76.399,221.8,45.0,11,4,3,13,none,0.991202,heat rule (report),baseline
+10,80,bayes,95,H,0,,20,797.4854,175.2466,239.287,30.0,12,6,2,11,none,0.998792,heat rule (report),baseline
+10,80,bayes,96,H,0,,20,982.8275,134.4699,237.6835,30.0,12,6,2,5,none,0.999256,heat rule (report),baseline
+10,80,bayes,97,H,0,,20,988.5316,171.5747,270.454,0.0,15,5,0,7,none,0.999998,heat rule (report),baseline
+10,80,bayes,98,H,1,14,14,1020.55,63.0,188.2,15.0,12,1,1,9,none,0.996319,heat rule (report),baseline
+10,80,bayes,99,H,0,,20,921.3625,162.7813,272.67,45.0,12,5,3,8,none,0.988147,heat rule (report),baseline
+10,80,bayes,100,H,0,,20,796.995,84.865,366.46,30.0,7,11,2,13,none,0.989969,heat rule (report),baseline
+10,80,bayes,1,L,1,16,16,1000.961,50.45,206.0,150.0,4,2,10,2,none,1.0,"rollout, estimate, K=1",baseline
+10,80,bayes,2,L,1,17,17,1001.0986,6.25,295.0,90.0,2,9,6,5,none,0.999968,"rollout, estimate, K=1",baseline
+10,80,bayes,3,L,0,,20,769.2444,140.2112,341.075,0.0,9,11,0,none,6,8.6e-05,"rollout, estimate, K=1",baseline
+10,80,bayes,4,L,0,,20,638.9427,219.0259,203.3,60.0,14,2,4,6,none,0.552345,"rollout, estimate, K=1",baseline
+10,80,bayes,5,L,1,18,18,1004.5386,59.0481,244.25,120.0,5,5,8,none,none,0.800354,"rollout, estimate, K=1",baseline
+10,80,bayes,6,L,0,,20,716.4263,194.2148,227.0006,60.0,9,7,4,4,none,0.409914,"rollout, estimate, K=1",baseline
+10,80,bayes,7,L,1,14,14,1000.0913,56.0306,125.5,75.0,5,4,5,8,none,0.999988,"rollout, estimate, K=1",baseline
+10,80,bayes,8,L,0,,20,699.975,213.2622,209.0875,60.0,11,5,4,6,none,0.990119,"rollout, estimate, K=1",baseline
+10,80,bayes,9,L,0,,20,815.8452,291.747,127.8125,60.0,11,5,4,2,none,0.997943,"rollout, estimate, K=1",baseline
+10,80,bayes,10,L,0,,20,838.9692,260.3133,161.8963,60.0,12,4,4,3,none,0.95721,"rollout, estimate, K=1",baseline
+10,80,bayes,11,L,1,18,18,1007.4,81.75,281.25,60.0,7,7,4,2,none,0.999135,"rollout, estimate, K=1",baseline
+10,80,bayes,12,L,0,,20,891.6911,129.2907,263.0,90.0,8,6,6,3,none,0.999823,"rollout, estimate, K=1",baseline
+10,80,bayes,13,L,0,,20,646.365,152.2688,269.975,60.0,7,9,4,2,none,0.3964,"rollout, estimate, K=1",baseline
+10,80,bayes,14,L,0,,20,836.4677,242.9255,164.06,75.0,14,1,5,6,none,0.928947,"rollout, estimate, K=1",baseline
+10,80,bayes,15,L,0,,20,655.3569,184.9285,252.2641,45.0,11,6,3,none,19,0.032727,"rollout, estimate, K=1",baseline
+10,80,bayes,16,L,0,,20,745.4842,218.5154,230.5,30.0,12,6,2,2,none,0.157466,"rollout, estimate, K=1",baseline
+10,80,bayes,17,L,0,,20,544.6351,253.3694,168.9831,60.0,11,5,4,3,none,0.703811,"rollout, estimate, K=1",baseline
+10,80,bayes,18,L,0,,20,861.4132,327.3757,73.9886,75.0,12,3,5,7,none,0.99555,"rollout, estimate, K=1",baseline
+10,80,bayes,19,L,1,14,14,1003.8865,73.6078,100.0,105.0,4,3,7,3,none,1.0,"rollout, estimate, K=1",baseline
+10,80,bayes,20,L,0,,20,549.5908,230.1279,162.0,90.0,11,3,6,5,none,0.444269,"rollout, estimate, K=1",baseline
+10,80,bayes,21,L,0,,20,695.5801,279.7565,168.0,30.0,14,4,2,2,none,0.238118,"rollout, estimate, K=1",baseline
+10,80,bayes,22,L,0,,20,555.3213,218.6279,217.0,45.0,12,5,3,2,none,0.784998,"rollout, estimate, K=1",baseline
+10,80,bayes,23,L,1,19,19,1001.1859,115.8142,244.1225,75.0,8,6,5,2,none,0.998028,"rollout, estimate, K=1",baseline
+10,80,bayes,24,L,1,14,14,1001.9836,79.8927,100.0,120.0,4,2,8,6,none,0.999998,"rollout, estimate, K=1",baseline
+10,80,bayes,25,L,0,,20,824.0034,194.431,227.5,60.0,12,4,4,8,none,0.504156,"rollout, estimate, K=1",baseline
+10,80,bayes,26,L,1,16,16,1000.9362,78.235,220.0,90.0,8,2,6,2,none,0.999992,"rollout, estimate, K=1",baseline
+10,80,bayes,27,L,1,15,15,1006.1638,102.3612,140.15,90.0,7,2,6,3,none,0.999821,"rollout, estimate, K=1",baseline
+10,80,bayes,28,L,1,15,15,1000.01,29.4375,187.8,90.0,4,5,6,2,none,1.0,"rollout, estimate, K=1",baseline
+10,80,bayes,29,L,0,,20,457.4731,212.3529,210.0,60.0,13,3,4,3,20,0.049837,"rollout, estimate, K=1",baseline
+10,80,bayes,30,L,0,,20,755.2825,217.1279,235.0,30.0,16,2,2,8,none,0.567138,"rollout, estimate, K=1",baseline
+10,80,bayes,31,L,0,,20,873.9915,182.4232,215.9,75.0,10,5,5,none,none,0.151765,"rollout, estimate, K=1",baseline
+10,80,bayes,32,L,0,,20,981.8463,211.2082,180.9,90.0,11,3,6,10,6,0.999887,"rollout, estimate, K=1",baseline
+10,80,bayes,33,L,0,,20,644.7363,129.8775,247.25,105.0,7,6,7,3,none,0.998988,"rollout, estimate, K=1",baseline
+10,80,bayes,34,L,0,,20,771.8722,286.502,89.0,105.0,11,2,7,3,none,0.850558,"rollout, estimate, K=1",baseline
+10,80,bayes,35,L,1,15,15,1004.1196,79.8836,80.5,120.0,5,2,8,2,none,1.0,"rollout, estimate, K=1",baseline
+10,80,bayes,36,L,1,14,14,1001.0605,6.7984,171.5,105.0,4,3,7,7,none,0.999792,"rollout, estimate, K=1",baseline
+10,80,bayes,37,L,0,,20,754.656,108.1848,359.014,15.0,8,11,1,none,12,0.008503,"rollout, estimate, K=1",baseline
+10,80,bayes,38,L,0,,20,866.2584,230.6145,145.3175,105.0,10,3,7,2,none,1.0,"rollout, estimate, K=1",baseline
+10,80,bayes,39,L,0,,20,790.6826,153.4227,253.93,75.0,10,5,5,3,none,0.999655,"rollout, estimate, K=1",baseline
+10,80,bayes,40,L,1,15,15,1006.025,56.4,161.5,60.0,7,4,4,5,none,0.999977,"rollout, estimate, K=1",baseline
+10,80,bayes,41,L,0,,20,734.925,178.7654,243.475,60.0,10,6,4,2,none,0.995465,"rollout, estimate, K=1",baseline
+10,80,bayes,42,L,1,18,18,1008.6,44.21,338.99,45.0,4,11,3,2,none,0.836214,"rollout, estimate, K=1",baseline
+10,80,bayes,43,L,1,17,17,1007.9299,140.855,178.76,75.0,8,4,5,10,none,0.997026,"rollout, estimate, K=1",baseline
+10,80,bayes,44,L,1,15,15,1006.5,61.85,187.575,75.0,4,6,5,2,none,0.999969,"rollout, estimate, K=1",baseline
+10,80,bayes,45,L,1,15,15,1003.475,150.37,170.13,30.0,9,4,2,12,4,0.941063,"rollout, estimate, K=1",baseline
+10,80,bayes,46,L,0,,20,876.9878,175.3897,246.83,60.0,12,4,4,5,none,0.964226,"rollout, estimate, K=1",baseline
+10,80,bayes,47,L,0,,20,559.9454,206.0529,216.3,60.0,10,6,4,2,none,0.850103,"rollout, estimate, K=1",baseline
+10,80,bayes,48,L,0,,20,738.74,145.6403,261.6,75.0,10,5,5,2,none,0.999915,"rollout, estimate, K=1",baseline
+10,80,bayes,49,L,0,,20,601.8463,163.8525,288.5,30.0,11,7,2,none,none,0.059901,"rollout, estimate, K=1",baseline
+10,80,bayes,50,L,0,,20,777.1823,182.8197,208.0,90.0,10,4,6,2,none,0.993871,"rollout, estimate, K=1",baseline
+10,80,bayes,51,L,0,,20,754.785,151.0533,269.5375,60.0,7,9,4,2,none,0.531487,"rollout, estimate, K=1",baseline
+10,80,bayes,52,L,1,17,17,1007.7125,240.541,0.0,120.0,9,0,8,7,none,1.0,"rollout, estimate, K=1",baseline
+10,80,bayes,53,L,0,,20,746.62,312.9713,118.4333,45.0,13,4,3,10,none,0.121804,"rollout, estimate, K=1",baseline
+10,80,bayes,54,L,0,,20,941.5403,166.2882,240.91,75.0,12,3,5,12,none,0.647489,"rollout, estimate, K=1",baseline
+10,80,bayes,55,L,1,18,18,1000.904,225.6856,114.6014,90.0,8,4,6,3,none,0.999923,"rollout, estimate, K=1",baseline
+10,80,bayes,56,L,0,,20,751.2668,153.0517,284.267,45.0,10,7,3,none,none,0.052929,"rollout, estimate, K=1",baseline
+10,80,bayes,57,L,1,17,17,1000.245,114.3,136.3,90.0,6,5,6,4,none,1.0,"rollout, estimate, K=1",baseline
+10,80,bayes,58,L,0,,20,693.0961,114.6157,287.0875,75.0,6,9,5,none,none,0.453099,"rollout, estimate, K=1",baseline
+10,80,bayes,59,L,0,,20,689.7588,224.8017,212.45,45.0,13,4,3,2,none,0.925116,"rollout, estimate, K=1",baseline
+10,80,bayes,60,L,0,,20,666.3113,219.1635,203.0623,60.0,9,7,4,2,none,0.999109,"rollout, estimate, K=1",baseline
+10,80,bayes,61,L,0,,20,671.8945,217.7945,228.0607,30.0,11,7,2,none,none,0.1699,"rollout, estimate, K=1",baseline
+10,80,bayes,62,L,1,16,16,1001.7079,39.2462,245.0,90.0,5,5,6,2,none,1.0,"rollout, estimate, K=1",baseline
+10,80,bayes,63,L,1,17,17,1004.6504,99.8838,150.9848,90.0,6,5,6,none,13,0.920032,"rollout, estimate, K=1",baseline
+10,80,bayes,64,L,0,,20,804.5821,199.3136,208.0,75.0,12,3,5,none,none,0.329089,"rollout, estimate, K=1",baseline
+10,80,bayes,65,L,0,,20,748.15,178.8529,258.5,45.0,12,5,3,10,none,0.786396,"rollout, estimate, K=1",baseline
+10,80,bayes,66,L,0,,20,672.5472,147.3529,245.0,90.0,10,4,6,3,none,0.997603,"rollout, estimate, K=1",baseline
+10,80,bayes,67,L,0,,20,806.5006,265.9467,156.0,60.0,11,5,4,3,none,0.988482,"rollout, estimate, K=1",baseline
+10,80,bayes,68,L,0,,20,684.4301,162.7763,244.3375,75.0,9,6,5,2,none,0.540906,"rollout, estimate, K=1",baseline
+10,80,bayes,69,L,0,,20,768.3811,226.8404,195.2,60.0,13,3,4,2,none,0.966756,"rollout, estimate, K=1",baseline
+10,80,bayes,70,L,0,,20,726.5856,174.3547,198.9675,105.0,8,5,7,4,none,0.988627,"rollout, estimate, K=1",baseline
+10,80,bayes,71,L,1,15,15,1003.0975,7.5,283.0,90.0,4,5,6,2,none,1.0,"rollout, estimate, K=1",baseline
+10,80,bayes,72,L,1,17,17,1014.1829,74.2195,277.7805,30.0,5,10,2,none,10,0.646958,"rollout, estimate, K=1",baseline
+10,80,bayes,73,L,0,,20,811.2496,239.7302,182.0,60.0,12,4,4,2,none,0.935235,"rollout, estimate, K=1",baseline
+10,80,bayes,74,L,1,18,18,1000.1609,100.7914,256.0235,60.0,8,6,4,none,none,0.290949,"rollout, estimate, K=1",baseline
+10,80,bayes,75,L,0,,20,674.03,172.844,264.4875,45.0,9,8,3,7,none,0.13467,"rollout, estimate, K=1",baseline
+10,80,bayes,76,L,0,,20,682.4812,186.6978,235.25,60.0,11,5,4,3,none,0.232879,"rollout, estimate, K=1",baseline
+10,80,bayes,77,L,1,15,15,1002.433,22.8,182.2,105.0,6,2,7,2,none,1.0,"rollout, estimate, K=1",baseline
+10,80,bayes,78,L,0,,20,802.1447,154.2487,237.9772,90.0,7,7,6,6,none,0.98451,"rollout, estimate, K=1",baseline
+10,80,bayes,79,L,0,,20,551.3375,80.4212,341.0875,60.0,5,11,4,none,20,0.043097,"rollout, estimate, K=1",baseline
+10,80,bayes,80,L,0,,20,652.8405,139.9098,309.1018,30.0,9,9,2,none,13,0.00141,"rollout, estimate, K=1",baseline
+10,80,bayes,81,L,0,,20,782.13,238.9219,146.6,90.0,11,3,6,3,none,0.930582,"rollout, estimate, K=1",baseline
+10,80,bayes,82,L,0,,20,853.675,96.1819,326.0,60.0,7,9,4,none,11,0.114178,"rollout, estimate, K=1",baseline
+10,80,bayes,83,L,0,,20,697.673,244.7797,171.8856,60.0,11,5,4,3,none,0.968509,"rollout, estimate, K=1",baseline
+10,80,bayes,84,L,0,,20,797.4145,188.4996,213.2016,75.0,9,6,5,5,none,0.999771,"rollout, estimate, K=1",baseline
+10,80,bayes,85,L,1,15,15,1002.7335,34.4488,189.0,90.0,5,4,6,2,none,1.0,"rollout, estimate, K=1",baseline
+10,80,bayes,86,L,0,,20,551.2241,169.3221,223.0,90.0,11,3,6,2,none,0.996613,"rollout, estimate, K=1",baseline
+10,80,bayes,87,L,1,18,18,1004.7193,82.4933,258.4725,90.0,6,6,6,2,none,0.999996,"rollout, estimate, K=1",baseline
+10,80,bayes,88,L,0,,20,851.8251,146.6762,185.0,150.0,8,2,10,2,none,1.0,"rollout, estimate, K=1",baseline
+10,80,bayes,89,L,0,,20,496.5729,233.6029,203.75,45.0,13,4,3,7,none,0.812444,"rollout, estimate, K=1",baseline
+10,80,bayes,90,L,0,,20,799.0075,245.6325,170.9963,60.0,11,5,4,7,none,0.996239,"rollout, estimate, K=1",baseline
+10,80,bayes,91,L,1,18,18,1002.8198,89.5746,247.115,30.0,9,7,2,none,16,0.075733,"rollout, estimate, K=1",baseline
+10,80,bayes,92,L,0,,20,836.3728,169.2052,238.0268,75.0,11,4,5,2,none,0.999348,"rollout, estimate, K=1",baseline
+10,80,bayes,93,L,0,,20,559.6337,194.0247,243.325,45.0,9,8,3,3,none,0.720016,"rollout, estimate, K=1",baseline
+10,80,bayes,94,L,0,,20,519.075,169.6492,282.7,30.0,9,9,2,none,14,0.00398,"rollout, estimate, K=1",baseline
+10,80,bayes,95,L,0,,20,776.1816,273.943,178.407,30.0,13,5,2,3,none,0.947823,"rollout, estimate, K=1",baseline
+10,80,bayes,96,L,0,,20,636.65,177.2404,215.0,90.0,10,4,6,2,none,0.999982,"rollout, estimate, K=1",baseline
+10,80,bayes,97,L,0,,20,704.3156,213.3431,238.8834,30.0,13,5,2,5,none,0.383146,"rollout, estimate, K=1",baseline
+10,80,bayes,98,L,0,,20,575.375,187.1029,220.25,75.0,11,4,5,2,none,0.999742,"rollout, estimate, K=1",baseline
+10,80,bayes,99,L,1,15,15,1003.2349,124.1482,80.0,60.0,9,2,4,13,10,0.956725,"rollout, estimate, K=1",baseline
+10,80,bayes,100,L,0,,20,718.2128,157.1278,235.0,90.0,10,4,6,2,none,0.993195,"rollout, estimate, K=1",baseline
+10,80,bayes,1,H,0,,20,878.77,200.9768,220.8663,60.0,9,7,4,none,5,0.000747,"rollout, estimate, K=1",baseline
+10,80,bayes,2,H,0,,20,614.8651,158.569,243.1325,75.0,8,7,5,none,2,0.000489,"rollout, estimate, K=1",baseline
+10,80,bayes,3,H,0,,20,680.2394,188.9894,232.6131,60.0,7,9,4,none,4,0.620746,"rollout, estimate, K=1",baseline
+10,80,bayes,4,H,0,,20,636.1063,186.5035,235.7,60.0,9,7,4,none,3,0.396561,"rollout, estimate, K=1",baseline
+10,80,bayes,5,H,0,,20,759.735,154.1334,296.45,30.0,9,9,2,10,none,0.997256,"rollout, estimate, K=1",baseline
+10,80,bayes,6,H,0,,20,895.1589,151.1299,265.5875,60.0,9,7,4,none,6,0.003149,"rollout, estimate, K=1",baseline
+10,80,bayes,7,H,0,,20,741.187,211.0968,226.237,45.0,10,7,3,none,5,0.183045,"rollout, estimate, K=1",baseline
+10,80,bayes,8,H,0,,20,647.4875,141.9026,295.0,45.0,8,9,3,none,none,0.865535,"rollout, estimate, K=1",baseline
+10,80,bayes,9,H,0,,20,724.3556,154.8529,252.5,75.0,10,5,5,none,2,0.00063,"rollout, estimate, K=1",baseline
+10,80,bayes,10,H,0,,20,546.6886,184.5377,282.6887,15.0,11,8,1,13,none,0.997111,"rollout, estimate, K=1",baseline
+10,80,bayes,11,H,0,,20,597.0922,255.1248,181.3854,45.0,12,5,3,none,none,0.807964,"rollout, estimate, K=1",baseline
+10,80,bayes,12,H,1,14,14,1000.01,30.24,130.0,105.0,4,3,7,none,4,0.0,"rollout, estimate, K=1",baseline
+10,80,bayes,13,H,0,,20,526.6399,194.7252,226.7827,60.0,11,5,4,none,2,0.000367,"rollout, estimate, K=1",baseline
+10,80,bayes,14,H,0,,20,944.0517,193.5813,240.9535,45.0,10,7,3,none,none,0.865351,"rollout, estimate, K=1",baseline
+10,80,bayes,15,H,0,,20,547.3995,252.8661,123.3851,105.0,9,4,7,none,2,0.035082,"rollout, estimate, K=1",baseline
+10,80,bayes,16,H,1,18,18,1001.0034,80.9279,248.06,45.0,9,6,3,16,none,0.988436,"rollout, estimate, K=1",baseline
+10,80,bayes,17,H,0,,20,602.7068,198.0418,224.25,60.0,11,5,4,none,2,0.263027,"rollout, estimate, K=1",baseline
+10,80,bayes,18,H,1,16,16,1005.1917,78.8158,143.5,75.0,9,2,5,none,8,0.00154,"rollout, estimate, K=1",baseline
+10,80,bayes,19,H,0,,20,596.862,197.77,209.5825,75.0,10,5,5,none,2,0.048742,"rollout, estimate, K=1",baseline
+10,80,bayes,20,H,0,,20,770.875,163.5592,207.93,105.0,7,6,7,none,6,0.107089,"rollout, estimate, K=1",baseline
+10,80,bayes,21,H,1,18,18,1008.9576,144.7328,182.4957,90.0,7,5,6,none,2,0.112894,"rollout, estimate, K=1",baseline
+10,80,bayes,22,H,0,,20,624.5472,280.9336,126.4004,75.0,10,5,5,none,4,0.012962,"rollout, estimate, K=1",baseline
+10,80,bayes,23,H,0,,20,685.4712,231.9445,190.3895,60.0,11,5,4,none,5,0.007372,"rollout, estimate, K=1",baseline
+10,80,bayes,24,H,0,,20,852.7675,197.285,220.0,60.0,9,7,4,none,2,0.067394,"rollout, estimate, K=1",baseline
+10,80,bayes,25,H,0,,20,755.0195,245.9388,190.55,45.0,10,7,3,none,7,0.429374,"rollout, estimate, K=1",baseline
+10,80,bayes,26,H,0,,20,691.0,302.9123,131.132,45.0,12,5,3,none,2,0.205534,"rollout, estimate, K=1",baseline
+10,80,bayes,27,H,0,,20,501.8025,274.5967,147.5006,60.0,11,5,4,none,4,0.74213,"rollout, estimate, K=1",baseline
+10,80,bayes,28,H,0,,20,547.4925,138.4985,297.9958,45.0,7,10,3,none,4,0.223692,"rollout, estimate, K=1",baseline
+10,80,bayes,29,H,0,,20,747.9026,207.1827,185.1685,90.0,9,5,6,none,2,0.006683,"rollout, estimate, K=1",baseline
+10,80,bayes,30,H,1,15,15,1004.0775,38.53,262.72,45.0,8,4,3,none,2,2e-05,"rollout, estimate, K=1",baseline
+10,80,bayes,31,H,0,,20,675.8628,251.3838,140.9675,90.0,10,4,6,none,2,0.004704,"rollout, estimate, K=1",baseline
+10,80,bayes,32,H,0,,20,695.124,148.0325,253.3833,75.0,9,6,5,none,7,0.150774,"rollout, estimate, K=1",baseline
+10,80,bayes,33,H,0,,20,733.6337,139.9855,236.5,105.0,7,6,7,none,3,0.00174,"rollout, estimate, K=1",baseline
+10,80,bayes,34,H,1,15,15,1004.05,83.725,138.25,120.0,5,2,8,none,2,1e-06,"rollout, estimate, K=1",baseline
+10,80,bayes,35,H,0,,20,721.1,156.2404,235.9838,90.0,7,7,6,none,8,0.126236,"rollout, estimate, K=1",baseline
+10,80,bayes,36,H,0,,20,918.1687,189.3338,241.9163,45.0,8,9,3,none,5,3.7e-05,"rollout, estimate, K=1",baseline
+10,80,bayes,37,H,0,,20,809.45,151.3516,226.0,105.0,8,5,7,none,5,9e-06,"rollout, estimate, K=1",baseline
+10,80,bayes,38,H,0,,20,676.816,171.9176,204.5875,105.0,8,5,7,none,3,0.000102,"rollout, estimate, K=1",baseline
+10,80,bayes,39,H,0,,20,635.1487,184.6529,237.7,60.0,11,5,4,none,3,0.217678,"rollout, estimate, K=1",baseline
+10,80,bayes,40,H,0,,20,459.8737,187.6279,219.5,75.0,11,4,5,none,none,0.915662,"rollout, estimate, K=1",baseline
+10,80,bayes,41,H,0,,20,834.1942,176.4268,259.4925,45.0,11,6,3,15,none,0.997761,"rollout, estimate, K=1",baseline
+10,80,bayes,42,H,0,,20,577.65,110.2656,326.5,45.0,7,10,3,6,none,0.995844,"rollout, estimate, K=1",baseline
+10,80,bayes,43,H,1,18,18,1001.9414,109.6709,233.1672,60.0,9,5,4,17,none,0.974713,"rollout, estimate, K=1",baseline
+10,80,bayes,44,H,0,,20,793.6725,177.5595,198.0,105.0,8,5,7,none,3,0.014343,"rollout, estimate, K=1",baseline
+10,80,bayes,45,H,0,,20,712.75,100.2375,366.2,15.0,7,12,1,11,none,0.998284,"rollout, estimate, K=1",baseline
+10,80,bayes,46,H,0,,20,575.75,166.8779,255.475,60.0,10,6,4,none,2,0.000496,"rollout, estimate, K=1",baseline
+10,80,bayes,47,H,0,,20,653.4813,194.0147,188.883,90.0,9,5,6,none,2,0.000131,"rollout, estimate, K=1",baseline
+10,80,bayes,48,H,0,,20,504.19,252.5529,199.8,30.0,12,6,2,none,6,0.669803,"rollout, estimate, K=1",baseline
+10,80,bayes,49,H,0,,20,525.0512,122.6024,299.75,60.0,7,9,4,none,3,0.668959,"rollout, estimate, K=1",baseline
+10,80,bayes,50,H,1,16,16,1000.01,119.7866,102.5,45.0,10,3,3,8,none,0.970835,"rollout, estimate, K=1",baseline
+10,80,bayes,51,H,0,,20,714.8952,164.2389,258.0875,60.0,9,7,4,none,4,0.273712,"rollout, estimate, K=1",baseline
+10,80,bayes,52,H,0,,20,788.9347,166.6132,255.656,60.0,11,5,4,none,none,0.735402,"rollout, estimate, K=1",baseline
+10,80,bayes,53,H,0,,20,644.0583,122.3474,294.387,60.0,7,9,4,none,none,0.935824,"rollout, estimate, K=1",baseline
+10,80,bayes,54,H,0,,20,753.8231,220.5081,185.0406,75.0,8,7,5,none,5,0.093915,"rollout, estimate, K=1",baseline
+10,80,bayes,55,H,0,,20,735.0621,245.5116,158.7301,75.0,9,6,5,none,3,0.119028,"rollout, estimate, K=1",baseline
+10,80,bayes,56,H,0,,20,766.4315,161.2449,245.2594,75.0,8,7,5,none,2,0.001133,"rollout, estimate, K=1",baseline
+10,80,bayes,57,H,0,,20,556.2019,157.1145,264.2694,60.0,10,6,4,none,6,0.422388,"rollout, estimate, K=1",baseline
+10,80,bayes,58,H,0,,20,753.76,160.0816,292.25,30.0,12,6,2,none,8,0.04716,"rollout, estimate, K=1",baseline
+10,80,bayes,59,H,1,16,16,1006.6425,127.805,165.75,90.0,7,3,6,none,6,0.0,"rollout, estimate, K=1",baseline
+10,80,bayes,60,H,1,17,17,1010.3,120.8,45.0,120.0,6,3,8,none,2,0.0,"rollout, estimate, K=1",baseline
+10,80,bayes,61,H,0,,20,566.1,195.8529,241.5,45.0,13,4,3,none,5,0.768576,"rollout, estimate, K=1",baseline
+10,80,bayes,62,H,0,,20,716.1439,245.184,191.7,45.0,13,4,3,none,7,0.750283,"rollout, estimate, K=1",baseline
+10,80,bayes,63,H,0,,20,743.4091,197.961,223.5288,60.0,9,7,4,20,none,0.955218,"rollout, estimate, K=1",baseline
+10,80,bayes,64,H,1,15,15,1017.78,41.45,131.22,45.0,8,4,3,none,3,0.00133,"rollout, estimate, K=1",baseline
+10,80,bayes,65,H,0,,20,719.7667,262.9082,174.4312,45.0,12,5,3,none,5,0.370847,"rollout, estimate, K=1",baseline
+10,80,bayes,66,H,0,,20,573.7369,187.8029,204.55,90.0,9,5,6,none,6,0.395772,"rollout, estimate, K=1",baseline
+10,80,bayes,67,H,0,,20,733.9353,206.3328,225.4,45.0,10,7,3,none,4,0.117927,"rollout, estimate, K=1",baseline
+10,80,bayes,68,H,0,,20,731.8188,243.606,208.6625,30.0,14,4,2,none,6,0.79159,"rollout, estimate, K=1",baseline
+10,80,bayes,69,H,0,,20,683.8425,253.0203,184.3325,45.0,12,5,3,none,2,0.285996,"rollout, estimate, K=1",baseline
+10,80,bayes,70,H,0,,20,925.47,152.0298,269.7,60.0,10,6,4,none,12,0.331546,"rollout, estimate, K=1",baseline
+10,80,bayes,71,H,0,,20,789.5878,163.4128,253.3224,60.0,10,6,4,none,2,1e-06,"rollout, estimate, K=1",baseline
+10,80,bayes,72,H,1,14,14,1002.4619,42.2784,127.0,105.0,5,2,7,none,8,2e-06,"rollout, estimate, K=1",baseline
+10,80,bayes,73,H,0,,20,577.745,240.3962,181.8913,60.0,11,5,4,none,6,0.717522,"rollout, estimate, K=1",baseline
+10,80,bayes,74,H,0,,20,652.9005,184.6843,267.5258,30.0,11,7,2,none,2,0.865781,"rollout, estimate, K=1",baseline
+10,80,bayes,75,H,0,,20,603.0429,245.6443,160.6894,75.0,11,4,5,none,2,0.304706,"rollout, estimate, K=1",baseline
+10,80,bayes,76,H,0,,20,814.23,98.9537,337.45,45.0,9,8,3,5,none,0.998713,"rollout, estimate, K=1",baseline
+10,80,bayes,77,H,0,,20,697.3579,270.772,136.5,75.0,12,3,5,none,2,0.007531,"rollout, estimate, K=1",baseline
+10,80,bayes,78,H,0,,20,514.3245,251.7411,125.4065,105.0,11,2,7,none,2,0.001185,"rollout, estimate, K=1",baseline
+10,80,bayes,79,H,1,13,13,1006.3406,33.1082,50.0,75.0,5,3,5,none,4,0.0,"rollout, estimate, K=1",baseline
+10,80,bayes,80,H,0,,20,673.4,227.9029,207.35,45.0,11,6,3,none,7,0.879456,"rollout, estimate, K=1",baseline
+10,80,bayes,81,H,1,15,15,1004.75,60.25,219.75,75.0,4,6,5,none,5,1e-06,"rollout, estimate, K=1",baseline
+10,80,bayes,82,H,0,,20,636.9567,154.8557,261.8631,60.0,7,9,4,none,2,0.002666,"rollout, estimate, K=1",baseline
+10,80,bayes,83,H,0,,20,782.2881,176.4051,275.9264,30.0,11,7,2,none,4,0.55329,"rollout, estimate, K=1",baseline
+10,80,bayes,84,H,1,15,15,1008.42,109.58,96.76,60.0,8,3,4,none,7,0.008574,"rollout, estimate, K=1",baseline
+10,80,bayes,85,H,0,,20,665.2601,205.756,199.8887,75.0,8,7,5,none,2,0.014764,"rollout, estimate, K=1",baseline
+10,80,bayes,86,H,1,18,18,1001.7888,131.9575,223.0925,60.0,7,7,4,none,none,0.24915,"rollout, estimate, K=1",baseline
+10,80,bayes,87,H,0,,20,599.2269,185.8529,221.5,75.0,10,5,5,none,4,0.009775,"rollout, estimate, K=1",baseline
+10,80,bayes,88,H,1,18,18,1001.1205,86.4075,239.0,60.0,7,7,4,10,none,0.98555,"rollout, estimate, K=1",baseline
+10,80,bayes,89,H,1,15,15,1002.1121,110.0825,115.0,105.0,5,3,7,none,4,0.0,"rollout, estimate, K=1",baseline
+10,80,bayes,90,H,0,,20,899.7424,279.1585,137.53,60.0,11,5,4,none,2,0.006448,"rollout, estimate, K=1",baseline
+10,80,bayes,91,H,0,,20,823.3392,169.0152,262.3856,45.0,9,8,3,none,8,0.780643,"rollout, estimate, K=1",baseline
+10,80,bayes,92,H,0,,20,669.8992,145.7024,260.6001,75.0,7,8,5,none,2,0.13348,"rollout, estimate, K=1",baseline
+10,80,bayes,93,H,1,15,15,1003.8552,43.6741,247.55,75.0,5,5,5,none,3,7e-06,"rollout, estimate, K=1",baseline
+10,80,bayes,94,H,0,,20,780.165,192.8638,244.475,45.0,9,8,3,none,2,0.808031,"rollout, estimate, K=1",baseline
+10,80,bayes,95,H,0,,20,569.8,200.1312,252.2212,30.0,11,7,2,none,3,0.888094,"rollout, estimate, K=1",baseline
+10,80,bayes,96,H,0,,20,777.05,192.2529,200.1,90.0,10,4,6,none,2,9e-06,"rollout, estimate, K=1",baseline
+10,80,bayes,97,H,1,15,15,1014.7484,74.86,117.14,60.0,6,5,4,none,4,0.0,"rollout, estimate, K=1",baseline
+10,80,bayes,98,H,0,,20,697.8723,190.8145,216.187,75.0,10,5,5,none,6,0.459765,"rollout, estimate, K=1",baseline
+10,80,bayes,99,H,0,,20,786.2244,257.5131,194.6975,30.0,11,7,2,none,2,0.830577,"rollout, estimate, K=1",baseline
+10,80,bayes,100,H,0,,20,700.52,148.7168,287.6,45.0,9,8,3,20,none,0.951052,"rollout, estimate, K=1",baseline
+10,80,bayes,1,L,0,,20,675.1272,276.328,154.2574,45.0,13,4,3,2,none,0.349744,"rollout, estimate, K=3",baseline
+10,80,bayes,2,L,0,,20,543.206,281.8166,170.5,30.0,14,4,2,2,20,0.040071,"rollout, estimate, K=3",baseline
+10,80,bayes,3,L,0,,20,631.3,217.2029,235.15,30.0,12,6,2,none,none,0.084072,"rollout, estimate, K=3",baseline
+10,80,bayes,4,L,0,,20,743.7521,182.4474,268.4055,30.0,12,6,2,11,none,0.583284,"rollout, estimate, K=3",baseline
+10,80,bayes,5,L,0,,20,624.4306,267.0495,155.0,60.0,13,3,4,5,none,0.812695,"rollout, estimate, K=3",baseline
+10,80,bayes,6,L,0,,20,860.579,174.18,263.1256,45.0,11,6,3,2,none,0.887862,"rollout, estimate, K=3",baseline
+10,80,bayes,7,L,0,,20,652.012,232.3529,145.0,105.0,10,3,7,3,none,0.994343,"rollout, estimate, K=3",baseline
+10,80,bayes,8,L,0,,20,635.8145,283.792,168.5,30.0,13,5,2,none,none,0.06796,"rollout, estimate, K=3",baseline
+10,80,bayes,9,L,0,,20,855.85,205.8529,231.5,45.0,13,4,3,2,none,0.922782,"rollout, estimate, K=3",baseline
+10,80,bayes,10,L,0,,20,612.0415,222.804,214.5,45.0,15,2,3,6,none,0.573226,"rollout, estimate, K=3",baseline
+10,80,bayes,11,L,0,,20,554.0662,179.3021,273.0,30.0,9,9,2,none,19,0.032008,"rollout, estimate, K=3",baseline
+10,80,bayes,12,L,0,,20,688.17,222.0229,215.33,45.0,13,4,3,5,none,0.804778,"rollout, estimate, K=3",baseline
+10,80,bayes,13,L,0,,20,697.6785,217.8299,234.3875,30.0,12,6,2,2,none,0.336119,"rollout, estimate, K=3",baseline
+10,80,bayes,14,L,0,,20,711.6774,206.9277,215.425,60.0,10,6,4,7,none,0.600914,"rollout, estimate, K=3",baseline
+10,80,bayes,15,L,0,,20,703.8152,210.2664,210.93,60.0,13,3,4,2,none,0.999696,"rollout, estimate, K=3",baseline
+10,80,bayes,16,L,0,,20,669.5046,181.1997,271.086,30.0,11,7,2,none,5,0.005625,"rollout, estimate, K=3",baseline
+10,80,bayes,17,L,0,,20,434.9562,255.2473,182.1056,45.0,13,4,3,4,none,0.117991,"rollout, estimate, K=3",baseline
+10,80,bayes,18,L,0,,20,658.3215,234.6922,217.6,30.0,14,4,2,5,none,0.056982,"rollout, estimate, K=3",baseline
+10,80,bayes,19,L,1,15,15,1000.3665,65.0,203.5,75.0,7,3,5,6,none,1.0,"rollout, estimate, K=3",baseline
+10,80,bayes,20,L,0,,20,475.6363,288.8529,132.0,60.0,13,3,4,5,none,0.234697,"rollout, estimate, K=3",baseline
+10,80,bayes,21,L,0,,20,935.035,234.1655,154.875,90.0,10,4,6,2,none,0.978227,"rollout, estimate, K=3",baseline
+10,80,bayes,22,L,0,,20,413.5,246.3529,221.0,15.0,14,5,1,2,none,0.264906,"rollout, estimate, K=3",baseline
+10,80,bayes,23,L,0,,20,735.01,118.3491,334.0,30.0,8,10,2,none,none,0.07021,"rollout, estimate, K=3",baseline
+10,80,bayes,24,L,0,,20,811.7624,210.6505,194.4,75.0,9,6,5,none,none,0.13103,"rollout, estimate, K=3",baseline
+10,80,bayes,25,L,0,,20,704.2319,177.1504,245.0,60.0,11,5,4,3,none,0.99802,"rollout, estimate, K=3",baseline
+10,80,bayes,26,L,0,,20,618.5125,200.9897,234.7506,45.0,10,7,3,4,none,0.253872,"rollout, estimate, K=3",baseline
+10,80,bayes,27,L,0,,20,551.3718,284.3279,152.8,45.0,15,2,3,4,none,0.256284,"rollout, estimate, K=3",baseline
+10,80,bayes,28,L,0,,20,399.2337,226.4229,225.93,30.0,13,5,2,2,none,0.977196,"rollout, estimate, K=3",baseline
+10,80,bayes,29,L,0,,20,799.846,173.7623,293.46,15.0,10,9,1,none,18,0.02198,"rollout, estimate, K=3",baseline
+10,80,bayes,30,L,0,,20,671.2638,271.6279,155.0,45.0,15,2,3,3,none,0.261163,"rollout, estimate, K=3",baseline
+10,80,bayes,31,L,0,,20,678.5466,212.0721,225.25,45.0,15,2,3,5,none,0.995901,"rollout, estimate, K=3",baseline
+10,80,bayes,32,L,0,,20,581.2338,261.6279,175.5,45.0,13,4,3,none,none,0.110255,"rollout, estimate, K=3",baseline
+10,80,bayes,33,L,0,,20,585.7031,259.8655,177.3298,45.0,12,5,3,6,none,0.272438,"rollout, estimate, K=3",baseline
+10,80,bayes,34,L,0,,20,801.4881,249.8844,148.765,75.0,12,3,5,8,none,0.580764,"rollout, estimate, K=3",baseline
+10,80,bayes,35,L,0,,20,596.7908,253.1385,199.2,30.0,15,3,2,5,none,0.168148,"rollout, estimate, K=3",baseline
+10,80,bayes,36,L,0,,20,674.618,264.3729,136.2,75.0,13,2,5,6,none,0.707326,"rollout, estimate, K=3",baseline
+10,80,bayes,37,L,0,,20,495.9256,164.6029,272.75,45.0,10,7,3,none,20,0.046907,"rollout, estimate, K=3",baseline
+10,80,bayes,38,L,0,,20,536.67,227.6167,209.5,45.0,12,5,3,3,none,0.709557,"rollout, estimate, K=3",baseline
+10,80,bayes,39,L,0,,20,714.975,252.4029,199.95,30.0,14,4,2,6,none,0.864569,"rollout, estimate, K=3",baseline
+10,80,bayes,40,L,1,16,16,1000.55,56.15,294.75,45.0,5,8,3,5,none,0.762127,"rollout, estimate, K=3",baseline
+10,80,bayes,41,L,0,,20,531.0687,257.641,194.2,30.0,14,4,2,2,none,0.173625,"rollout, estimate, K=3",baseline
+10,80,bayes,42,L,1,14,14,1003.173,34.4734,113.0,120.0,4,2,8,2,none,1.0,"rollout, estimate, K=3",baseline
+10,80,bayes,43,L,0,,20,806.2745,329.1829,89.0,60.0,14,2,4,7,none,0.680799,"rollout, estimate, K=3",baseline
+10,80,bayes,44,L,1,15,15,1002.925,77.5,209.6625,60.0,6,5,4,9,none,0.99939,"rollout, estimate, K=3",baseline
+10,80,bayes,45,L,0,,20,623.2566,235.6279,201.5,45.0,11,6,3,9,none,0.233113,"rollout, estimate, K=3",baseline
+10,80,bayes,46,L,0,,20,562.085,181.3104,226.0256,75.0,11,4,5,2,none,0.99925,"rollout, estimate, K=3",baseline
+10,80,bayes,47,L,0,,20,413.4607,252.2329,200.1157,30.0,12,6,2,4,none,0.181979,"rollout, estimate, K=3",baseline
+10,80,bayes,48,L,0,,20,824.1793,168.6629,268.69,45.0,13,4,3,2,none,0.984189,"rollout, estimate, K=3",baseline
+10,80,bayes,49,L,0,,20,524.0,188.6029,248.75,45.0,11,6,3,7,none,0.05915,"rollout, estimate, K=3",baseline
+10,80,bayes,50,L,1,18,18,1001.3303,155.7059,155.0,105.0,9,2,7,2,none,0.996776,"rollout, estimate, K=3",baseline
+10,80,bayes,51,L,0,,20,871.0541,219.936,183.75,75.0,11,4,5,2,none,0.986007,"rollout, estimate, K=3",baseline
+10,80,bayes,52,L,0,,20,878.1575,172.5987,249.75,60.0,11,5,4,10,none,0.6258,"rollout, estimate, K=3",baseline
+10,80,bayes,53,L,0,,20,792.575,197.7047,224.648,60.0,10,6,4,7,none,0.674186,"rollout, estimate, K=3",baseline
+10,80,bayes,54,L,0,,20,752.3875,176.9029,245.0,60.0,11,5,4,3,none,0.999781,"rollout, estimate, K=3",baseline
+10,80,bayes,55,L,0,,20,783.3038,263.7647,142.0,75.0,13,2,5,5,none,0.954662,"rollout, estimate, K=3",baseline
+10,80,bayes,56,L,0,,20,665.4795,229.6433,176.2,75.0,11,4,5,4,none,0.685278,"rollout, estimate, K=3",baseline
+10,80,bayes,57,L,0,,20,526.7625,253.3656,183.9874,45.0,12,5,3,4,none,0.97714,"rollout, estimate, K=3",baseline
+10,80,bayes,58,L,0,,20,736.0375,174.1279,218.0,90.0,10,4,6,2,none,0.999857,"rollout, estimate, K=3",baseline
+10,80,bayes,59,L,0,,20,537.5,117.1025,335.25,30.0,8,10,2,3,19,0.033875,"rollout, estimate, K=3",baseline
+10,80,bayes,60,L,0,,20,467.9375,242.0154,210.0,30.0,13,5,2,2,none,0.220483,"rollout, estimate, K=3",baseline
+10,80,bayes,61,L,0,,20,728.96,196.9679,225.25,60.0,11,5,4,4,none,0.999251,"rollout, estimate, K=3",baseline
+10,80,bayes,62,L,0,,20,652.5737,177.0942,260.0,45.0,13,4,3,2,none,0.999995,"rollout, estimate, K=3",baseline
+10,80,bayes,63,L,0,,20,542.3851,329.4961,121.1538,30.0,13,5,2,none,18,0.019657,"rollout, estimate, K=3",baseline
+10,80,bayes,64,L,0,,20,484.3151,246.2956,172.5,60.0,14,2,4,4,none,0.617095,"rollout, estimate, K=3",baseline
+10,80,bayes,65,L,0,,20,409.5322,221.406,215.9131,45.0,12,5,3,2,none,0.616505,"rollout, estimate, K=3",baseline
+10,80,bayes,66,L,0,,20,763.9181,175.6214,246.25,60.0,10,6,4,3,none,0.8998,"rollout, estimate, K=3",baseline
+10,80,bayes,67,L,0,,20,668.0465,285.3715,181.4,15.0,14,5,1,5,none,0.095579,"rollout, estimate, K=3",baseline
+10,80,bayes,68,L,0,,20,628.95,209.7029,226.0,45.0,13,4,3,2,none,0.649901,"rollout, estimate, K=3",baseline
+10,80,bayes,69,L,0,,20,571.4381,168.8529,253.5,60.0,10,6,4,4,none,0.960398,"rollout, estimate, K=3",baseline
+10,80,bayes,70,L,0,,20,658.425,172.8529,204.5,105.0,11,2,7,2,none,1.0,"rollout, estimate, K=3",baseline
+10,80,bayes,71,L,0,,20,830.75,123.8525,283.5,75.0,9,6,5,2,none,1.0,"rollout, estimate, K=3",baseline
+10,80,bayes,72,L,0,,20,841.25,194.3529,240.0,45.0,9,8,3,3,none,0.411765,"rollout, estimate, K=3",baseline
+10,80,bayes,73,L,1,16,16,1004.5266,54.275,230.175,105.0,4,5,7,5,none,0.999958,"rollout, estimate, K=3",baseline
+10,80,bayes,74,L,0,,20,595.3575,220.6467,216.6725,45.0,11,6,3,4,none,0.724618,"rollout, estimate, K=3",baseline
+10,80,bayes,75,L,0,,20,537.5173,152.3529,210.0,120.0,10,2,8,3,none,0.999231,"rollout, estimate, K=3",baseline
+10,80,bayes,76,L,0,,20,779.825,130.9565,290.0,60.0,11,5,4,none,none,0.069677,"rollout, estimate, K=3",baseline
+10,80,bayes,77,L,1,15,15,1005.465,14.44,221.1,105.0,4,4,7,6,none,0.999967,"rollout, estimate, K=3",baseline
+10,80,bayes,78,L,0,,20,724.8197,245.8387,175.0,60.0,12,4,4,6,none,0.767574,"rollout, estimate, K=3",baseline
+10,80,bayes,79,L,1,16,16,1005.3125,32.425,266.075,90.0,4,6,6,4,none,1.0,"rollout, estimate, K=3",baseline
+10,80,bayes,80,L,0,,20,598.1493,254.28,143.9064,75.0,11,4,5,none,none,0.067686,"rollout, estimate, K=3",baseline
+10,80,bayes,81,L,0,,20,513.805,288.2579,147.85,45.0,13,4,3,3,none,0.201795,"rollout, estimate, K=3",baseline
+10,80,bayes,82,L,0,,20,755.2966,195.7083,256.584,30.0,12,6,2,5,18,0.019524,"rollout, estimate, K=3",baseline
+10,80,bayes,83,L,1,16,16,1003.8968,118.0872,159.78,60.0,9,3,4,13,none,0.988647,"rollout, estimate, K=3",baseline
+10,80,bayes,84,L,0,,20,605.0957,230.2529,207.1,45.0,14,3,3,8,none,0.858229,"rollout, estimate, K=3",baseline
+10,80,bayes,85,L,1,15,15,1000.9236,56.7387,59.0,120.0,6,1,8,2,none,1.0,"rollout, estimate, K=3",baseline
+10,80,bayes,86,L,0,,20,675.9611,213.3905,223.9131,45.0,13,4,3,2,none,0.809571,"rollout, estimate, K=3",baseline
+10,80,bayes,87,L,0,,20,688.8837,196.389,255.96,30.0,12,6,2,none,19,0.030496,"rollout, estimate, K=3",baseline
+10,80,bayes,88,L,0,,20,670.4888,138.8487,313.47,30.0,9,9,2,none,19,0.031334,"rollout, estimate, K=3",baseline
+10,80,bayes,89,L,0,,20,628.575,135.8298,316.5,30.0,6,12,2,none,none,0.056456,"rollout, estimate, K=3",baseline
+10,80,bayes,90,L,0,,20,721.375,168.4779,238.875,75.0,11,4,5,5,none,0.999971,"rollout, estimate, K=3",baseline
+10,80,bayes,91,L,0,,20,756.428,274.0047,161.5,45.0,13,4,3,none,none,0.175386,"rollout, estimate, K=3",baseline
+10,80,bayes,92,L,0,,20,587.6721,271.905,150.0,60.0,14,2,4,2,none,0.724857,"rollout, estimate, K=3",baseline
+10,80,bayes,93,L,0,,20,468.7026,237.8529,184.5,60.0,12,4,4,3,none,0.862896,"rollout, estimate, K=3",baseline
+10,80,bayes,94,L,0,,20,993.016,227.2565,189.6816,45.0,11,6,3,none,13,0.519956,"rollout, estimate, K=3",baseline
+10,80,bayes,95,L,0,,20,404.8562,268.8759,183.45,30.0,14,4,2,2,none,0.279996,"rollout, estimate, K=3",baseline
+10,80,bayes,96,L,0,,20,607.1694,185.086,222.25,75.0,10,5,5,2,none,0.999845,"rollout, estimate, K=3",baseline
+10,80,bayes,97,L,0,,20,828.0,202.2529,220.1,60.0,11,5,4,4,none,0.998674,"rollout, estimate, K=3",baseline
+10,80,bayes,98,L,1,14,14,1000.9876,29.1942,90.0,105.0,5,2,7,2,none,1.0,"rollout, estimate, K=3",baseline
+10,80,bayes,99,L,1,17,17,1005.9114,131.2825,170.788,75.0,6,6,5,11,none,0.897768,"rollout, estimate, K=3",baseline
+10,80,bayes,100,L,0,,20,606.195,228.1942,194.125,60.0,13,3,4,2,none,0.894301,"rollout, estimate, K=3",baseline
+10,80,bayes,1,H,0,,20,806.4295,218.9897,232.998,30.0,13,5,2,none,8,0.866811,"rollout, estimate, K=3",baseline
+10,80,bayes,2,H,0,,20,826.0603,199.1347,215.5,60.0,11,5,4,none,2,0.021469,"rollout, estimate, K=3",baseline
+10,80,bayes,3,H,0,,20,610.5206,248.8191,186.6,45.0,13,4,3,none,5,0.219071,"rollout, estimate, K=3",baseline
+10,80,bayes,4,H,0,,20,607.064,138.9799,328.37,15.0,9,10,1,16,none,0.989202,"rollout, estimate, K=3",baseline
+10,80,bayes,5,H,0,,20,518.4472,228.6631,208.462,45.0,13,4,3,none,6,0.275823,"rollout, estimate, K=3",baseline
+10,80,bayes,6,H,0,,20,636.5,165.0837,272.25,45.0,9,8,3,none,5,0.872782,"rollout, estimate, K=3",baseline
+10,80,bayes,7,H,0,,20,891.8306,326.0745,86.0,60.0,14,2,4,none,3,0.56453,"rollout, estimate, K=3",baseline
+10,80,bayes,8,H,0,,20,621.0412,145.2178,305.0,30.0,9,9,2,18,none,0.97918,"rollout, estimate, K=3",baseline
+10,80,bayes,9,H,0,,20,809.0875,146.1501,306.2,30.0,10,8,2,none,2,0.001966,"rollout, estimate, K=3",baseline
+10,80,bayes,10,H,0,,20,532.5063,197.3529,210.0,75.0,11,4,5,none,2,0.005703,"rollout, estimate, K=3",baseline
+10,80,bayes,11,H,0,,20,612.5561,272.2054,165.1475,45.0,13,4,3,none,7,0.560669,"rollout, estimate, K=3",baseline
+10,80,bayes,12,H,0,,20,746.0143,263.2652,159.0849,60.0,11,5,4,none,4,0.010072,"rollout, estimate, K=3",baseline
+10,80,bayes,13,H,0,,20,597.9473,318.8311,118.5,45.0,14,3,3,none,6,0.667579,"rollout, estimate, K=3",baseline
+10,80,bayes,14,H,0,,20,691.2507,224.6779,177.0,75.0,12,3,5,none,2,0.022469,"rollout, estimate, K=3",baseline
+10,80,bayes,15,H,0,,20,469.9795,304.8529,115.5,60.0,13,3,4,none,2,0.376025,"rollout, estimate, K=3",baseline
+10,80,bayes,16,H,1,15,15,1001.876,155.088,85.7,90.0,7,2,6,none,7,0.016781,"rollout, estimate, K=3",baseline
+10,80,bayes,17,H,0,,20,507.0975,244.6529,192.7,45.0,12,5,3,none,3,0.130799,"rollout, estimate, K=3",baseline
+10,80,bayes,18,H,0,,20,706.075,258.6779,173.0,45.0,12,5,3,none,4,0.898464,"rollout, estimate, K=3",baseline
+10,80,bayes,19,H,0,,20,595.4579,233.2631,203.9462,45.0,10,7,3,none,3,0.140876,"rollout, estimate, K=3",baseline
+10,80,bayes,20,H,0,,20,866.9833,356.9973,57.6489,60.0,13,3,4,none,2,0.103854,"rollout, estimate, K=3",baseline
+10,80,bayes,21,H,0,,20,800.405,305.6523,127.95,45.0,13,4,3,none,2,0.920438,"rollout, estimate, K=3",baseline
+10,80,bayes,22,H,0,,20,701.7525,214.3114,208.0,60.0,11,5,4,none,11,0.331295,"rollout, estimate, K=3",baseline
+10,80,bayes,23,H,0,,20,768.9844,196.8025,210.55,75.0,10,5,5,none,5,0.017341,"rollout, estimate, K=3",baseline
+10,80,bayes,24,H,0,,20,799.6163,248.713,187.6,45.0,12,5,3,none,2,0.135477,"rollout, estimate, K=3",baseline
+10,80,bayes,25,H,0,,20,820.0295,267.6253,151.6,60.0,13,3,4,none,4,0.05139,"rollout, estimate, K=3",baseline
+10,80,bayes,26,H,0,,20,805.6075,212.2008,223.6434,45.0,13,4,3,4,none,0.920056,"rollout, estimate, K=3",baseline
+10,80,bayes,27,H,0,,20,612.404,221.3609,185.9837,75.0,9,6,5,none,3,0.006372,"rollout, estimate, K=3",baseline
+10,80,bayes,28,H,0,,20,708.8375,173.1529,249.2,60.0,11,5,4,none,2,0.000294,"rollout, estimate, K=3",baseline
+10,80,bayes,29,H,0,,20,495.5211,221.2276,231.1194,30.0,12,6,2,16,none,0.988271,"rollout, estimate, K=3",baseline
+10,80,bayes,30,H,0,,20,795.3175,218.1673,202.56,60.0,12,4,4,none,2,0.006837,"rollout, estimate, K=3",baseline
+10,80,bayes,31,H,0,,20,602.5968,246.5645,175.4874,60.0,11,5,4,none,2,0.253142,"rollout, estimate, K=3",baseline
+10,80,bayes,32,H,0,,20,447.7,237.1279,215.0,30.0,14,4,2,none,2,0.262833,"rollout, estimate, K=3",baseline
+10,80,bayes,33,H,0,,20,652.4884,251.349,168.5,60.0,12,4,4,none,3,0.605928,"rollout, estimate, K=3",baseline
+10,80,bayes,34,H,0,,20,814.31,209.4774,209.2,60.0,10,6,4,none,2,0.262372,"rollout, estimate, K=3",baseline
+10,80,bayes,35,H,0,,20,635.0171,187.5427,249.6838,45.0,10,7,3,none,5,0.70536,"rollout, estimate, K=3",baseline
+10,80,bayes,36,H,0,,20,779.41,135.3879,301.8,45.0,10,7,3,none,10,0.55905,"rollout, estimate, K=3",baseline
+10,80,bayes,37,H,0,,20,654.4,226.7529,210.6,45.0,14,3,3,none,7,0.063809,"rollout, estimate, K=3",baseline
+10,80,bayes,38,H,0,,20,566.8238,207.7317,214.5875,60.0,11,5,4,none,3,0.004289,"rollout, estimate, K=3",baseline
+10,80,bayes,39,H,0,,20,618.1759,215.3452,221.7729,45.0,12,5,3,none,2,0.755253,"rollout, estimate, K=3",baseline
+10,80,bayes,40,H,0,,20,543.437,244.7264,192.3825,45.0,13,4,3,none,2,0.171951,"rollout, estimate, K=3",baseline
+10,80,bayes,41,H,1,14,14,1002.1508,27.1576,135.0,75.0,6,3,5,none,2,1e-06,"rollout, estimate, K=3",baseline
+10,80,bayes,42,H,0,,20,683.3,207.3529,230.0,45.0,10,7,3,none,2,0.050431,"rollout, estimate, K=3",baseline
+10,80,bayes,43,H,0,,20,727.641,217.725,189.4742,75.0,10,5,5,none,4,0.068508,"rollout, estimate, K=3",baseline
+10,80,bayes,44,H,0,,20,632.2228,236.5703,200.592,45.0,12,5,3,none,4,0.215627,"rollout, estimate, K=3",baseline
+10,80,bayes,45,H,0,,20,590.4255,210.8779,211.25,60.0,11,5,4,none,7,0.371235,"rollout, estimate, K=3",baseline
+10,80,bayes,46,H,0,,20,639.2007,162.8529,229.5,90.0,11,3,6,none,2,0.000681,"rollout, estimate, K=3",baseline
+10,80,bayes,47,H,0,,20,612.4462,167.7467,283.7468,30.0,8,10,2,none,2,0.938923,"rollout, estimate, K=3",baseline
+10,80,bayes,48,H,0,,20,376.7014,308.4863,158.5122,15.0,14,5,1,18,2,0.98152,"rollout, estimate, K=3",baseline
+10,80,bayes,49,H,0,,20,536.3713,169.4275,267.925,45.0,10,7,3,none,2,0.0871,"rollout, estimate, K=3",baseline
+10,80,bayes,50,H,0,,20,638.2652,252.344,184.8825,45.0,11,6,3,none,4,0.300344,"rollout, estimate, K=3",baseline
+10,80,bayes,51,H,0,,20,551.9772,257.8907,179.4422,45.0,11,6,3,none,4,0.638109,"rollout, estimate, K=3",baseline
+10,80,bayes,52,H,1,15,15,1009.8,14.9,175.0,135.0,3,3,9,none,2,0.0,"rollout, estimate, K=3",baseline
+10,80,bayes,53,H,0,,20,598.8732,256.6738,165.5,60.0,10,6,4,none,11,0.735188,"rollout, estimate, K=3",baseline
+10,80,bayes,54,H,0,,20,817.3475,216.0604,206.0,60.0,12,4,4,none,5,0.00011,"rollout, estimate, K=3",baseline
+10,80,bayes,55,H,0,,20,791.0275,286.4307,130.5494,60.0,12,4,4,none,7,0.032989,"rollout, estimate, K=3",baseline
+10,80,bayes,56,H,0,,20,647.0483,245.4766,176.65,60.0,12,4,4,5,none,0.986769,"rollout, estimate, K=3",baseline
+10,80,bayes,57,H,0,,20,453.6562,192.3529,260.0,30.0,12,6,2,20,none,0.962057,"rollout, estimate, K=3",baseline
+10,80,bayes,58,H,0,,20,758.8575,186.5016,235.75,60.0,11,5,4,none,2,0.011041,"rollout, estimate, K=3",baseline
+10,80,bayes,59,H,0,,20,468.4173,215.8793,215.8324,45.0,10,7,3,none,2,0.216266,"rollout, estimate, K=3",baseline
+10,80,bayes,60,H,0,,20,731.1,241.3529,177.0,60.0,13,3,4,none,2,0.001895,"rollout, estimate, K=3",baseline
+10,80,bayes,61,H,0,,20,700.75,170.3529,252.0,60.0,12,4,4,none,2,1e-06,"rollout, estimate, K=3",baseline
+10,80,bayes,62,H,0,,20,644.8956,250.2279,185.0,45.0,14,3,3,none,2,0.81192,"rollout, estimate, K=3",baseline
+10,80,bayes,63,H,0,,20,759.1525,294.3004,125.9,60.0,14,2,4,none,4,0.196949,"rollout, estimate, K=3",baseline
+10,80,bayes,64,H,0,,20,608.4063,212.1279,220.0,45.0,11,6,3,none,3,0.427962,"rollout, estimate, K=3",baseline
+10,80,bayes,65,H,0,,20,765.0872,225.2526,197.0,60.0,14,2,4,none,6,0.011826,"rollout, estimate, K=3",baseline
+10,80,bayes,66,H,0,,20,591.1261,153.7028,268.65,60.0,10,6,4,none,4,0.824282,"rollout, estimate, K=3",baseline
+10,80,bayes,67,H,0,,20,721.2975,132.4595,274.765,75.0,7,8,5,none,none,0.806006,"rollout, estimate, K=3",baseline
+10,80,bayes,68,H,0,,20,845.959,259.2047,163.1359,60.0,10,6,4,none,4,0.005892,"rollout, estimate, K=3",baseline
+10,80,bayes,69,H,0,,20,850.0125,164.0529,228.3,90.0,12,2,6,none,2,0.0,"rollout, estimate, K=3",baseline
+10,80,bayes,70,H,0,,20,965.608,172.5281,218.4,90.0,12,2,6,none,2,2e-06,"rollout, estimate, K=3",baseline
+10,80,bayes,71,H,0,,20,751.7824,240.4881,211.8,30.0,15,3,2,none,2,0.062126,"rollout, estimate, K=3",baseline
+10,80,bayes,72,H,0,,20,682.3312,222.7447,213.805,45.0,12,5,3,19,none,0.973776,"rollout, estimate, K=3",baseline
+10,80,bayes,73,H,0,,20,563.61,220.0529,232.3,30.0,12,6,2,none,none,0.896178,"rollout, estimate, K=3",baseline
+10,80,bayes,74,H,0,,20,743.9925,193.9701,213.38,75.0,11,4,5,none,4,0.017062,"rollout, estimate, K=3",baseline
+10,80,bayes,75,H,0,,20,460.5813,226.5266,210.8263,45.0,12,5,3,none,5,0.408489,"rollout, estimate, K=3",baseline
+10,80,bayes,76,H,0,,20,787.8046,196.8188,210.5,75.0,10,5,5,none,2,7.5e-05,"rollout, estimate, K=3",baseline
+10,80,bayes,77,H,0,,20,675.6809,258.5351,178.7357,45.0,11,6,3,none,5,0.370334,"rollout, estimate, K=3",baseline
+10,80,bayes,78,H,0,,20,566.0722,229.3863,177.93,75.0,12,3,5,none,2,0.003372,"rollout, estimate, K=3",baseline
+10,80,bayes,79,H,0,,20,570.0656,186.4398,250.9131,45.0,11,6,3,none,4,0.11539,"rollout, estimate, K=3",baseline
+10,80,bayes,80,H,0,,20,590.365,229.5629,207.7,45.0,13,4,3,none,2,0.040094,"rollout, estimate, K=3",baseline
+10,80,bayes,81,H,0,,20,498.6875,256.1079,196.1775,30.0,12,6,2,none,2,0.683468,"rollout, estimate, K=3",baseline
+10,80,bayes,82,H,0,,20,660.1533,194.0497,243.166,45.0,9,8,3,none,3,0.228545,"rollout, estimate, K=3",baseline
+10,80,bayes,83,H,0,,20,750.025,140.314,281.78,60.0,7,9,4,none,4,0.64686,"rollout, estimate, K=3",baseline
+10,80,bayes,84,H,1,16,16,1001.6903,163.7209,87.06,90.0,8,2,6,none,7,0.00681,"rollout, estimate, K=3",baseline
+10,80,bayes,85,H,0,,20,574.2625,190.5654,246.7875,45.0,11,6,3,none,2,0.002192,"rollout, estimate, K=3",baseline
+10,80,bayes,86,H,0,,20,502.4225,192.3529,245.0,45.0,11,6,3,none,4,0.682922,"rollout, estimate, K=3",baseline
+10,80,bayes,87,H,0,,20,711.5185,168.7196,238.625,75.0,8,7,5,none,3,0.248455,"rollout, estimate, K=3",baseline
+10,80,bayes,88,H,1,17,17,1000.532,119.5386,200.892,45.0,9,5,3,6,none,0.927564,"rollout, estimate, K=3",baseline
+10,80,bayes,89,H,0,,20,807.25,153.8529,268.5,60.0,11,5,4,none,3,0.003587,"rollout, estimate, K=3",baseline
+10,80,bayes,90,H,0,,20,872.7919,278.9167,138.35,60.0,12,4,4,none,2,0.400767,"rollout, estimate, K=3",baseline
+10,80,bayes,91,H,0,,20,827.975,137.6025,254.75,90.0,9,5,6,none,2,2e-06,"rollout, estimate, K=3",baseline
+10,80,bayes,92,H,0,,20,471.3063,232.7349,204.6094,45.0,13,4,3,none,2,0.663727,"rollout, estimate, K=3",baseline
+10,80,bayes,93,H,0,,20,533.25,187.1029,265.25,30.0,9,9,2,none,3,0.604287,"rollout, estimate, K=3",baseline
+10,80,bayes,94,H,0,,20,730.1284,244.3302,192.985,45.0,11,6,3,none,8,0.813161,"rollout, estimate, K=3",baseline
+10,80,bayes,95,H,0,,20,633.135,206.9529,230.4,45.0,13,4,3,none,3,0.00844,"rollout, estimate, K=3",baseline
+10,80,bayes,96,H,0,,20,540.9006,237.2348,215.0,30.0,12,6,2,none,6,0.731959,"rollout, estimate, K=3",baseline
+10,80,bayes,97,H,0,,20,899.289,250.1779,168.115,60.0,12,4,4,none,6,0.073102,"rollout, estimate, K=3",baseline
+10,80,bayes,98,H,0,,20,567.605,167.9829,284.37,30.0,10,8,2,18,none,0.975289,"rollout, estimate, K=3",baseline
+10,80,bayes,99,H,0,,20,628.965,166.5029,254.5,60.0,11,5,4,none,none,0.754956,"rollout, estimate, K=3",baseline
+10,80,bayes,100,H,0,,20,689.3291,208.4713,243.875,30.0,10,8,2,20,3,0.952797,"rollout, estimate, K=3",baseline
+10,80,bayes,1,L,0,,20,445.35,235.7529,215.1,30.0,14,4,2,none,20,0.045384,"rollout, full info, K=3",baseline
+10,80,bayes,2,L,0,,20,670.5775,225.9054,210.0,45.0,12,5,3,5,none,0.549992,"rollout, full info, K=3",baseline
+10,80,bayes,3,L,0,,20,707.8047,273.7842,153.0,45.0,13,4,3,3,none,0.429507,"rollout, full info, K=3",baseline
+10,80,bayes,4,L,0,,20,507.3561,253.3529,169.0,60.0,12,4,4,2,none,0.658088,"rollout, full info, K=3",baseline
+10,80,bayes,5,L,0,,20,662.125,66.6988,385.5,30.0,6,12,2,none,14,0.00469,"rollout, full info, K=3",baseline
+10,80,bayes,6,L,0,,20,720.825,172.3529,205.0,105.0,9,4,7,4,none,0.997373,"rollout, full info, K=3",baseline
+10,80,bayes,7,L,0,,20,645.5098,137.3529,225.0,120.0,8,4,8,3,none,0.999788,"rollout, full info, K=3",baseline
+10,80,bayes,8,L,0,,20,536.5969,249.8529,157.5,75.0,13,2,5,3,none,0.977839,"rollout, full info, K=3",baseline
+10,80,bayes,9,L,0,,20,793.75,66.8113,400.5,15.0,8,11,1,none,11,0.002019,"rollout, full info, K=3",baseline
+10,80,bayes,10,L,0,,20,614.4495,202.6765,249.5331,30.0,12,6,2,6,none,0.280665,"rollout, full info, K=3",baseline
+10,80,bayes,11,L,0,,20,589.5631,173.2147,264.0875,45.0,10,7,3,3,none,0.512398,"rollout, full info, K=3",baseline
+10,80,bayes,12,L,0,,20,687.75,192.2529,260.1,30.0,12,6,2,5,none,0.440967,"rollout, full info, K=3",baseline
+10,80,bayes,13,L,0,,20,682.185,174.1858,278.04,30.0,12,6,2,none,6,0.000923,"rollout, full info, K=3",baseline
+10,80,bayes,14,L,0,,20,834.9115,255.5193,105.5,120.0,9,3,8,4,none,0.999936,"rollout, full info, K=3",baseline
+10,80,bayes,15,L,0,,20,408.8555,270.1588,166.7681,45.0,12,5,3,2,none,0.225497,"rollout, full info, K=3",baseline
+10,80,bayes,16,L,0,,20,600.5255,318.6381,102.5741,60.0,13,3,4,5,none,0.324151,"rollout, full info, K=3",baseline
+10,80,bayes,17,L,0,,20,402.125,210.4029,226.0875,45.0,12,5,3,2,none,0.542145,"rollout, full info, K=3",baseline
+10,80,bayes,18,L,0,,20,695.9,198.1029,252.9,30.0,11,7,2,none,none,0.193121,"rollout, full info, K=3",baseline
+10,80,bayes,19,L,0,,20,752.7496,304.9397,131.725,45.0,13,4,3,3,none,0.544068,"rollout, full info, K=3",baseline
+10,80,bayes,20,L,0,,20,475.6363,288.8529,132.0,60.0,13,3,4,5,none,0.234697,"rollout, full info, K=3",baseline
+10,80,bayes,21,L,0,,20,680.675,266.2029,154.05,60.0,14,2,4,2,none,0.999535,"rollout, full info, K=3",baseline
+10,80,bayes,22,L,0,,20,413.5,246.3529,221.0,15.0,14,5,1,2,none,0.264906,"rollout, full info, K=3",baseline
+10,80,bayes,23,L,0,,20,568.8106,252.2992,166.75,60.0,13,3,4,4,none,0.848893,"rollout, full info, K=3",baseline
+10,80,bayes,24,L,0,,20,814.0625,168.8527,223.5,90.0,10,4,6,7,none,0.956506,"rollout, full info, K=3",baseline
+10,80,bayes,25,L,0,,20,626.7789,249.8704,141.7738,90.0,11,3,6,2,none,0.962594,"rollout, full info, K=3",baseline
+10,80,bayes,26,L,0,,20,588.9202,238.0548,214.2338,30.0,15,3,2,3,none,0.759631,"rollout, full info, K=3",baseline
+10,80,bayes,27,L,0,,20,471.9145,217.1279,220.0,45.0,12,5,3,2,none,0.757847,"rollout, full info, K=3",baseline
+10,80,bayes,28,L,0,,20,494.4,196.1529,226.2,60.0,11,5,4,4,none,0.975769,"rollout, full info, K=3",baseline
+10,80,bayes,29,L,0,,20,617.6087,221.3154,230.7,30.0,13,5,2,6,none,0.149261,"rollout, full info, K=3",baseline
+10,80,bayes,30,L,0,,20,515.5915,232.1244,219.9131,30.0,13,5,2,2,none,0.889825,"rollout, full info, K=3",baseline
+10,80,bayes,31,L,0,,20,389.1233,256.2077,165.8837,60.0,13,3,4,2,none,0.457927,"rollout, full info, K=3",baseline
+10,80,bayes,32,L,0,,20,592.5,207.3529,230.0,45.0,13,4,3,5,none,0.414005,"rollout, full info, K=3",baseline
+10,80,bayes,33,L,0,,20,778.369,208.5721,198.645,75.0,12,3,5,3,none,0.998125,"rollout, full info, K=3",baseline
+10,80,bayes,34,L,0,,20,715.5847,257.9497,147.25,75.0,12,3,5,2,none,0.99671,"rollout, full info, K=3",baseline
+10,80,bayes,35,L,0,,20,450.25,225.8529,210.0,45.0,14,3,3,2,none,0.987052,"rollout, full info, K=3",baseline
+10,80,bayes,36,L,0,,20,602.5542,204.8964,261.856,15.0,14,5,1,none,5,8.9e-05,"rollout, full info, K=3",baseline
+10,80,bayes,37,L,0,,20,526.6125,207.2528,245.1,30.0,12,6,2,none,5,0.003507,"rollout, full info, K=3",baseline
+10,80,bayes,38,L,0,,20,583.51,198.7004,238.6188,45.0,11,6,3,4,none,0.252323,"rollout, full info, K=3",baseline
+10,80,bayes,39,L,0,,20,776.659,176.1378,259.38,45.0,11,6,3,4,none,0.395092,"rollout, full info, K=3",baseline
+10,80,bayes,40,L,0,,20,733.3702,175.7978,261.5307,45.0,9,8,3,3,none,0.999808,"rollout, full info, K=3",baseline
+10,80,bayes,41,L,0,,20,767.2273,173.8007,292.227,15.0,13,6,1,none,7,0.010244,"rollout, full info, K=3",baseline
+10,80,bayes,42,L,0,,20,759.9177,165.3529,242.0,75.0,10,5,5,4,none,0.999954,"rollout, full info, K=3",baseline
+10,80,bayes,43,L,1,14,14,1000.9527,42.75,155.25,90.0,4,4,6,2,none,0.999996,"rollout, full info, K=3",baseline
+10,80,bayes,44,L,0,,20,591.825,230.1029,191.8,60.0,15,1,4,7,none,0.945678,"rollout, full info, K=3",baseline
+10,80,bayes,45,L,0,,20,598.9848,187.1529,220.2,75.0,12,3,5,6,none,0.393836,"rollout, full info, K=3",baseline
+10,80,bayes,46,L,0,,20,556.97,225.7629,226.5,30.0,13,5,2,8,none,0.198871,"rollout, full info, K=3",baseline
+10,80,bayes,47,L,0,,20,407.798,274.3529,163.0,45.0,16,1,3,4,none,0.324959,"rollout, full info, K=3",baseline
+10,80,bayes,48,L,0,,20,352.175,245.3529,207.0,30.0,12,6,2,none,none,0.14859,"rollout, full info, K=3",baseline
+10,80,bayes,49,L,0,,20,586.95,236.0404,216.3125,30.0,15,3,2,6,4,0.901818,"rollout, full info, K=3",baseline
+10,80,bayes,50,L,0,,20,604.5563,227.8529,208.0,45.0,9,8,3,none,none,0.219215,"rollout, full info, K=3",baseline
+10,80,bayes,51,L,0,,20,581.7748,234.2952,186.0,60.0,13,3,4,2,none,0.977213,"rollout, full info, K=3",baseline
+10,80,bayes,52,L,0,,20,516.5759,214.2931,220.85,45.0,12,5,3,none,12,0.007997,"rollout, full info, K=3",baseline
+10,80,bayes,53,L,0,,20,632.365,215.7529,234.8,30.0,12,6,2,5,none,0.765347,"rollout, full info, K=3",baseline
+10,80,bayes,54,L,0,,20,534.099,159.9106,262.4087,60.0,9,7,4,none,none,0.109823,"rollout, full info, K=3",baseline
+10,80,bayes,55,L,0,,20,480.5456,231.0706,176.0,75.0,14,1,5,4,none,0.935764,"rollout, full info, K=3",baseline
+10,80,bayes,56,L,0,,20,558.4819,209.0188,228.1275,45.0,11,6,3,none,18,0.021623,"rollout, full info, K=3",baseline
+10,80,bayes,57,L,0,,20,475.6606,221.6529,215.7,45.0,13,4,3,5,none,0.970991,"rollout, full info, K=3",baseline
+10,80,bayes,58,L,0,,20,537.25,137.3529,315.0,30.0,8,10,2,none,none,0.076637,"rollout, full info, K=3",baseline
+10,80,bayes,59,L,0,,20,653.3283,266.1884,201.0,15.0,14,5,1,5,none,0.056965,"rollout, full info, K=3",baseline
+10,80,bayes,60,L,0,,20,508.6472,175.565,261.7668,45.0,9,8,3,2,none,0.709517,"rollout, full info, K=3",baseline
+10,80,bayes,61,L,0,,20,391.8606,232.3529,205.0,45.0,13,4,3,2,none,0.488933,"rollout, full info, K=3",baseline
+10,80,bayes,62,L,0,,20,575.25,198.3529,237.5,45.0,13,4,3,5,none,0.937779,"rollout, full info, K=3",baseline
+10,80,bayes,63,L,0,,20,571.3713,270.4029,180.0,30.0,14,4,2,2,19,0.034916,"rollout, full info, K=3",baseline
+10,80,bayes,64,L,0,,20,496.4243,246.2956,172.5,60.0,14,2,4,4,none,0.645267,"rollout, full info, K=3",baseline
+10,80,bayes,65,L,0,,20,408.5066,245.8529,175.0,60.0,13,3,4,2,none,0.735428,"rollout, full info, K=3",baseline
+10,80,bayes,66,L,0,,20,892.4363,179.7632,272.585,30.0,13,5,2,none,19,0.033411,"rollout, full info, K=3",baseline
+10,80,bayes,67,L,0,,20,560.502,202.3192,235.0,45.0,11,6,3,4,none,0.101625,"rollout, full info, K=3",baseline
+10,80,bayes,68,L,0,,20,594.8475,137.3529,300.0,45.0,12,5,3,none,6,0.001857,"rollout, full info, K=3",baseline
+10,80,bayes,69,L,0,,20,371.6225,182.8529,254.5,45.0,11,6,3,none,15,0.008102,"rollout, full info, K=3",baseline
+10,80,bayes,70,L,0,,20,441.9173,294.1729,124.5,60.0,14,2,4,2,none,0.843992,"rollout, full info, K=3",baseline
+10,80,bayes,71,L,0,,20,597.7,185.1029,222.25,75.0,10,5,5,2,none,1.0,"rollout, full info, K=3",baseline
+10,80,bayes,72,L,1,15,15,1001.5133,45.9752,188.5,90.0,4,5,6,3,none,0.999948,"rollout, full info, K=3",baseline
+10,80,bayes,73,L,0,,20,663.7249,171.7023,235.5,75.0,10,5,5,5,none,0.998291,"rollout, full info, K=3",baseline
+10,80,bayes,74,L,0,,20,549.8516,233.1099,218.9797,30.0,12,6,2,3,none,0.082653,"rollout, full info, K=3",baseline
+10,80,bayes,75,L,0,,20,537.48,175.8529,261.5,45.0,10,7,3,none,none,0.077982,"rollout, full info, K=3",baseline
+10,80,bayes,76,L,0,,20,690.3785,190.0158,232.25,60.0,12,4,4,4,none,0.779415,"rollout, full info, K=3",baseline
+10,80,bayes,77,L,0,,20,533.0375,128.2394,339.0,15.0,8,11,1,none,14,0.004936,"rollout, full info, K=3",baseline
+10,80,bayes,78,L,0,,20,608.09,234.3529,203.0,45.0,14,3,3,4,none,0.759873,"rollout, full info, K=3",baseline
+10,80,bayes,79,L,0,,20,452.1887,216.1979,221.1213,45.0,13,4,3,4,none,0.22809,"rollout, full info, K=3",baseline
+10,80,bayes,80,L,0,,20,436.8012,195.6628,256.6,30.0,11,7,2,none,16,0.011045,"rollout, full info, K=3",baseline
+10,80,bayes,81,L,0,,20,389.2416,280.2169,172.1137,30.0,12,6,2,3,none,0.080144,"rollout, full info, K=3",baseline
+10,80,bayes,82,L,0,,20,598.9184,160.1029,277.25,45.0,10,7,3,5,none,0.239448,"rollout, full info, K=3",baseline
+10,80,bayes,83,L,0,,20,531.4397,240.1729,195.8824,45.0,13,4,3,3,none,0.736226,"rollout, full info, K=3",baseline
+10,80,bayes,84,L,0,,20,646.075,168.3779,252.25,60.0,10,6,4,2,none,0.87713,"rollout, full info, K=3",baseline
+10,80,bayes,85,L,0,,20,549.6,219.3529,248.0,15.0,16,3,1,none,none,0.064325,"rollout, full info, K=3",baseline
+10,80,bayes,86,L,0,,20,489.0875,164.8481,302.5,15.0,9,10,1,none,13,0.002798,"rollout, full info, K=3",baseline
+10,80,bayes,87,L,0,,20,646.35,253.1279,169.0,60.0,12,4,4,6,none,0.987435,"rollout, full info, K=3",baseline
+10,80,bayes,88,L,0,,20,726.0335,213.3124,224.0,45.0,13,4,3,4,none,0.080061,"rollout, full info, K=3",baseline
+10,80,bayes,89,L,0,,20,625.2075,220.4654,216.8875,45.0,11,6,3,2,none,0.978737,"rollout, full info, K=3",baseline
+10,80,bayes,90,L,0,,20,569.675,196.3529,241.0,45.0,13,4,3,none,none,0.08856,"rollout, full info, K=3",baseline
+10,80,bayes,91,L,0,,20,624.6975,242.6029,239.75,0.0,14,6,0,none,4,0.00015,"rollout, full info, K=3",baseline
+10,80,bayes,92,L,0,,20,553.7151,160.3529,277.0,45.0,12,5,3,none,none,0.135862,"rollout, full info, K=3",baseline
+10,80,bayes,93,L,0,,20,599.3279,170.6569,281.5465,30.0,10,8,2,2,none,0.918449,"rollout, full info, K=3",baseline
+10,80,bayes,94,L,0,,20,758.15,133.7529,228.6,120.0,11,1,8,3,none,1.0,"rollout, full info, K=3",baseline
+10,80,bayes,95,L,0,,20,458.8875,146.4024,335.95,0.0,11,9,0,none,6,9.2e-05,"rollout, full info, K=3",baseline
+10,80,bayes,96,L,0,,20,407.8425,218.7897,218.4131,45.0,10,7,3,none,none,0.089015,"rollout, full info, K=3",baseline
+10,80,bayes,97,L,0,,20,696.0725,207.1504,245.0,30.0,14,4,2,6,none,0.24964,"rollout, full info, K=3",baseline
+10,80,bayes,98,L,0,,20,407.6414,238.466,183.887,60.0,12,4,4,3,none,0.659962,"rollout, full info, K=3",baseline
+10,80,bayes,99,L,0,,20,588.425,256.8529,180.5,45.0,14,3,3,5,none,0.183535,"rollout, full info, K=3",baseline
+10,80,bayes,100,L,0,,20,642.5048,221.3219,231.0,30.0,11,7,2,none,18,0.018815,"rollout, full info, K=3",baseline
+10,80,bayes,1,H,0,,20,507.125,217.2404,235.0,30.0,12,6,2,none,3,0.488651,"rollout, full info, K=3",baseline
+10,80,bayes,2,H,0,,20,454.3652,242.1279,165.0,75.0,12,3,5,none,2,0.196684,"rollout, full info, K=3",baseline
+10,80,bayes,3,H,0,,20,492.9967,198.8729,253.25,30.0,10,8,2,15,none,0.996021,"rollout, full info, K=3",baseline
+10,80,bayes,4,H,0,,20,576.25,149.5529,302.8,30.0,12,6,2,none,none,0.820266,"rollout, full info, K=3",baseline
+10,80,bayes,5,H,0,,20,560.1999,166.637,236.715,75.0,11,4,5,4,none,0.996843,"rollout, full info, K=3",baseline
+10,80,bayes,6,H,0,,20,539.0487,240.8393,181.5,60.0,13,3,4,none,2,0.100578,"rollout, full info, K=3",baseline
+10,80,bayes,7,H,0,,20,549.3877,246.8529,205.5,30.0,12,6,2,17,none,0.984879,"rollout, full info, K=3",baseline
+10,80,bayes,8,H,0,,20,475.9093,202.3529,235.0,45.0,12,5,3,none,none,0.862274,"rollout, full info, K=3",baseline
+10,80,bayes,9,H,0,,20,572.3286,257.4324,179.884,45.0,13,4,3,none,2,0.317595,"rollout, full info, K=3",baseline
+10,80,bayes,10,H,0,,20,532.9388,177.3529,215.0,90.0,11,3,6,none,3,0.011612,"rollout, full info, K=3",baseline
+10,80,bayes,11,H,0,,20,437.0925,198.7654,223.25,60.0,10,6,4,none,none,0.872599,"rollout, full info, K=3",baseline
+10,80,bayes,12,H,0,,20,614.1712,250.382,186.8307,45.0,11,6,3,none,5,0.912238,"rollout, full info, K=3",baseline
+10,80,bayes,13,H,0,,20,534.7653,212.7195,224.633,45.0,12,5,3,none,5,0.050245,"rollout, full info, K=3",baseline
+10,80,bayes,14,H,0,,20,525.7161,211.3779,225.0,45.0,13,4,3,none,2,0.522414,"rollout, full info, K=3",baseline
+10,80,bayes,15,H,0,,20,509.9979,262.1279,175.0,45.0,15,2,3,none,5,0.684619,"rollout, full info, K=3",baseline
+10,80,bayes,16,H,0,,20,730.8752,253.9556,182.7,45.0,12,5,3,20,none,0.958098,"rollout, full info, K=3",baseline
+10,80,bayes,17,H,0,,20,450.5875,213.5154,238.8375,30.0,12,6,2,none,2,0.057421,"rollout, full info, K=3",baseline
+10,80,bayes,18,H,0,,20,681.8424,222.6388,214.5519,45.0,12,5,3,none,4,0.913478,"rollout, full info, K=3",baseline
+10,80,bayes,19,H,0,,20,537.1712,277.8617,157.8,45.0,13,4,3,none,3,0.549288,"rollout, full info, K=3",baseline
+10,80,bayes,20,H,0,,20,522.4212,179.4263,272.9266,30.0,12,6,2,none,7,0.679788,"rollout, full info, K=3",baseline
+10,80,bayes,21,H,0,,20,610.675,184.5029,205.0,90.0,10,4,6,none,2,0.007627,"rollout, full info, K=3",baseline
+10,80,bayes,22,H,0,,20,630.075,179.6278,257.5,45.0,9,8,3,none,5,0.693715,"rollout, full info, K=3",baseline
+10,80,bayes,23,H,0,,20,556.4045,207.1029,200.25,75.0,10,5,5,none,4,0.096505,"rollout, full info, K=3",baseline
+10,80,bayes,24,H,0,,20,543.0612,164.3529,243.0,75.0,9,6,5,none,none,0.859316,"rollout, full info, K=3",baseline
+10,80,bayes,25,H,0,,20,581.675,206.7279,228.45,45.0,11,6,3,none,none,0.940046,"rollout, full info, K=3",baseline
+10,80,bayes,26,H,0,,20,567.116,251.2935,215.8824,15.0,13,6,1,none,2,0.236774,"rollout, full info, K=3",baseline
+10,80,bayes,27,H,0,,20,493.7252,246.1967,175.975,60.0,13,3,4,none,2,0.149809,"rollout, full info, K=3",baseline
+10,80,bayes,28,H,0,,20,461.7661,212.4659,224.887,45.0,13,4,3,none,2,0.568215,"rollout, full info, K=3",baseline
+10,80,bayes,29,H,0,,20,443.3648,303.7529,162.7574,15.0,13,6,1,none,4,0.933873,"rollout, full info, K=3",baseline
+10,80,bayes,30,H,0,,20,570.408,269.7165,180.875,30.0,13,5,2,none,2,0.883305,"rollout, full info, K=3",baseline
+10,80,bayes,31,H,0,,20,559.3437,244.3437,207.9787,30.0,14,4,2,18,5,0.976579,"rollout, full info, K=3",baseline
+10,80,bayes,32,H,0,,20,407.5831,250.0818,201.8212,30.0,13,5,2,none,3,0.721128,"rollout, full info, K=3",baseline
+10,80,bayes,33,H,0,,20,628.4878,211.9479,225.0,45.0,11,6,3,none,8,0.855258,"rollout, full info, K=3",baseline
+10,80,bayes,34,H,0,,20,774.4925,187.3445,219.925,75.0,11,4,5,none,2,0.018178,"rollout, full info, K=3",baseline
+10,80,bayes,35,H,0,,20,543.7256,154.0134,283.2131,45.0,9,8,3,none,none,0.949101,"rollout, full info, K=3",baseline
+10,80,bayes,36,H,0,,20,547.125,147.5988,318.6,15.0,8,11,1,14,none,0.99568,"rollout, full info, K=3",baseline
+10,80,bayes,37,H,0,,20,514.6125,220.0529,232.3,30.0,14,4,2,5,none,0.976084,"rollout, full info, K=3",baseline
+10,80,bayes,38,H,0,,20,627.606,250.5391,170.0,60.0,13,3,4,none,6,0.813257,"rollout, full info, K=3",baseline
+10,80,bayes,39,H,0,,20,545.7393,244.1279,178.0,60.0,12,4,4,none,2,0.064034,"rollout, full info, K=3",baseline
+10,80,bayes,40,H,0,,20,514.9263,138.2209,314.025,30.0,9,9,2,13,none,0.998338,"rollout, full info, K=3",baseline
+10,80,bayes,41,H,0,,20,630.585,170.5265,236.8263,75.0,9,6,5,none,3,0.009736,"rollout, full info, K=3",baseline
+10,80,bayes,42,H,0,,20,579.4155,270.5793,175.8824,30.0,14,4,2,20,none,0.951278,"rollout, full info, K=3",baseline
+10,80,bayes,43,H,0,,20,653.8031,164.8016,257.5,60.0,8,8,4,none,none,0.778832,"rollout, full info, K=3",baseline
+10,80,bayes,44,H,0,,20,593.1465,278.6551,155.93,45.0,13,4,3,none,4,0.709473,"rollout, full info, K=3",baseline
+10,80,bayes,45,H,0,,20,590.7054,218.4279,203.175,60.0,10,6,4,none,5,0.4533,"rollout, full info, K=3",baseline
+10,80,bayes,46,H,0,,20,577.5753,286.3304,149.2975,45.0,13,4,3,none,4,0.825469,"rollout, full info, K=3",baseline
+10,80,bayes,47,H,0,,20,418.3643,224.3529,183.0,75.0,12,3,5,none,2,0.790409,"rollout, full info, K=3",baseline
+10,80,bayes,48,H,0,,20,400.25,241.6029,210.75,30.0,12,6,2,none,none,0.925942,"rollout, full info, K=3",baseline
+10,80,bayes,49,H,0,,20,482.95,190.2654,247.0875,45.0,12,5,3,none,none,0.866932,"rollout, full info, K=3",baseline
+10,80,bayes,50,H,0,,20,586.5,283.3529,154.0,45.0,14,3,3,none,4,0.463037,"rollout, full info, K=3",baseline
+10,80,bayes,51,H,0,,20,606.81,195.6502,241.6838,45.0,12,5,3,none,7,0.003429,"rollout, full info, K=3",baseline
+10,80,bayes,52,H,0,,20,537.562,115.8309,350.6,15.0,8,11,1,5,none,0.999488,"rollout, full info, K=3",baseline
+10,80,bayes,53,H,0,,20,399.8,274.4529,192.9,15.0,15,4,1,18,none,0.978805,"rollout, full info, K=3",baseline
+10,80,bayes,54,H,0,,20,508.1006,181.5327,255.7997,45.0,9,8,3,19,none,0.969823,"rollout, full info, K=3",baseline
+10,80,bayes,55,H,0,,20,506.3318,313.7471,153.2984,15.0,14,5,1,18,none,0.981778,"rollout, full info, K=3",baseline
+10,80,bayes,56,H,0,,20,552.4636,281.1403,139.5,60.0,14,2,4,none,3,0.059605,"rollout, full info, K=3",baseline
+10,80,bayes,57,H,0,,20,562.9897,219.1029,196.8824,60.0,11,5,4,none,8,0.917894,"rollout, full info, K=3",baseline
+10,80,bayes,58,H,0,,20,557.6113,213.1379,239.125,30.0,13,5,2,19,none,0.967551,"rollout, full info, K=3",baseline
+10,80,bayes,59,H,0,,20,496.5483,267.9569,163.7759,45.0,11,6,3,none,4,0.339708,"rollout, full info, K=3",baseline
+10,80,bayes,60,H,0,,20,638.7725,177.9529,259.4,45.0,12,5,3,none,9,0.185957,"rollout, full info, K=3",baseline
+10,80,bayes,61,H,0,,20,472.525,132.3529,290.0,60.0,9,7,4,16,none,0.989351,"rollout, full info, K=3",baseline
+10,80,bayes,62,H,0,,20,576.7796,179.9653,225.883,75.0,11,4,5,none,4,0.133165,"rollout, full info, K=3",baseline
+10,80,bayes,63,H,0,,20,572.3581,222.576,226.7765,30.0,12,6,2,none,2,0.753133,"rollout, full info, K=3",baseline
+10,80,bayes,64,H,0,,20,650.9778,177.8529,228.0,75.0,10,5,5,none,3,0.00153,"rollout, full info, K=3",baseline
+10,80,bayes,65,H,0,,20,539.1269,210.159,212.175,60.0,11,5,4,none,2,0.032568,"rollout, full info, K=3",baseline
+10,80,bayes,66,H,0,,20,457.4402,234.96,187.3901,60.0,11,5,4,none,3,0.627583,"rollout, full info, K=3",baseline
+10,80,bayes,67,H,0,,20,599.6253,160.3529,245.5,75.0,10,5,5,none,6,0.285022,"rollout, full info, K=3",baseline
+10,80,bayes,68,H,0,,20,548.5636,237.8083,183.7016,60.0,11,5,4,none,4,0.88021,"rollout, full info, K=3",baseline
+10,80,bayes,69,H,0,,20,433.725,184.1029,253.25,45.0,12,5,3,none,6,0.880692,"rollout, full info, K=3",baseline
+10,80,bayes,70,H,0,,20,693.8686,197.4381,239.685,45.0,11,6,3,19,none,0.966317,"rollout, full info, K=3",baseline
+10,80,bayes,71,H,0,,20,657.7172,203.7506,203.6016,75.0,11,4,5,none,2,0.00518,"rollout, full info, K=3",baseline
+10,80,bayes,72,H,0,,20,656.25,255.0654,160.0,60.0,12,4,4,none,3,0.493063,"rollout, full info, K=3",baseline
+10,80,bayes,73,H,0,,20,535.9,231.9029,190.0,60.0,13,3,4,none,8,0.852048,"rollout, full info, K=3",baseline
+10,80,bayes,74,H,0,,20,563.4,175.8523,291.5,15.0,10,9,1,15,none,0.991829,"rollout, full info, K=3",baseline
+10,80,bayes,75,H,0,,20,503.9539,221.3529,216.0,45.0,13,4,3,none,3,0.764779,"rollout, full info, K=3",baseline
+10,80,bayes,76,H,0,,20,603.717,169.9973,222.3245,90.0,10,4,6,none,2,0.008087,"rollout, full info, K=3",baseline
+10,80,bayes,77,H,0,,20,635.1288,210.3017,211.95,60.0,12,4,4,none,7,0.006731,"rollout, full info, K=3",baseline
+10,80,bayes,78,H,0,,20,466.2489,203.3476,233.975,45.0,11,6,3,none,2,0.597708,"rollout, full info, K=3",baseline
+10,80,bayes,79,H,0,,20,384.5,185.9024,281.45,15.0,9,10,1,9,none,0.999194,"rollout, full info, K=3",baseline
+10,80,bayes,80,H,0,,20,451.2368,258.7828,193.5512,30.0,12,6,2,none,2,0.848565,"rollout, full info, K=3",baseline
+10,80,bayes,81,H,0,,20,574.413,170.0941,267.175,45.0,10,7,3,20,none,0.957526,"rollout, full info, K=3",baseline
+10,80,bayes,82,H,0,,20,516.0171,191.4509,245.883,45.0,11,6,3,none,3,0.196999,"rollout, full info, K=3",baseline
+10,80,bayes,83,H,0,,20,569.4904,245.8015,191.0825,45.0,14,3,3,none,4,0.408593,"rollout, full info, K=3",baseline
+10,80,bayes,84,H,0,,20,551.3225,285.3529,134.0,60.0,13,3,4,none,3,0.185973,"rollout, full info, K=3",baseline
+10,80,bayes,85,H,0,,20,520.8625,160.2529,277.1,45.0,10,7,3,19,none,0.973604,"rollout, full info, K=3",baseline
+10,80,bayes,86,H,0,,20,544.8,177.3529,245.0,60.0,10,6,4,none,none,0.940903,"rollout, full info, K=3",baseline
+10,80,bayes,87,H,0,,20,650.3124,221.8576,215.2,45.0,11,6,3,none,7,0.228206,"rollout, full info, K=3",baseline
+10,80,bayes,88,H,0,,20,575.5398,217.1729,220.0,45.0,12,5,3,none,2,0.52438,"rollout, full info, K=3",baseline
+10,80,bayes,89,H,0,,20,621.05,192.2029,260.15,30.0,10,8,2,none,8,0.893252,"rollout, full info, K=3",baseline
+10,80,bayes,90,H,0,,20,617.8842,224.5134,241.0996,15.0,12,7,1,12,none,0.99822,"rollout, full info, K=3",baseline
+10,80,bayes,91,H,0,,20,661.796,137.3121,285.01,60.0,10,6,4,none,none,0.889035,"rollout, full info, K=3",baseline
+10,80,bayes,92,H,0,,20,560.2544,183.3529,239.0,60.0,13,3,4,none,6,0.271567,"rollout, full info, K=3",baseline
+10,80,bayes,93,H,0,,20,611.25,181.8529,285.5,15.0,15,4,1,18,none,0.977339,"rollout, full info, K=3",baseline
+10,80,bayes,94,H,0,,20,540.3275,245.9954,176.2,60.0,12,4,4,none,6,0.014455,"rollout, full info, K=3",baseline
+10,80,bayes,95,H,0,,20,628.11,193.4029,243.95,45.0,12,5,3,none,2,0.000802,"rollout, full info, K=3",baseline
+10,80,bayes,96,H,0,,20,436.75,212.3529,240.0,30.0,14,4,2,none,4,0.55377,"rollout, full info, K=3",baseline
+10,80,bayes,97,H,0,,20,623.075,167.3529,285.0,30.0,12,6,2,none,2,0.038744,"rollout, full info, K=3",baseline
+10,80,bayes,98,H,0,,20,431.4983,229.3529,208.0,45.0,11,6,3,none,none,0.799615,"rollout, full info, K=3",baseline
+10,80,bayes,99,H,0,,20,541.925,197.5529,209.8,75.0,11,4,5,none,none,0.871988,"rollout, full info, K=3",baseline
+10,80,bayes,100,H,0,,20,563.9655,231.4277,190.891,60.0,12,4,4,none,2,0.007078,"rollout, full info, K=3",baseline
+10,80,bayes,1,L,0,,20,929.8088,307.0665,26.9605,135.0,9,2,9,2,none,0.469892,heat rule (report),rush
+10,80,bayes,2,L,1,14,14,1055.7,126.5,51.3,120.0,3,3,8,5,none,0.999479,heat rule (report),rush
+10,80,bayes,3,L,1,13,13,1030.95,91.2,63.0,135.0,2,2,9,2,none,0.999993,heat rule (report),rush
+10,80,bayes,4,L,1,13,13,1018.0819,97.0,90.0,105.0,2,4,7,2,none,0.999999,heat rule (report),rush
+10,80,bayes,5,L,1,13,13,1010.5,108.4,68.0,105.0,3,3,7,4,none,0.999905,heat rule (report),rush
+10,80,bayes,6,L,1,13,13,1013.1,80.7,122.5,105.0,2,4,7,3,none,0.999602,heat rule (report),rush
+10,80,bayes,7,L,1,14,14,1019.82,139.0075,68.0,120.0,4,2,8,5,none,0.997316,heat rule (report),rush
+10,80,bayes,8,L,1,18,18,1006.7162,161.3863,139.8137,120.0,4,6,8,2,none,0.999539,heat rule (report),rush
+10,80,bayes,9,L,1,13,13,1016.071,142.4,38.4,120.0,3,2,8,2,none,0.999994,heat rule (report),rush
+10,80,bayes,10,L,1,15,15,1003.488,190.203,75.6575,105.0,4,4,7,none,none,0.850736,heat rule (report),rush
+10,80,bayes,11,L,1,17,17,1025.5675,189.44,85.0,135.0,5,3,9,none,none,0.803945,heat rule (report),rush
+10,80,bayes,12,L,1,15,15,1009.82,202.9237,46.3,120.0,5,2,8,4,none,0.988358,heat rule (report),rush
+10,80,bayes,13,L,1,14,14,1027.3,114.48,70.0,135.0,3,2,9,3,none,0.999923,heat rule (report),rush
+10,80,bayes,14,L,1,13,13,1009.4041,102.6,46.0,135.0,2,2,9,2,none,0.999819,heat rule (report),rush
+10,80,bayes,15,L,1,16,16,1017.3425,183.825,43.375,150.0,3,3,10,10,none,0.993331,heat rule (report),rush
+10,80,bayes,16,L,1,13,13,1001.2,156.37,7.83,120.0,4,1,8,4,none,0.99972,heat rule (report),rush
+10,80,bayes,17,L,1,17,17,1012.0615,194.9888,72.628,135.0,5,3,9,5,none,0.955045,heat rule (report),rush
+10,80,bayes,18,L,1,13,13,1006.9,134.875,51.0,105.0,3,3,7,6,none,0.99599,heat rule (report),rush
+10,80,bayes,19,L,1,13,13,1011.0342,163.8406,0.0,135.0,4,0,9,none,none,0.947454,heat rule (report),rush
+10,80,bayes,20,L,1,15,15,1041.9461,182.33,34.35,135.0,4,2,9,2,none,0.999998,heat rule (report),rush
+10,80,bayes,21,L,1,14,14,1053.0988,170.7375,0.0,150.0,4,0,10,2,none,0.99735,heat rule (report),rush
+10,80,bayes,22,L,0,,20,983.1148,284.3467,26.1381,150.0,8,2,10,none,none,0.651934,heat rule (report),rush
+10,80,bayes,23,L,1,15,15,1029.5,176.75,32.0,150.0,4,1,10,7,none,0.991699,heat rule (report),rush
+10,80,bayes,24,L,1,14,14,1008.94,160.25,17.0,135.0,4,1,9,4,none,0.999183,heat rule (report),rush
+10,80,bayes,25,L,0,,20,892.02,233.8131,93.2738,135.0,7,4,9,none,5,0.049733,heat rule (report),rush
+10,80,bayes,26,L,1,13,13,1011.7564,131.25,23.0,135.0,3,1,9,7,none,0.999484,heat rule (report),rush
+10,80,bayes,27,L,1,14,14,1003.5975,167.0555,62.0,120.0,4,2,8,5,none,0.997867,heat rule (report),rush
+10,80,bayes,28,L,1,13,13,1019.85,63.0,94.0,135.0,1,3,9,7,none,0.999855,heat rule (report),rush
+10,80,bayes,29,L,1,18,18,1014.6903,250.7949,30.0,150.0,7,1,10,none,none,0.35827,heat rule (report),rush
+10,80,bayes,30,L,1,15,15,1014.2656,133.3125,95.25,135.0,3,3,9,15,none,0.951895,heat rule (report),rush
+10,80,bayes,31,L,1,20,20,1014.4556,234.0696,89.4078,135.0,7,4,9,none,none,0.109876,heat rule (report),rush
+10,80,bayes,32,L,1,13,13,1016.075,140.925,25.0,135.0,3,1,9,2,none,0.99958,heat rule (report),rush
+10,80,bayes,33,L,1,15,15,1016.304,153.889,92.0,120.0,4,3,8,6,none,0.963057,heat rule (report),rush
+10,80,bayes,34,L,1,13,13,1011.8827,126.65,75.2,105.0,3,3,7,2,none,0.999809,heat rule (report),rush
+10,80,bayes,35,L,1,15,15,1024.1525,173.6875,85.05,105.0,3,5,7,2,none,0.999412,heat rule (report),rush
+10,80,bayes,36,L,0,,20,825.3391,208.7364,85.0,180.0,6,2,12,none,none,0.645938,heat rule (report),rush
+10,80,bayes,37,L,1,17,17,1007.6,156.9,136.7,105.0,3,7,7,none,none,0.849619,heat rule (report),rush
+10,80,bayes,38,L,1,14,14,1003.0799,118.0625,120.0,105.0,3,4,7,5,none,0.994181,heat rule (report),rush
+10,80,bayes,39,L,1,20,20,1005.2676,192.6518,105.8,165.0,5,4,11,none,none,0.878871,heat rule (report),rush
+10,80,bayes,40,L,1,17,17,1015.45,144.85,137.3,120.0,3,6,8,2,none,0.998175,heat rule (report),rush
+10,80,bayes,41,L,1,14,14,1031.6125,75.75,77.25,135.0,2,3,9,3,none,1.0,heat rule (report),rush
+10,80,bayes,42,L,1,13,13,1002.017,70.0,105.0,120.0,2,3,8,2,none,0.999985,heat rule (report),rush
+10,80,bayes,43,L,1,13,13,1027.7,121.93,50.0,120.0,3,2,8,6,none,0.988199,heat rule (report),rush
+10,80,bayes,44,L,1,13,13,1008.7763,0.0,110.0,135.0,0,4,9,3,none,1.0,heat rule (report),rush
+10,80,bayes,45,L,1,16,16,1003.7944,241.3649,32.0,105.0,7,2,7,none,none,0.210668,heat rule (report),rush
+10,80,bayes,46,L,0,,20,991.0551,198.3699,129.6,150.0,6,4,10,3,none,0.991567,heat rule (report),rush
+10,80,bayes,47,L,0,,20,839.5875,192.0674,181.375,105.0,6,7,7,none,none,0.232014,heat rule (report),rush
+10,80,bayes,48,L,1,16,16,1005.7469,213.4719,21.5656,150.0,4,2,10,4,none,0.998215,heat rule (report),rush
+10,80,bayes,49,L,1,16,16,1000.1062,232.3492,23.0,135.0,6,1,9,none,none,0.407278,heat rule (report),rush
+10,80,bayes,50,L,0,,20,997.7634,302.6825,38.305,120.0,8,4,8,2,none,0.988369,heat rule (report),rush
+10,80,bayes,51,L,1,14,14,1004.6383,200.2625,0.0,150.0,4,0,10,8,none,0.999447,heat rule (report),rush
+10,80,bayes,52,L,1,14,14,1043.7825,90.05,40.0,150.0,2,2,10,5,none,0.999999,heat rule (report),rush
+10,80,bayes,53,L,0,,20,971.665,207.8037,59.75,195.0,5,2,13,none,none,0.777771,heat rule (report),rush
+10,80,bayes,54,L,1,15,15,1005.3987,205.8438,72.25,90.0,5,4,6,2,none,0.939167,heat rule (report),rush
+10,80,bayes,55,L,1,14,14,1018.248,191.8685,28.0,120.0,5,1,8,8,none,0.950425,heat rule (report),rush
+10,80,bayes,56,L,1,15,15,1002.9823,165.345,90.0,120.0,3,4,8,3,none,0.997075,heat rule (report),rush
+10,80,bayes,57,L,1,13,13,1020.0,91.8,101.0,105.0,2,4,7,7,none,0.999653,heat rule (report),rush
+10,80,bayes,58,L,1,13,13,1027.0,90.6,44.0,135.0,2,2,9,2,none,0.999998,heat rule (report),rush
+10,80,bayes,59,L,1,14,14,1003.455,213.6094,25.0,120.0,5,1,8,10,none,0.970495,heat rule (report),rush
+10,80,bayes,60,L,0,,20,844.3555,286.81,68.7435,105.0,8,5,7,none,6,0.038552,heat rule (report),rush
+10,80,bayes,61,L,1,17,17,1009.7208,109.625,187.875,105.0,2,8,7,none,none,0.834772,heat rule (report),rush
+10,80,bayes,62,L,1,16,16,1006.0693,147.2738,151.425,90.0,4,6,6,none,none,0.771928,heat rule (report),rush
+10,80,bayes,63,L,1,16,16,1006.1486,211.8621,57.3375,120.0,5,3,8,none,none,0.878002,heat rule (report),rush
+10,80,bayes,64,L,1,14,14,1015.202,198.725,48.0,90.0,5,3,6,none,none,0.623766,heat rule (report),rush
+10,80,bayes,65,L,0,,20,953.81,211.4159,114.9216,135.0,6,5,9,none,none,0.583863,heat rule (report),rush
+10,80,bayes,66,L,1,13,13,1008.7081,105.1625,55.0,135.0,2,2,9,2,none,1.0,heat rule (report),rush
+10,80,bayes,67,L,1,14,14,1010.6517,150.05,39.0,135.0,3,2,9,6,none,0.997243,heat rule (report),rush
+10,80,bayes,68,L,1,15,15,1011.5941,207.4794,20.0,135.0,5,1,9,2,none,0.999965,heat rule (report),rush
+10,80,bayes,69,L,1,14,14,1038.705,168.9725,22.0,135.0,4,1,9,13,none,0.980107,heat rule (report),rush
+10,80,bayes,70,L,1,13,13,1012.9184,126.675,55.0,120.0,3,2,8,4,none,0.998949,heat rule (report),rush
+10,80,bayes,71,L,1,17,17,1010.6117,207.1457,71.5,120.0,6,3,8,8,none,0.881686,heat rule (report),rush
+10,80,bayes,72,L,1,13,13,1013.263,119.86,50.0,120.0,3,2,8,5,none,0.993599,heat rule (report),rush
+10,80,bayes,73,L,1,14,14,1061.1,136.445,36.1,120.0,3,3,8,14,none,0.967752,heat rule (report),rush
+10,80,bayes,74,L,0,,20,923.9712,246.286,110.6391,105.0,8,5,7,none,11,0.059657,heat rule (report),rush
+10,80,bayes,75,L,1,15,15,1012.6582,178.6476,62.0,120.0,4,3,8,2,none,1.0,heat rule (report),rush
+10,80,bayes,76,L,1,17,17,1017.8694,160.3,144.9,105.0,4,6,7,3,none,0.965326,heat rule (report),rush
+10,80,bayes,77,L,1,16,16,1013.7118,194.0513,37.0,150.0,4,2,10,none,none,0.820414,heat rule (report),rush
+10,80,bayes,78,L,1,15,15,1013.9925,202.4212,38.75,120.0,5,2,8,none,none,0.914534,heat rule (report),rush
+10,80,bayes,79,L,1,14,14,1019.255,147.3,74.2,120.0,3,3,8,6,none,0.990124,heat rule (report),rush
+10,80,bayes,80,L,1,17,17,1000.4,154.4,100.0,150.0,3,4,10,16,none,0.97538,heat rule (report),rush
+10,80,bayes,81,L,1,15,15,1025.8315,159.31,78.0,120.0,4,3,8,3,none,0.999968,heat rule (report),rush
+10,80,bayes,82,L,1,13,13,1007.2965,36.0,125.0,120.0,1,4,8,2,none,1.0,heat rule (report),rush
+10,80,bayes,83,L,1,17,17,1040.9632,208.9539,71.0511,120.0,6,3,8,none,none,0.540785,heat rule (report),rush
+10,80,bayes,84,L,1,14,14,1030.8069,189.2837,42.0,90.0,5,3,6,11,none,0.84485,heat rule (report),rush
+10,80,bayes,85,L,1,19,19,1029.4875,205.6475,80.0,165.0,6,2,11,3,none,0.989743,heat rule (report),rush
+10,80,bayes,86,L,1,14,14,1045.075,156.7,37.0,135.0,3,2,9,3,none,0.99996,heat rule (report),rush
+10,80,bayes,87,L,1,14,14,1022.075,77.75,156.75,105.0,2,5,7,2,none,0.999925,heat rule (report),rush
+10,80,bayes,88,L,1,13,13,1016.0039,35.0,165.0,105.0,1,5,7,4,none,0.998532,heat rule (report),rush
+10,80,bayes,89,L,0,,20,988.6125,170.9625,110.3375,180.0,3,5,12,2,none,0.999302,heat rule (report),rush
+10,80,bayes,90,L,1,13,13,1007.3,123.95,80.75,105.0,3,3,7,13,none,0.973785,heat rule (report),rush
+10,80,bayes,91,L,1,14,14,1015.6449,160.5344,69.25,105.0,4,3,7,none,none,0.798268,heat rule (report),rush
+10,80,bayes,92,L,1,14,14,1024.255,152.4737,85.0,90.0,4,4,6,4,none,0.9988,heat rule (report),rush
+10,80,bayes,93,L,1,13,13,1004.3327,87.0,50.0,135.0,2,2,9,6,none,0.999965,heat rule (report),rush
+10,80,bayes,94,L,1,15,15,1017.265,228.874,30.0,105.0,7,1,7,4,none,0.970303,heat rule (report),rush
+10,80,bayes,95,L,1,15,15,1028.4295,194.5419,46.0,120.0,4,3,8,2,none,0.999569,heat rule (report),rush
+10,80,bayes,96,L,0,,20,947.79,264.055,75.94,135.0,7,4,9,7,none,0.781784,heat rule (report),rush
+10,80,bayes,97,L,1,15,15,1029.1979,124.325,133.675,105.0,3,5,7,3,none,0.99619,heat rule (report),rush
+10,80,bayes,98,L,1,13,13,1008.3,164.9,28.0,120.0,4,1,8,11,none,0.96238,heat rule (report),rush
+10,80,bayes,99,L,1,15,15,1010.0107,229.5994,7.31,120.0,6,1,8,none,none,0.752874,heat rule (report),rush
+10,80,bayes,100,L,1,15,15,1002.526,42.5,200.0,135.0,1,5,9,4,none,0.999974,heat rule (report),rush
+10,80,bayes,1,H,0,,20,762.8586,316.4601,111.182,45.0,10,7,3,6,none,0.998215,heat rule (report),rush
+10,80,bayes,2,H,1,18,18,1034.5824,265.9072,50.55,105.0,8,3,7,11,none,0.892504,heat rule (report),rush
+10,80,bayes,3,H,0,,20,870.06,255.56,140.68,75.0,7,8,5,10,none,0.980043,heat rule (report),rush
+10,80,bayes,4,H,1,18,18,1012.115,196.157,100.283,120.0,5,5,8,none,none,0.271318,heat rule (report),rush
+10,80,bayes,5,H,0,,20,870.1702,315.6576,59.5875,90.0,10,4,6,10,none,0.985179,heat rule (report),rush
+10,80,bayes,6,H,0,,20,951.9294,241.7425,138.8375,90.0,6,8,6,14,none,0.961788,heat rule (report),rush
+10,80,bayes,7,H,0,,20,838.8667,299.2786,40.0,135.0,9,2,9,15,none,0.940125,heat rule (report),rush
+10,80,bayes,8,H,0,,20,967.8863,251.3837,106.7613,105.0,7,6,7,none,none,0.773923,heat rule (report),rush
+10,80,bayes,9,H,0,,20,899.5128,231.7703,78.15,150.0,6,4,10,none,none,0.315501,heat rule (report),rush
+10,80,bayes,10,H,1,20,20,1004.7438,313.7275,63.7,90.0,9,5,6,10,none,0.985032,heat rule (report),rush
+10,80,bayes,11,H,0,,20,925.9894,316.3328,56.1807,90.0,10,4,6,4,none,0.994108,heat rule (report),rush
+10,80,bayes,12,H,0,,20,582.065,282.7268,100.0676,90.0,9,5,6,6,none,0.988985,heat rule (report),rush
+10,80,bayes,13,H,0,,20,762.275,145.525,196.75,135.0,4,7,9,none,none,0.773289,heat rule (report),rush
+10,80,bayes,14,H,1,15,15,1025.5467,223.1015,26.12,105.0,6,2,7,none,none,0.590641,heat rule (report),rush
+10,80,bayes,15,H,0,,20,883.3278,282.2574,35.82,150.0,7,3,10,none,none,0.605232,heat rule (report),rush
+10,80,bayes,16,H,1,17,17,1011.2995,197.1319,126.0,75.0,6,6,5,none,none,0.907799,heat rule (report),rush
+10,80,bayes,17,H,0,,20,841.7872,272.3371,96.1516,105.0,9,4,7,none,none,0.913403,heat rule (report),rush
+10,80,bayes,18,H,1,19,19,1017.2606,250.0681,131.48,60.0,8,7,4,6,none,0.997092,heat rule (report),rush
+10,80,bayes,19,H,1,16,16,1000.45,201.85,115.7,75.0,5,6,5,none,none,0.896215,heat rule (report),rush
+10,80,bayes,20,H,0,,20,933.4224,262.7058,134.1479,75.0,9,6,5,14,none,0.987719,heat rule (report),rush
+10,80,bayes,21,H,0,,20,951.1844,255.8805,125.5801,90.0,8,6,6,5,none,0.981777,heat rule (report),rush
+10,80,bayes,22,H,0,,20,905.9691,307.2116,40.9131,120.0,10,2,8,14,none,0.973831,heat rule (report),rush
+10,80,bayes,23,H,1,16,16,1001.4648,239.6536,51.95,90.0,7,3,6,5,none,0.894028,heat rule (report),rush
+10,80,bayes,24,H,0,,20,956.66,273.39,84.51,105.0,7,6,7,none,none,0.888483,heat rule (report),rush
+10,80,bayes,25,H,0,,20,781.6034,346.859,39.3306,90.0,11,3,6,4,none,0.996839,heat rule (report),rush
+10,80,bayes,26,H,1,19,19,1029.2,227.29,100.52,120.0,6,5,8,5,none,0.774393,heat rule (report),rush
+10,80,bayes,27,H,0,,20,934.7125,318.6585,49.6375,105.0,10,3,7,none,none,0.816829,heat rule (report),rush
+10,80,bayes,28,H,0,,20,786.192,251.0426,148.3775,75.0,8,7,5,18,none,0.980229,heat rule (report),rush
+10,80,bayes,29,H,0,,20,919.4491,323.4431,71.8525,75.0,10,5,5,7,none,0.995141,heat rule (report),rush
+10,80,bayes,30,H,0,,20,969.2725,254.583,79.75,120.0,7,5,8,5,none,0.958923,heat rule (report),rush
+10,80,bayes,31,H,0,,20,886.3289,302.9828,93.4822,75.0,10,5,5,6,none,0.99776,heat rule (report),rush
+10,80,bayes,32,H,1,18,18,1008.1407,252.6558,60.3376,105.0,6,5,7,none,none,0.846395,heat rule (report),rush
+10,80,bayes,33,H,1,18,18,1026.6072,270.7171,42.1939,105.0,8,3,7,10,none,0.884789,heat rule (report),rush
+10,80,bayes,34,H,0,,20,905.3599,270.7286,91.63,105.0,8,5,7,7,none,0.95353,heat rule (report),rush
+10,80,bayes,35,H,0,,20,611.3985,288.5612,85.0,105.0,9,4,7,9,none,0.982093,heat rule (report),rush
+10,80,bayes,36,H,0,,20,812.3457,191.2727,133.0,150.0,6,4,10,none,none,0.797856,heat rule (report),rush
+10,80,bayes,37,H,0,,20,890.415,285.1295,71.4514,105.0,7,6,7,5,none,0.962156,heat rule (report),rush
+10,80,bayes,38,H,0,,20,978.3659,320.3728,44.25,105.0,10,3,7,10,none,0.973521,heat rule (report),rush
+10,80,bayes,39,H,0,,20,869.3487,285.2206,71.3044,105.0,8,5,7,8,none,0.968232,heat rule (report),rush
+10,80,bayes,40,H,0,,20,851.8725,354.534,27.85,90.0,12,2,6,5,none,0.996975,heat rule (report),rush
+10,80,bayes,41,H,1,16,16,1010.0756,188.2161,102.6464,90.0,5,5,6,none,none,0.352664,heat rule (report),rush
+10,80,bayes,42,H,0,,20,925.7868,238.9372,151.4128,75.0,6,9,5,9,none,0.975717,heat rule (report),rush
+10,80,bayes,43,H,0,,20,985.0968,280.5137,101.47,90.0,9,5,6,16,none,0.975663,heat rule (report),rush
+10,80,bayes,44,H,1,16,16,1019.2666,162.6497,150.4003,60.0,5,7,4,none,none,0.936551,heat rule (report),rush
+10,80,bayes,45,H,1,16,16,1011.5158,270.784,37.46,75.0,8,3,5,7,none,0.981571,heat rule (report),rush
+10,80,bayes,46,H,0,,20,608.8828,257.9966,129.849,90.0,8,6,6,15,none,0.973129,heat rule (report),rush
+10,80,bayes,47,H,0,,20,718.2359,365.6237,50.1963,60.0,12,4,4,4,none,0.997994,heat rule (report),rush
+10,80,bayes,48,H,0,,20,927.3921,249.548,64.1655,150.0,6,4,10,none,18,0.096102,heat rule (report),rush
+10,80,bayes,49,H,0,,20,973.5659,310.0268,34.7451,120.0,9,3,8,7,none,0.970601,heat rule (report),rush
+10,80,bayes,50,H,0,,20,782.5506,347.3532,51.5432,75.0,11,4,5,6,none,0.996906,heat rule (report),rush
+10,80,bayes,51,H,1,20,20,1032.6422,220.4547,60.25,180.0,5,3,12,none,none,0.207665,heat rule (report),rush
+10,80,bayes,52,H,1,17,17,1003.3335,256.2395,74.48,75.0,8,4,5,5,none,0.96911,heat rule (report),rush
+10,80,bayes,53,H,0,,20,861.7314,225.8185,130.4265,105.0,6,7,7,8,none,0.91879,heat rule (report),rush
+10,80,bayes,54,H,0,,20,994.9471,295.3911,59.638,105.0,9,4,7,19,none,0.941003,heat rule (report),rush
+10,80,bayes,55,H,0,,20,886.6729,326.0128,44.125,105.0,10,3,7,5,none,0.972784,heat rule (report),rush
+10,80,bayes,56,H,0,,20,937.449,270.5923,75.468,120.0,8,4,8,none,none,0.918628,heat rule (report),rush
+10,80,bayes,57,H,0,,20,942.062,334.4736,74.0123,60.0,9,7,4,10,none,0.99242,heat rule (report),rush
+10,80,bayes,58,H,1,16,16,1015.177,183.2143,126.0,75.0,5,6,5,none,none,0.566167,heat rule (report),rush
+10,80,bayes,59,H,0,,20,998.3443,326.6164,64.0975,75.0,11,4,5,19,none,0.975837,heat rule (report),rush
+10,80,bayes,60,H,0,,20,705.5213,353.9661,26.8058,90.0,12,2,6,4,none,0.996645,heat rule (report),rush
+10,80,bayes,61,H,0,,20,876.7973,346.0949,66.4564,60.0,10,6,4,4,none,0.998796,heat rule (report),rush
+10,80,bayes,62,H,0,,20,898.6164,374.0382,7.4624,90.0,13,1,6,4,none,0.996265,heat rule (report),rush
+10,80,bayes,63,H,0,,20,952.302,313.8328,43.4807,105.0,9,4,7,none,none,0.593743,heat rule (report),rush
+10,80,bayes,64,H,1,18,18,1015.7123,292.0347,20.6,120.0,9,1,8,none,none,0.817857,heat rule (report),rush
+10,80,bayes,65,H,0,,20,900.9457,301.659,75.5,90.0,9,5,6,6,none,0.964614,heat rule (report),rush
+10,80,bayes,66,H,0,,20,819.4372,318.0141,37.7103,120.0,9,3,8,none,none,0.924285,heat rule (report),rush
+10,80,bayes,67,H,0,,20,997.3137,191.0885,134.024,135.0,6,5,9,5,none,0.935989,heat rule (report),rush
+10,80,bayes,68,H,0,,20,814.2265,235.7273,120.18,120.0,7,5,8,10,none,0.886277,heat rule (report),rush
+10,80,bayes,69,H,1,19,19,1001.0075,287.3985,77.9175,90.0,9,4,6,11,none,0.963008,heat rule (report),rush
+10,80,bayes,70,H,0,,20,908.2044,286.2434,53.0,135.0,8,3,9,none,none,0.727993,heat rule (report),rush
+10,80,bayes,71,H,0,,20,754.849,242.6697,144.6803,90.0,8,6,6,6,none,0.976361,heat rule (report),rush
+10,80,bayes,72,H,1,16,16,1032.2506,218.409,50.0,120.0,6,2,8,none,none,0.51276,heat rule (report),rush
+10,80,bayes,73,H,1,19,19,1011.0329,278.7194,67.8359,105.0,8,4,7,5,none,0.936993,heat rule (report),rush
+10,80,bayes,74,H,0,,20,909.2146,356.953,13.1901,90.0,12,2,6,4,none,0.997902,heat rule (report),rush
+10,80,bayes,75,H,0,,20,749.8355,233.6839,145.4983,90.0,8,6,6,16,none,0.959658,heat rule (report),rush
+10,80,bayes,76,H,0,,20,752.2444,290.3086,93.4713,90.0,9,5,6,11,none,0.978754,heat rule (report),rush
+10,80,bayes,77,H,0,,20,820.67,309.292,45.94,120.0,9,3,8,5,none,0.929129,heat rule (report),rush
+10,80,bayes,78,H,1,20,20,1018.9918,309.5741,65.9197,90.0,10,4,6,5,none,0.992781,heat rule (report),rush
+10,80,bayes,79,H,0,,20,806.3639,256.662,131.75,90.0,8,6,6,10,none,0.983182,heat rule (report),rush
+10,80,bayes,80,H,0,,20,912.2831,314.4914,47.1309,105.0,8,5,7,5,none,0.981005,heat rule (report),rush
+10,80,bayes,81,H,0,,20,782.6495,246.7021,151.9979,75.0,9,6,5,14,none,0.97473,heat rule (report),rush
+10,80,bayes,82,H,1,19,19,1001.7706,222.8205,161.0,75.0,7,7,5,none,none,0.922886,heat rule (report),rush
+10,80,bayes,83,H,1,19,19,1000.996,351.3401,32.5674,60.0,11,4,4,17,none,0.985365,heat rule (report),rush
+10,80,bayes,84,H,0,,20,884.3855,277.4337,93.225,105.0,10,3,7,5,none,0.989403,heat rule (report),rush
+10,80,bayes,85,H,0,,20,780.7972,264.3934,84.45,120.0,7,5,8,9,none,0.959431,heat rule (report),rush
+10,80,bayes,86,H,0,,20,845.601,227.6003,128.0087,105.0,7,6,7,none,none,0.790041,heat rule (report),rush
+10,80,bayes,87,H,0,,20,901.8225,289.0299,124.8801,45.0,8,9,3,9,none,0.997623,heat rule (report),rush
+10,80,bayes,88,H,0,,20,869.4868,229.1725,154.245,90.0,8,6,6,17,none,0.980995,heat rule (report),rush
+10,80,bayes,89,H,0,,20,664.5525,262.6687,112.8875,105.0,7,6,7,none,none,0.896185,heat rule (report),rush
+10,80,bayes,90,H,1,19,19,1011.615,228.274,115.852,90.0,7,6,6,5,none,0.976426,heat rule (report),rush
+10,80,bayes,91,H,1,18,18,1014.5963,273.9064,51.7702,90.0,8,4,6,none,none,0.948022,heat rule (report),rush
+10,80,bayes,92,H,0,,20,854.0502,372.9204,42.4211,45.0,12,5,3,9,none,0.998259,heat rule (report),rush
+10,80,bayes,93,H,1,18,18,1014.87,234.895,139.2,45.0,7,8,3,5,none,0.995889,heat rule (report),rush
+10,80,bayes,94,H,1,16,16,1012.9051,281.843,5.9423,90.0,9,1,6,none,none,0.905698,heat rule (report),rush
+10,80,bayes,95,H,0,,20,707.6845,307.5176,47.7464,120.0,8,4,8,none,none,0.633357,heat rule (report),rush
+10,80,bayes,96,H,0,,20,719.1733,292.6083,95.6,90.0,10,4,6,8,none,0.994933,heat rule (report),rush
+10,80,bayes,97,H,0,,20,947.408,302.6835,139.95,30.0,9,9,2,11,none,0.998444,heat rule (report),rush
+10,80,bayes,98,H,1,16,16,1001.475,207.9988,66.8012,105.0,5,4,7,none,none,0.744484,heat rule (report),rush
+10,80,bayes,99,H,0,,20,779.4857,295.494,60.0,120.0,10,2,8,6,none,0.983095,heat rule (report),rush
+10,80,bayes,100,H,0,,20,835.575,177.686,179.05,120.0,6,6,8,7,none,0.932021,heat rule (report),rush
+10,80,bayes,1,L,1,19,19,1008.5345,199.9155,165.3375,90.0,6,7,6,6,none,0.745442,"rollout, estimate, K=3",rush
+10,80,bayes,2,L,1,16,16,1003.7976,258.2242,55.04,75.0,7,4,5,2,none,0.536373,"rollout, estimate, K=3",rush
+10,80,bayes,3,L,1,16,16,1017.45,177.42,141.88,75.0,5,6,5,2,none,0.952126,"rollout, estimate, K=3",rush
+10,80,bayes,4,L,1,15,15,1003.6625,179.1375,96.5875,90.0,5,4,6,2,none,0.952905,"rollout, estimate, K=3",rush
+10,80,bayes,5,L,1,19,19,1013.9425,327.3009,46.1074,60.0,11,4,4,none,15,0.007651,"rollout, estimate, K=3",rush
+10,80,bayes,6,L,1,15,15,1008.6931,119.8969,143.8,90.0,4,5,6,8,none,0.833733,"rollout, estimate, K=3",rush
+10,80,bayes,7,L,0,,20,915.542,380.5252,34.4193,60.0,13,3,4,3,none,0.19168,"rollout, estimate, K=3",rush
+10,80,bayes,8,L,0,,20,817.7736,356.0075,30.0,90.0,13,1,6,4,none,0.458634,"rollout, estimate, K=3",rush
+10,80,bayes,9,L,1,18,18,1008.5,197.35,177.92,60.0,5,9,4,none,none,0.148001,"rollout, estimate, K=3",rush
+10,80,bayes,10,L,0,,20,976.2546,347.0467,23.1,105.0,11,2,7,none,none,0.056859,"rollout, estimate, K=3",rush
+10,80,bayes,11,L,0,,20,857.76,306.1729,116.0,60.0,11,5,4,3,none,0.910055,"rollout, estimate, K=3",rush
+10,80,bayes,12,L,0,,20,736.0575,312.3454,136.8875,30.0,12,6,2,none,13,0.002843,"rollout, estimate, K=3",rush
+10,80,bayes,13,L,0,,20,887.5265,324.299,95.9058,60.0,11,5,4,6,none,0.137701,"rollout, estimate, K=3",rush
+10,80,bayes,14,L,0,,20,902.386,307.2859,111.5,60.0,11,5,4,6,none,0.762516,"rollout, estimate, K=3",rush
+10,80,bayes,15,L,1,13,13,1015.15,87.6,101.0,120.0,2,3,8,2,none,0.999996,"rollout, estimate, K=3",rush
+10,80,bayes,16,L,1,14,14,1004.8891,138.5841,74.5,105.0,4,3,7,2,none,0.999623,"rollout, estimate, K=3",rush
+10,80,bayes,17,L,0,,20,747.87,346.1161,102.824,30.0,11,7,2,none,8,0.000978,"rollout, estimate, K=3",rush
+10,80,bayes,18,L,1,18,18,1021.2618,269.6775,87.1975,60.0,9,5,4,3,none,0.482349,"rollout, estimate, K=3",rush
+10,80,bayes,19,L,1,13,13,1000.0,124.9,85.5,75.0,3,5,5,none,none,0.801353,"rollout, estimate, K=3",rush
+10,80,bayes,20,L,0,,20,929.0675,310.196,121.645,45.0,9,8,3,none,6,0.002339,"rollout, estimate, K=3",rush
+10,80,bayes,21,L,1,14,14,1018.2191,80.275,171.0,75.0,3,6,5,2,none,0.999874,"rollout, estimate, K=3",rush
+10,80,bayes,22,L,1,18,18,1007.2415,189.2442,143.93,90.0,7,5,6,2,none,0.998713,"rollout, estimate, K=3",rush
+10,80,bayes,23,L,1,17,17,1031.5858,164.7135,154.1887,60.0,5,8,4,6,none,0.818559,"rollout, estimate, K=3",rush
+10,80,bayes,24,L,1,18,18,1016.5194,190.4766,125.4,105.0,6,5,7,none,7,0.206404,"rollout, estimate, K=3",rush
+10,80,bayes,25,L,1,18,18,1008.2,180.9256,178.8869,60.0,6,8,4,3,none,0.980902,"rollout, estimate, K=3",rush
+10,80,bayes,26,L,0,,20,757.9125,294.6344,140.3145,45.0,11,6,3,none,17,0.017039,"rollout, estimate, K=3",rush
+10,80,bayes,27,L,0,,20,777.75,265.2024,171.1,45.0,9,8,3,none,none,0.119708,"rollout, estimate, K=3",rush
+10,80,bayes,28,L,0,,20,802.169,368.548,51.9585,60.0,12,4,4,2,none,0.428745,"rollout, estimate, K=3",rush
+10,80,bayes,29,L,0,,20,812.3763,326.9156,109.8,45.0,12,5,3,none,19,0.0356,"rollout, estimate, K=3",rush
+10,80,bayes,30,L,1,15,15,1000.425,157.86,135.79,75.0,5,5,5,5,none,0.920905,"rollout, estimate, K=3",rush
+10,80,bayes,31,L,0,,20,900.632,253.0768,181.35,45.0,10,7,3,3,none,0.601625,"rollout, estimate, K=3",rush
+10,80,bayes,32,L,1,15,15,1021.09,78.4,233.6,45.0,2,10,3,none,none,0.286136,"rollout, estimate, K=3",rush
+10,80,bayes,33,L,1,15,15,1017.111,194.2328,49.5,105.0,5,3,7,6,none,0.99534,"rollout, estimate, K=3",rush
+10,80,bayes,34,L,1,15,15,1022.9714,196.1812,37.85,105.0,6,2,7,3,none,0.964551,"rollout, estimate, K=3",rush
+10,80,bayes,35,L,0,,20,734.1314,295.209,140.2663,45.0,10,7,3,none,6,0.007904,"rollout, estimate, K=3",rush
+10,80,bayes,36,L,0,,20,820.475,249.6267,186.3,45.0,10,7,3,none,16,0.008789,"rollout, estimate, K=3",rush
+10,80,bayes,37,L,1,16,16,1014.3487,184.4966,124.75,75.0,5,6,5,none,none,0.246509,"rollout, estimate, K=3",rush
+10,80,bayes,38,L,1,17,17,1021.8525,308.5632,24.746,60.0,10,3,4,3,none,0.708634,"rollout, estimate, K=3",rush
+10,80,bayes,39,L,1,17,17,1012.0305,205.0348,76.5,120.0,6,3,8,3,none,0.999062,"rollout, estimate, K=3",rush
+10,80,bayes,40,L,1,15,15,1025.7,62.2722,212.7278,75.0,2,8,5,3,none,0.999197,"rollout, estimate, K=3",rush
+10,80,bayes,41,L,1,13,13,1005.3441,39.0,175.0,90.0,1,6,6,2,none,0.999997,"rollout, estimate, K=3",rush
+10,80,bayes,42,L,1,18,18,1013.5114,265.7271,85.2929,75.0,7,6,5,2,none,0.950132,"rollout, estimate, K=3",rush
+10,80,bayes,43,L,1,19,19,1016.2814,315.4651,54.7743,75.0,9,5,5,none,5,0.013448,"rollout, estimate, K=3",rush
+10,80,bayes,44,L,0,,20,830.4,333.5279,126.375,15.0,13,6,1,none,13,0.002317,"rollout, estimate, K=3",rush
+10,80,bayes,45,L,1,16,16,1001.065,182.6303,114.18,90.0,4,6,6,5,none,0.998261,"rollout, estimate, K=3",rush
+10,80,bayes,46,L,0,,20,831.9514,340.7024,76.2,60.0,13,3,4,4,none,0.236537,"rollout, estimate, K=3",rush
+10,80,bayes,47,L,0,,20,805.9903,346.0621,46.02,75.0,12,3,5,none,4,0.007174,"rollout, estimate, K=3",rush
+10,80,bayes,48,L,0,,20,786.2899,334.3528,71.8,75.0,12,3,5,2,none,0.999727,"rollout, estimate, K=3",rush
+10,80,bayes,49,L,1,16,16,1004.2188,222.7944,84.6356,75.0,6,5,5,none,none,0.181518,"rollout, estimate, K=3",rush
+10,80,bayes,50,L,1,15,15,1012.3722,222.0714,54.0,90.0,7,2,6,none,none,0.59718,"rollout, estimate, K=3",rush
+10,80,bayes,51,L,1,18,18,1007.3413,280.466,23.0,120.0,9,1,8,2,none,0.999435,"rollout, estimate, K=3",rush
+10,80,bayes,52,L,1,19,19,1006.7419,306.8333,84.0067,45.0,10,6,3,none,6,0.00143,"rollout, estimate, K=3",rush
+10,80,bayes,53,L,0,,20,761.575,234.1279,188.0,60.0,10,6,4,none,none,0.207319,"rollout, estimate, K=3",rush
+10,80,bayes,54,L,1,14,14,1002.0791,201.0402,55.0,90.0,5,3,6,2,none,0.999857,"rollout, estimate, K=3",rush
+10,80,bayes,55,L,1,16,16,1000.3,200.1786,99.5964,90.0,5,5,6,none,none,0.726595,"rollout, estimate, K=3",rush
+10,80,bayes,56,L,1,15,15,1011.1,183.14,98.0,90.0,6,3,6,3,none,0.996448,"rollout, estimate, K=3",rush
+10,80,bayes,57,L,1,17,17,1011.4979,234.7743,74.0,90.0,7,4,6,none,none,0.243046,"rollout, estimate, K=3",rush
+10,80,bayes,58,L,1,16,16,1018.4726,258.6809,46.7808,75.0,8,3,5,2,none,0.795351,"rollout, estimate, K=3",rush
+10,80,bayes,59,L,1,14,14,1006.6,168.7175,40.0,120.0,4,2,8,5,none,0.999967,"rollout, estimate, K=3",rush
+10,80,bayes,60,L,1,20,20,1004.7969,234.7035,149.8632,90.0,8,6,6,2,none,0.984491,"rollout, estimate, K=3",rush
+10,80,bayes,61,L,0,,20,821.9725,313.9929,137.2645,30.0,12,6,2,none,18,0.020735,"rollout, estimate, K=3",rush
+10,80,bayes,62,L,1,14,14,1013.4569,116.3822,119.75,75.0,4,5,5,2,none,0.999969,"rollout, estimate, K=3",rush
+10,80,bayes,63,L,0,,20,971.4525,275.5623,157.4875,45.0,9,8,3,none,9,0.002852,"rollout, estimate, K=3",rush
+10,80,bayes,64,L,1,16,16,1014.7575,147.41,140.8,90.0,5,5,6,none,none,0.434472,"rollout, estimate, K=3",rush
+10,80,bayes,65,L,1,13,13,1002.0164,76.1819,94.0,120.0,2,3,8,3,none,0.999751,"rollout, estimate, K=3",rush
+10,80,bayes,66,L,1,14,14,1030.0,0.0,255.0,90.0,0,8,6,2,none,0.999767,"rollout, estimate, K=3",rush
+10,80,bayes,67,L,1,16,16,1040.77,198.9532,134.29,45.0,6,7,3,none,none,0.182543,"rollout, estimate, K=3",rush
+10,80,bayes,68,L,1,14,14,1034.2975,56.7725,160.25,90.0,2,6,6,2,none,0.999986,"rollout, estimate, K=3",rush
+10,80,bayes,69,L,1,15,15,1002.6327,130.8975,131.0,90.0,4,5,6,2,none,0.999293,"rollout, estimate, K=3",rush
+10,80,bayes,70,L,0,,20,889.1539,304.2943,99.65,75.0,11,4,5,2,none,0.999552,"rollout, estimate, K=3",rush
+10,80,bayes,71,L,0,,20,757.5488,317.5067,126.3125,30.0,13,5,2,4,none,0.19342,"rollout, estimate, K=3",rush
+10,80,bayes,72,L,1,13,13,1004.8,120.8,55.0,105.0,4,2,7,3,none,0.99997,"rollout, estimate, K=3",rush
+10,80,bayes,73,L,0,,20,942.26,369.8178,85.19,15.0,14,5,1,none,6,0.000255,"rollout, estimate, K=3",rush
+10,80,bayes,74,L,1,14,14,1018.85,80.83,160.0,75.0,3,6,5,8,none,0.980008,"rollout, estimate, K=3",rush
+10,80,bayes,75,L,1,15,15,1006.375,91.9,201.2,60.0,3,8,4,3,none,0.833192,"rollout, estimate, K=3",rush
+10,80,bayes,76,L,1,18,18,1010.3607,181.4555,139.632,105.0,5,6,7,7,none,0.776916,"rollout, estimate, K=3",rush
+10,80,bayes,77,L,1,17,17,1031.4592,172.0996,101.95,105.0,5,5,7,3,none,0.999867,"rollout, estimate, K=3",rush
+10,80,bayes,78,L,1,14,14,1031.491,106.718,127.0,75.0,4,5,5,6,none,0.83122,"rollout, estimate, K=3",rush
+10,80,bayes,79,L,1,14,14,1003.2,157.75,93.95,90.0,3,5,6,none,none,0.768644,"rollout, estimate, K=3",rush
+10,80,bayes,80,L,1,16,16,1038.2922,203.8685,44.5,105.0,6,3,7,5,none,0.959184,"rollout, estimate, K=3",rush
+10,80,bayes,81,L,1,13,13,1000.0,64.0,116.5,105.0,1,5,7,3,none,0.999991,"rollout, estimate, K=3",rush
+10,80,bayes,82,L,1,17,17,1023.2519,161.9391,133.9,90.0,5,6,6,2,none,0.99651,"rollout, estimate, K=3",rush
+10,80,bayes,83,L,1,19,19,1018.0857,277.9715,63.661,90.0,8,5,6,2,none,0.724881,"rollout, estimate, K=3",rush
+10,80,bayes,84,L,1,17,17,1013.6012,127.975,227.1,45.0,4,10,3,8,none,0.36337,"rollout, estimate, K=3",rush
+10,80,bayes,85,L,1,15,15,1008.225,179.2375,86.0125,90.0,5,4,6,2,none,0.986502,"rollout, estimate, K=3",rush
+10,80,bayes,86,L,1,17,17,1004.7372,170.7247,134.25,105.0,5,5,7,2,none,0.969635,"rollout, estimate, K=3",rush
+10,80,bayes,87,L,1,16,16,1018.65,195.985,87.215,90.0,5,5,6,none,none,0.840078,"rollout, estimate, K=3",rush
+10,80,bayes,88,L,1,17,17,1004.4643,242.4146,75.5954,75.0,7,5,5,none,none,0.087096,"rollout, estimate, K=3",rush
+10,80,bayes,89,L,0,,20,647.7125,229.7097,207.575,45.0,9,8,3,none,18,0.024632,"rollout, estimate, K=3",rush
+10,80,bayes,90,L,0,,20,837.1655,352.356,58.7469,60.0,13,3,4,none,15,0.007891,"rollout, estimate, K=3",rush
+10,80,bayes,91,L,1,18,18,1010.1812,175.7438,165.3313,90.0,4,8,6,5,none,0.913263,"rollout, estimate, K=3",rush
+10,80,bayes,92,L,0,,20,832.9997,393.4046,20.0,60.0,15,1,4,6,19,0.028159,"rollout, estimate, K=3",rush
+10,80,bayes,93,L,0,,20,947.7463,312.7074,118.3462,45.0,10,7,3,3,none,0.505359,"rollout, estimate, K=3",rush
+10,80,bayes,94,L,1,18,18,1022.2525,119.8275,224.7475,45.0,4,11,3,none,none,0.122614,"rollout, estimate, K=3",rush
+10,80,bayes,95,L,0,,20,910.9395,362.5108,56.325,60.0,12,4,4,2,none,0.334141,"rollout, estimate, K=3",rush
+10,80,bayes,96,L,1,17,17,1017.5395,240.6018,73.8961,90.0,7,4,6,2,none,0.999874,"rollout, estimate, K=3",rush
+10,80,bayes,97,L,1,15,15,1035.0001,204.47,46.88,105.0,5,3,7,2,none,0.975239,"rollout, estimate, K=3",rush
+10,80,bayes,98,L,0,,20,847.1508,311.939,109.75,60.0,12,4,4,3,none,0.911423,"rollout, estimate, K=3",rush
+10,80,bayes,99,L,1,20,20,1000.0593,313.9694,118.915,45.0,10,7,3,none,11,0.002449,"rollout, estimate, K=3",rush
+10,80,bayes,100,L,0,,20,675.389,301.2259,146.9,30.0,12,6,2,4,none,0.089235,"rollout, estimate, K=3",rush
+10,80,bayes,1,H,1,16,16,1020.8821,178.133,108.0782,90.0,5,5,6,none,14,0.069825,"rollout, estimate, K=3",rush
+10,80,bayes,2,H,1,15,15,1008.4214,164.1358,128.75,60.0,5,6,4,none,2,0.001408,"rollout, estimate, K=3",rush
+10,80,bayes,3,H,0,,20,818.525,298.6172,116.15,60.0,11,5,4,none,5,0.50053,"rollout, estimate, K=3",rush
+10,80,bayes,4,H,1,19,19,1011.5546,232.3771,111.14,105.0,7,5,7,none,3,0.013649,"rollout, estimate, K=3",rush
+10,80,bayes,5,H,1,14,14,1003.688,135.728,94.5,105.0,4,3,7,none,none,0.323832,"rollout, estimate, K=3",rush
+10,80,bayes,6,H,1,16,16,1021.4562,203.5437,83.75,90.0,5,5,6,none,3,0.01809,"rollout, estimate, K=3",rush
+10,80,bayes,7,H,1,17,17,1018.233,235.4807,76.6718,75.0,7,5,5,none,none,0.750029,"rollout, estimate, K=3",rush
+10,80,bayes,8,H,1,14,14,1004.6635,146.0025,84.0,105.0,4,3,7,none,2,0.001402,"rollout, estimate, K=3",rush
+10,80,bayes,9,H,1,15,15,1001.9267,236.0197,60.0,75.0,7,3,5,none,2,0.062271,"rollout, estimate, K=3",rush
+10,80,bayes,10,H,1,15,15,1026.9974,132.17,105.0,120.0,3,4,8,none,2,4.6e-05,"rollout, estimate, K=3",rush
+10,80,bayes,11,H,0,,20,789.44,377.4078,41.48,60.0,13,3,4,none,none,0.922458,"rollout, estimate, K=3",rush
+10,80,bayes,12,H,0,,20,805.072,382.6025,36.0,60.0,13,3,4,none,5,0.664453,"rollout, estimate, K=3",rush
+10,80,bayes,13,H,0,,20,728.2962,323.99,79.8372,75.0,11,4,5,17,none,0.985847,"rollout, estimate, K=3",rush
+10,80,bayes,14,H,1,13,13,1002.1011,143.76,66.0,90.0,4,3,6,none,2,8.8e-05,"rollout, estimate, K=3",rush
+10,80,bayes,15,H,1,15,15,1003.3,112.8,145.9,105.0,3,5,7,none,2,0.000839,"rollout, estimate, K=3",rush
+10,80,bayes,16,H,1,15,15,1040.7149,221.1353,46.97,75.0,7,3,5,none,6,0.48572,"rollout, estimate, K=3",rush
+10,80,bayes,17,H,0,,20,783.0388,362.7831,72.525,45.0,12,5,3,none,3,0.725759,"rollout, estimate, K=3",rush
+10,80,bayes,18,H,1,16,16,1007.1467,170.8234,157.3,45.0,6,7,3,none,none,0.939333,"rollout, estimate, K=3",rush
+10,80,bayes,19,H,1,18,18,1015.6325,263.2875,84.55,90.0,8,4,6,4,none,0.978958,"rollout, estimate, K=3",rush
+10,80,bayes,20,H,1,16,16,1020.5772,146.03,148.02,60.0,4,8,4,none,none,0.534739,"rollout, estimate, K=3",rush
+10,80,bayes,21,H,1,14,14,1000.34,159.5975,94.2,90.0,4,4,6,none,2,0.000628,"rollout, estimate, K=3",rush
+10,80,bayes,22,H,0,,20,872.96,349.0428,78.3175,45.0,13,4,3,13,none,0.996743,"rollout, estimate, K=3",rush
+10,80,bayes,23,H,1,14,14,1009.7686,163.7814,75.0,90.0,5,3,6,none,6,0.040456,"rollout, estimate, K=3",rush
+10,80,bayes,24,H,1,16,16,1018.3045,185.6374,131.8,60.0,6,6,4,none,none,0.648877,"rollout, estimate, K=3",rush
+10,80,bayes,25,H,0,,20,779.1669,266.639,169.0,45.0,11,6,3,none,3,0.835636,"rollout, estimate, K=3",rush
+10,80,bayes,26,H,0,,20,654.2,295.5829,140.0,45.0,13,4,3,none,2,0.150944,"rollout, estimate, K=3",rush
+10,80,bayes,27,H,1,17,17,1010.8866,190.59,98.64,120.0,5,4,8,none,6,0.087418,"rollout, estimate, K=3",rush
+10,80,bayes,28,H,0,,20,603.7293,325.7303,126.0077,30.0,12,6,2,none,2,0.579125,"rollout, estimate, K=3",rush
+10,80,bayes,29,H,0,,20,876.2188,273.304,138.1575,60.0,11,5,4,none,8,0.824047,"rollout, estimate, K=3",rush
+10,80,bayes,30,H,0,,20,795.9312,401.2754,30.0,45.0,16,1,3,none,2,0.038217,"rollout, estimate, K=3",rush
+10,80,bayes,31,H,1,15,15,1031.31,214.2045,32.628,90.0,6,3,6,none,none,0.815793,"rollout, estimate, K=3",rush
+10,80,bayes,32,H,1,18,18,1004.9197,224.6963,151.0625,60.0,7,7,4,none,4,0.209508,"rollout, estimate, K=3",rush
+10,80,bayes,33,H,1,16,16,1004.4753,207.1601,84.0,105.0,6,3,7,none,5,0.020146,"rollout, estimate, K=3",rush
+10,80,bayes,34,H,1,16,16,1004.2784,235.3881,55.0,90.0,8,2,6,none,2,0.012293,"rollout, estimate, K=3",rush
+10,80,bayes,35,H,0,,20,625.5491,345.2029,68.45,60.0,12,4,4,7,none,0.990419,"rollout, estimate, K=3",rush
+10,80,bayes,36,H,0,,20,809.582,285.9412,164.4645,30.0,11,7,2,14,none,0.996446,"rollout, estimate, K=3",rush
+10,80,bayes,37,H,0,,20,720.0197,438.0204,15.9194,15.0,17,2,1,5,none,0.999867,"rollout, estimate, K=3",rush
+10,80,bayes,38,H,1,14,14,1054.7846,113.1352,64.5,120.0,3,3,8,none,4,1e-06,"rollout, estimate, K=3",rush
+10,80,bayes,39,H,1,18,18,1012.0407,223.6556,106.2144,90.0,7,5,6,none,none,0.904056,"rollout, estimate, K=3",rush
+10,80,bayes,40,H,1,13,13,1004.5,92.5,89.0,120.0,2,3,8,none,3,2.1e-05,"rollout, estimate, K=3",rush
+10,80,bayes,41,H,0,,20,844.2036,325.4299,136.2675,15.0,13,6,1,none,2,0.645619,"rollout, estimate, K=3",rush
+10,80,bayes,42,H,0,,20,884.1576,317.8492,102.5,60.0,11,5,4,none,2,0.316248,"rollout, estimate, K=3",rush
+10,80,bayes,43,H,1,15,15,1028.825,104.375,201.125,45.0,2,10,3,none,none,0.723805,"rollout, estimate, K=3",rush
+10,80,bayes,44,H,1,18,18,1022.7689,303.0591,16.0022,90.0,10,2,6,none,none,0.729351,"rollout, estimate, K=3",rush
+10,80,bayes,45,H,0,,20,971.8845,313.4711,122.596,45.0,11,6,3,20,none,0.950014,"rollout, estimate, K=3",rush
+10,80,bayes,46,H,0,,20,734.823,298.2328,119.44,60.0,11,5,4,none,2,0.42378,"rollout, estimate, K=3",rush
+10,80,bayes,47,H,0,,20,859.4987,212.138,225.0,45.0,9,8,3,20,none,0.952886,"rollout, estimate, K=3",rush
+10,80,bayes,48,H,0,,20,571.7993,388.5385,48.3813,45.0,15,2,3,none,2,0.698646,"rollout, estimate, K=3",rush
+10,80,bayes,49,H,1,14,14,1041.98,97.55,120.25,105.0,2,5,7,none,2,5e-06,"rollout, estimate, K=3",rush
+10,80,bayes,50,H,0,,20,880.442,328.4608,99.1275,45.0,11,6,3,7,none,0.998281,"rollout, estimate, K=3",rush
+10,80,bayes,51,H,0,,20,806.1574,335.0943,85.984,60.0,12,4,4,20,none,0.953995,"rollout, estimate, K=3",rush
+10,80,bayes,52,H,1,15,15,1024.2304,118.6375,161.8625,75.0,3,7,5,none,2,0.001136,"rollout, estimate, K=3",rush
+10,80,bayes,53,H,0,,20,790.1887,313.8581,123.1,45.0,11,6,3,none,4,0.432086,"rollout, estimate, K=3",rush
+10,80,bayes,54,H,1,15,15,1007.6925,87.405,165.0,105.0,3,5,7,none,3,0.000495,"rollout, estimate, K=3",rush
+10,80,bayes,55,H,1,14,14,1006.646,170.2065,52.2,105.0,5,2,7,none,none,0.177738,"rollout, estimate, K=3",rush
+10,80,bayes,56,H,1,19,19,1015.485,266.8644,104.01,75.0,7,7,5,5,none,0.986452,"rollout, estimate, K=3",rush
+10,80,bayes,57,H,1,13,13,1000.9077,153.216,50.0,90.0,4,3,6,none,2,7e-05,"rollout, estimate, K=3",rush
+10,80,bayes,58,H,1,13,13,1000.01,69.0,130.0,90.0,2,5,6,none,2,0.0,"rollout, estimate, K=3",rush
+10,80,bayes,59,H,1,16,16,1000.1556,185.4725,101.8525,90.0,5,5,6,none,2,0.033573,"rollout, estimate, K=3",rush
+10,80,bayes,60,H,1,16,16,1007.0275,241.8645,48.9355,90.0,7,3,6,none,2,0.00925,"rollout, estimate, K=3",rush
+10,80,bayes,61,H,0,,20,881.742,310.5528,105.5025,60.0,12,4,4,8,none,0.993481,"rollout, estimate, K=3",rush
+10,80,bayes,62,H,1,16,16,1013.93,169.005,131.195,75.0,5,6,5,none,2,0.004213,"rollout, estimate, K=3",rush
+10,80,bayes,63,H,0,,20,851.2325,392.0545,45.2434,30.0,14,4,2,10,none,0.999268,"rollout, estimate, K=3",rush
+10,80,bayes,64,H,1,14,14,1023.7775,144.115,117.0,60.0,4,6,4,none,5,0.025717,"rollout, estimate, K=3",rush
+10,80,bayes,65,H,0,,20,957.113,314.2306,89.0,75.0,11,4,5,7,none,0.987926,"rollout, estimate, K=3",rush
+10,80,bayes,66,H,0,,20,834.4575,274.5806,144.5875,60.0,10,6,4,19,none,0.974452,"rollout, estimate, K=3",rush
+10,80,bayes,67,H,0,,20,843.3381,221.6777,200.0,60.0,10,6,4,none,6,0.767156,"rollout, estimate, K=3",rush
+10,80,bayes,68,H,1,14,14,1002.268,187.65,47.5,90.0,5,3,6,none,5,0.009221,"rollout, estimate, K=3",rush
+10,80,bayes,69,H,1,13,13,1000.8249,135.445,50.0,105.0,4,2,7,none,2,2e-06,"rollout, estimate, K=3",rush
+10,80,bayes,70,H,1,14,14,1010.759,129.294,90.0,105.0,4,3,7,none,2,0.002604,"rollout, estimate, K=3",rush
+10,80,bayes,71,H,1,17,17,1009.5663,257.0974,79.7975,75.0,9,3,5,none,none,0.732605,"rollout, estimate, K=3",rush
+10,80,bayes,72,H,1,14,14,1000.2247,140.2111,88.0,90.0,4,4,6,none,none,0.206242,"rollout, estimate, K=3",rush
+10,80,bayes,73,H,1,16,16,1010.2288,250.0906,31.0,105.0,7,2,7,none,7,0.095972,"rollout, estimate, K=3",rush
+10,80,bayes,74,H,1,15,15,1017.1325,209.402,38.0,105.0,6,2,7,none,3,0.007486,"rollout, estimate, K=3",rush
+10,80,bayes,75,H,1,17,17,1006.1688,265.2308,49.2125,90.0,8,3,6,none,2,0.012116,"rollout, estimate, K=3",rush
+10,80,bayes,76,H,0,,20,819.1813,296.435,123.9106,60.0,11,5,4,none,2,0.052193,"rollout, estimate, K=3",rush
+10,80,bayes,77,H,0,,20,822.3475,269.1007,182.7313,30.0,9,9,2,none,3,0.763442,"rollout, estimate, K=3",rush
+10,80,bayes,78,H,1,14,14,1034.1665,187.709,40.0,90.0,6,2,6,none,2,0.00829,"rollout, estimate, K=3",rush
+10,80,bayes,79,H,1,16,16,1001.85,182.15,128.025,90.0,4,6,6,none,none,0.360869,"rollout, estimate, K=3",rush
+10,80,bayes,80,H,1,17,17,1008.6555,278.1245,54.0034,75.0,9,3,5,none,none,0.68121,"rollout, estimate, K=3",rush
+10,80,bayes,81,H,0,,20,728.6567,389.3434,45.0,45.0,16,1,3,none,4,0.792694,"rollout, estimate, K=3",rush
+10,80,bayes,82,H,1,14,14,1028.925,121.875,119.625,90.0,3,5,6,none,none,0.194106,"rollout, estimate, K=3",rush
+10,80,bayes,83,H,1,14,14,1000.0165,225.2835,35.0,90.0,6,2,6,none,5,0.086895,"rollout, estimate, K=3",rush
+10,80,bayes,84,H,0,,20,830.969,348.1847,77.2375,45.0,14,3,3,9,none,0.997225,"rollout, estimate, K=3",rush
+10,80,bayes,85,H,0,,20,899.7729,305.4089,128.9995,45.0,11,6,3,none,2,0.769078,"rollout, estimate, K=3",rush
+10,80,bayes,86,H,1,13,13,1000.2,135.65,82.75,90.0,3,4,6,none,4,0.005879,"rollout, estimate, K=3",rush
+10,80,bayes,87,H,1,14,14,1008.4903,125.9903,105.0,105.0,4,3,7,none,2,0.001417,"rollout, estimate, K=3",rush
+10,80,bayes,88,H,0,,20,860.6149,342.9352,88.2405,45.0,13,4,3,7,none,0.998768,"rollout, estimate, K=3",rush
+10,80,bayes,89,H,0,,20,715.955,398.4916,38.1125,45.0,14,3,3,none,2,0.218395,"rollout, estimate, K=3",rush
+10,80,bayes,90,H,1,14,14,1010.9825,138.98,95.47,105.0,3,4,7,none,2,0.003102,"rollout, estimate, K=3",rush
+10,80,bayes,91,H,1,16,16,1012.0681,177.2637,115.0,90.0,6,4,6,none,2,0.011004,"rollout, estimate, K=3",rush
+10,80,bayes,92,H,1,16,16,1001.3569,255.0028,20.0,120.0,7,1,8,none,2,0.03523,"rollout, estimate, K=3",rush
+10,80,bayes,93,H,1,15,15,1038.65,170.3,129.9,45.0,5,7,3,none,3,0.28524,"rollout, estimate, K=3",rush
+10,80,bayes,94,H,0,,20,904.069,325.789,138.2,15.0,12,7,1,12,none,0.999144,"rollout, estimate, K=3",rush
+10,80,bayes,95,H,0,,20,703.6275,211.5941,240.725,30.0,10,8,2,none,none,0.909157,"rollout, estimate, K=3",rush
+10,80,bayes,96,H,1,14,14,1025.055,73.7625,141.0,105.0,2,5,7,none,5,0.000986,"rollout, estimate, K=3",rush
+10,80,bayes,97,H,1,18,18,1015.0526,272.0454,64.3654,75.0,8,5,5,none,6,0.281301,"rollout, estimate, K=3",rush
+10,80,bayes,98,H,0,,20,772.5245,203.9027,233.0,45.0,9,8,3,none,none,0.945074,"rollout, estimate, K=3",rush
+10,80,bayes,99,H,1,17,17,1008.3609,269.8272,58.3242,75.0,8,4,5,none,none,0.932503,"rollout, estimate, K=3",rush
+10,80,bayes,100,H,0,,20,820.2638,291.8321,100.0,90.0,11,3,6,none,4,0.002422,"rollout, estimate, K=3",rush
