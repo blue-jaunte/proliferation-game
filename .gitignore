@@ -6,3 +6,7 @@ media/countryB.jpeg
 
 # Notebook checkpoints
 .ipynb_checkpoints/
+
+# Python
+__pycache__/
+.pytest_cache/

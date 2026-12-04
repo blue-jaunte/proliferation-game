@@ -1,0 +1,42 @@
+"""The Python engine must reproduce the site's engine (js/sim.js).
+
+The fixtures were written by tools/js_reference.js. Actions and breakout outcomes must match
+exactly; stocks and progress may differ by solver tolerance (about 1e-6 per round, which can
+grow a little over a game)."""
+import json
+import pathlib
+
+import pytest
+
+from wargame.engine import new_game, step, make_rng
+
+FIX = pathlib.Path(__file__).parent / 'fixtures'
+CASES = {'js_reference_zeta10.jsonl': {}, 'js_reference_greedy58.jsonl': dict(zeta=0, budget=58)}
+
+
+def load(name):
+    games = {}
+    for line in open(FIX / name):
+        r = json.loads(line)
+        games.setdefault((r['seed'], r['a_type']), []).append(r)
+    return games
+
+
+@pytest.mark.parametrize('fixture', sorted(CASES))
+def test_matches_site(fixture):
+    for (seed, typ), rows in load(fixture).items():
+        g = new_game(dict(CASES[fixture], seed=seed, a_type=typ))
+        for r in rows:
+            rec = step(g)
+            assert rec is not None, (seed, typ, r['round'])
+            assert rec['action'] == r['action'], (seed, typ, r['round'])
+            assert rec['q_next'] == pytest.approx(r['q_next'], abs=1e-6)
+            assert rec['cum_progress'] == pytest.approx(r['cum_progress'], abs=1e-2)
+            assert g.m == pytest.approx(r['m_next'], abs=1e-2)
+        assert step(g) is None, (seed, typ)
+
+
+def test_rng_matches_js_mulberry32():
+    # First draws of makeRng(1) in js/sim.js
+    rng = make_rng(1)
+    assert [round(rng(), 12) for _ in range(3)] == [0.627073940588, 0.002735721180, 0.527447039960]

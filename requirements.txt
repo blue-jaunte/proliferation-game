@@ -1,0 +1,6 @@
+# Python testbed (wargame/). highspy is pinned to match the site's highs-js 1.8.0, so both
+# engines pick the same allocation when B's LP has ties.
+highspy==1.8.1
+numpy
+scipy
+pytest
