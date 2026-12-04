@@ -1,0 +1,44 @@
+import numpy as np
+import pytest
+
+from wargame import engine as E, stage_game as SG
+
+
+def mid_game_state(seed, rounds=9):
+    g = E.new_game(dict(seed=seed, a_type='L'))
+    for _ in range(rounds):
+        E.step(g)
+    return g
+
+
+@pytest.mark.parametrize('seed', [1, 2, 3])
+@pytest.mark.parametrize('t', [10, 20])
+def test_minimax_value_equals_b_best_response(seed, t):
+    """Strong duality: B's best response to A's equilibrium mix earns exactly the LP value."""
+    g = mid_game_state(seed)
+    sol = SG.solve_stage(g.params, g.m, t)
+    br = SG.b_best_response(g.params, g.m, t, sol.pi, sol.atk, sol.beta)
+    assert br['value'] == pytest.approx(sol.value, abs=1e-5)
+
+
+@pytest.mark.parametrize('seed', [1, 2, 3])
+def test_heat_rule_is_no_better_than_equilibrium(seed):
+    g = mid_game_state(seed)
+    sol = SG.solve_stage(g.params, g.m, g.t)
+    m_hat = E.heat_estimate(g.M, g.h)
+    for phi in (g.params['phi_low'], g.params['phi_high']):
+        pr, _ = E.heat_rule_probs(g.params, m_hat, phi, g.actions)
+        pi, atk = E.marginals(g.actions, pr)
+        br = SG.b_best_response(g.params, g.m, g.t, pi, atk, pr[-1])
+        assert br['value'] >= sol.value - 1e-6
+
+
+@pytest.mark.parametrize('seed', [1, 2, 3, 4])
+def test_marginals_decompose_into_actions(seed):
+    g = mid_game_state(seed)
+    sol = SG.solve_stage(g.params, g.m, g.t)
+    probs = SG.marginals_to_actions(sol, g.actions)
+    pi, atk = E.marginals(g.actions, probs)
+    assert sum(probs) == pytest.approx(1)
+    assert np.allclose(pi, sol.pi, atol=1e-9) and np.allclose(atk, sol.atk, atol=1e-9)
+    assert probs[-1] == pytest.approx(sol.beta / (sol.beta + sol.p_inspect + sol.p_strike))
