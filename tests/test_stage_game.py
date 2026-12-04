@@ -42,3 +42,15 @@ def test_marginals_decompose_into_actions(seed):
     assert sum(probs) == pytest.approx(1)
     assert np.allclose(pi, sol.pi, atol=1e-9) and np.allclose(atk, sol.atk, atol=1e-9)
     assert probs[-1] == pytest.approx(sol.beta / (sol.beta + sol.p_inspect + sol.p_strike))
+
+
+@pytest.mark.parametrize('extra', [dict(site_cap=20), dict(inland_hardening=0.5),
+                                   dict(site_cap=20, inland_hardening=0.5)])
+@pytest.mark.parametrize('seed', [1, 2])
+def test_duality_holds_with_spread_toggles(extra, seed):
+    """The minimax LP still equals B's best response with the research cap / hardening on."""
+    g = mid_game_state(seed)
+    params = dict(g.params, **extra)
+    sol = SG.solve_stage(params, g.m, 10)
+    br = SG.b_best_response(params, g.m, 10, sol.pi, sol.atk, sol.beta)
+    assert br['value'] == pytest.approx(sol.value, abs=1e-5)

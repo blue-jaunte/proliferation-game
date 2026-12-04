@@ -70,14 +70,18 @@ def solve_stage(params: dict, m, t: int, need: float = math.inf, strike_cost: fl
     eta, c = E.HEAT_COVERT, p['c_trans']
     strikes = bool(p['allow_strikes'])
 
-    # Variables: pi (N), a (N), beta, P_I, P_S, lambda (N, free), mu (>= 0)
+    e = E.exposure(p)                       # damage share per facility (hardened inland sites)
+    cap = p.get('site_cap', 0) or 0         # per-facility research cap (dual nu_i)
+
+    # Variables: pi (N), a (N), beta, P_I, P_S, lambda (N, free), mu (>= 0), nu (N, >= 0)
     PI, A, BETA, PINS, PSTR = 0, N, 2 * N, 2 * N + 1, 2 * N + 2
-    LAM, MU = 2 * N + 3, 3 * N + 3
-    nv = 3 * N + 4
+    LAM, MU, NU = 2 * N + 3, 3 * N + 3, 3 * N + 4
+    nv = 4 * N + 4
 
     obj = np.zeros(nv)
     obj[LAM:LAM + N] = m
     obj[MU] = p['budget']
+    obj[NU:NU + N] = cap
     obj[BETA] = -v * _imports_total(p)          # constant v*I*|P| added back below
     # Optional political/escalation cost of a strike to A, in B-payoff units. With a cost the
     # round is no longer zero-sum; the LP then gives A's best commitment (B best-responds to x).
@@ -95,19 +99,20 @@ def solve_stage(params: dict, m, t: int, need: float = math.inf, strike_cost: fl
         row[LAM + lam_i] -= 1
         if with_mu:
             row[MU] -= 1
+            row[NU + lam_i] -= 1
         A_ub.append(row)
         b_ub.append(-const)
 
     for i in range(N):
         # open research at i
-        dual_row(ao + v - kappa, {i: -ao - v * do}, {i: -ao - v}, i, True)
+        dual_row(ao + v - kappa, {i: -ao - v * e[i] * do}, {i: -ao - v * e[i]}, i, True)
         # covert research at i
-        dual_row(ak + v - kappa * eta, {i: -v * dk}, {i: -ak - v}, i, True)
+        dual_row(ak + v - kappa * eta, {i: -v * e[i] * dk}, {i: -ak - v * e[i]}, i, True)
         # idle storage at i
-        dual_row(v, {i: -v * ds}, {i: -v}, i, False)
+        dual_row(v, {i: -v * e[i] * ds}, {i: -v * e[i]}, i, False)
         # shipments out of i (to each neighbour w)
         for w in E.NEIGHBORS[i + 1]:
-            dual_row(v - c, {w - 1: -v * ds}, {i: -v}, i, False)
+            dual_row(v - c, {w - 1: -v * e[w - 1] * ds}, {i: -v * e[i]}, i, False)
 
     for i in range(N):                       # pi_i <= P_I
         row = np.zeros(nv)
@@ -124,6 +129,8 @@ def solve_stage(params: dict, m, t: int, need: float = math.inf, strike_cost: fl
     bounds = [(0, None)] * nv
     for i in range(N):
         bounds[LAM + i] = (None, None)
+        if not cap:
+            bounds[NU + i] = (0, 0)
     if not strikes:
         for i in range(N):
             bounds[A + i] = (0, 0)
@@ -151,15 +158,19 @@ def b_best_response(params: dict, m, t: int, pi, atk, beta, need: float = math.i
                        need=min(need, 1e9), budget=p['budget'], alpha_open=p['alpha_open'],
                        alpha_covert=p['alpha_covert'], penalty_open=p['penalty_open'],
                        penalty_covert=p['penalty_covert'], penalty_idle=p['penalty_idle'],
-                       c_trans=p['c_trans'])
+                       c_trans=p['c_trans'],
+                       exposure=E.exposure(p) if p.get('inland_hardening') else None,
+                       site_cap=p.get('site_cap', 0) or 0)
+    e = E.exposure(p)
     o, k, s, flows = E.solve_b(plan)
     progress = sum(p['alpha_open'] * max(0, 1 - pi[i] - atk[i]) * o[i] + p['alpha_covert'] * (1 - atk[i]) * k[i]
                    for i in range(N))
     progress = min(progress, need)
-    kept = sum(max(0, 1 - atk[i] - pi[i] * p['penalty_open']) * o[i]
-               + max(0, 1 - atk[i] - pi[i] * p['penalty_covert']) * k[i]
-               + max(0, 1 - atk[i] - pi[i] * p['penalty_idle']) * s[i] for i in range(N))
-    ship = sum((v * max(0, 1 - atk[u - 1] - pi[w - 1] * p['penalty_idle']) - p['c_trans']) * f
+    kept = sum(max(0, 1 - e[i] * (atk[i] + pi[i] * p['penalty_open'])) * o[i]
+               + max(0, 1 - e[i] * (atk[i] + pi[i] * p['penalty_covert'])) * k[i]
+               + max(0, 1 - e[i] * (atk[i] + pi[i] * p['penalty_idle'])) * s[i] for i in range(N))
+    ship = sum((v * max(0, 1 - e[u - 1] * atk[u - 1] - e[w - 1] * pi[w - 1] * p['penalty_idle'])
+                - p['c_trans']) * f
                for (u, w), f in flows.items())
     heat = kappa * sum(o[i] + E.HEAT_COVERT * k[i] for i in range(N))
     value = progress + v * kept + ship - heat + v * _imports_total(p) * (1 - beta)

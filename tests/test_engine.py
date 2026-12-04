@@ -9,6 +9,7 @@ import pathlib
 import pytest
 
 from wargame.engine import new_game, step, make_rng
+from wargame import engine as E
 
 FIX = pathlib.Path(__file__).parent / 'fixtures'
 CASES = {'js_reference_zeta10.jsonl': {}, 'js_reference_greedy58.jsonl': dict(zeta=0, budget=58)}
@@ -40,3 +41,16 @@ def test_rng_matches_js_mulberry32():
     # First draws of makeRng(1) in js/sim.js
     rng = make_rng(1)
     assert [round(rng(), 12) for _ in range(3)] == [0.627073940588, 0.002735721180, 0.527447039960]
+
+
+def test_spread_toggles_off_leave_lp_unchanged():
+    g = E.new_game(dict(seed=5, a_type='L'))
+    E.step(g)
+    pi, atk = [0.1] * E.N, [0.05] * E.N
+    plan, _ = E.round_plan(g, pi, atk)
+    assert plan.exposure is None and not plan.site_cap
+    assert 'scap_' not in E.build_lp(plan)
+    g2 = E.new_game(dict(seed=5, a_type='L', site_cap=20))
+    E.step(g2)
+    plan2, _ = E.round_plan(g2, pi, atk)
+    assert 'scap_1:' in E.build_lp(plan2)

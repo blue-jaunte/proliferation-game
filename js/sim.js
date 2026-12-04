@@ -65,6 +65,9 @@
     // Workshop 2 experiments (each matches a branch of the Python testbed, wargame/)
     a_policy: 'heat',           // 'heat' (report), 'corrected', 'stage_eq', 'doctrine_game', 'doctrine_round'
     b_posture: 'baseline',      // 'baseline' (report), 'rush', 'stealth', 'cautious', 'stash_surge'
+    // Spreading B's stock (spread-materiel branch); both off by default, as in the report
+    site_cap: 0,                // max research (open + covert) per facility per round; 0 = no cap
+    inland_hardening: 0,        // share of losses inland (non-port) facilities avoid, 0..1
   };
   // Fictitious-play equilibrium of the doctrine game (fictitious-play branch): A commits to
   // 'always inspect' with this probability, otherwise to 'always strike'
@@ -194,14 +197,22 @@
   // being favored just because it has 120 possible target sets. At zeta = 0 A always takes its
   // best mode. phi is the confidence of the type being evaluated: phi_low or phi_high.
   // Both types share the same best targets, so only the mode carries information about the type.
+  // Share of an inspection's or strike's damage each facility takes: 1 at the ports and
+  // 1 - inland_hardening inland (spread-materiel branch)
+  function exposure(p) {
+    const h = p.inland_hardening || 0;
+    return Array.from({ length: N }, (_, i) => (IMPORT_NODES.includes(i + 1) ? 1 : 1 - h));
+  }
+
   function assessA(sim, phi) {
     const p = sim.params, h = sim.curr_h;
+    const e = exposure(p);
     const M = sum(sim.curr_m);
     const H = sum(h);
     const m_hat = h.map((x) => (H > 1e-6 ? M * x / H : M / N));
 
-    const actions = TRIPLES.map((S) => ({ kind: 'inspect', set: S, value: phi * p.penalty_idle * sum(S.map((i) => m_hat[i])) }));
-    if (p.allow_strikes) m_hat.forEach((m, j) => actions.push({ kind: 'facility', id: j + 1, value: phi * m }));
+    const actions = TRIPLES.map((S) => ({ kind: 'inspect', set: S, value: phi * p.penalty_idle * sum(S.map((i) => e[i] * m_hat[i])) }));
+    if (p.allow_strikes) m_hat.forEach((m, j) => actions.push({ kind: 'facility', id: j + 1, value: phi * e[j] * m }));
     actions.push({ kind: 'blockade', value: p.import_amount * IMPORT_NODES.length });
     const modes = ['inspect', 'facility', 'blockade'].filter((kind) => actions.some((a) => a.kind === kind));
     const best = modes.map((kind) => Math.max(...actions.filter((a) => a.kind === kind).map((a) => a.value)));
@@ -261,13 +272,14 @@
     const prog = [[1, 'Q']];
     const bud = [];
     const cons = [];
+    const e = exposure(p);
     for (let i = 1; i <= N; i++) {
       const r = pi[i - 1], a = atk[i - 1];
-      const keep = (d) => Math.max(0, 1 - a - r * d);
+      const keep = (d) => Math.max(0, 1 - e[i - 1] * (a + r * d));
       obj.push([v * keep(p.penalty_open) - heatCost, `o_${i}`]);
       obj.push([v * keep(p.penalty_covert) - heatCost * HEAT_COVERT, `k_${i}`]);
       obj.push([v * keep(p.penalty_idle), `s_${i}`]);
-      NEIGHBORS[i].forEach((j) => obj.push([v * Math.max(0, 1 - atk[j - 1] - r * p.penalty_idle) - p.c_trans, fv(j, i)]));
+      NEIGHBORS[i].forEach((j) => obj.push([v * Math.max(0, 1 - e[j - 1] * atk[j - 1] - e[i - 1] * r * p.penalty_idle) - p.c_trans, fv(j, i)]));
       // Open work is lost to an inspection or a strike, covert work only to a strike
       prog.push([-Math.max(0, 1 - r - a) * p.alpha_open, `o_${i}`], [-(1 - a) * p.alpha_covert, `k_${i}`]);
       bud.push([1, `o_${i}`], [1, `k_${i}`]);
@@ -277,6 +289,9 @@
     }
     cons.push(`budget: ${terms(bud)} <= ${num(p.budget)}`);
     cons.push(`progress: ${terms(prog)} <= 0`);
+    if (p.site_cap > 0) {
+      for (let i = 1; i <= N; i++) cons.push(`scap_${i}: + 1 o_${i} + 1 k_${i} <= ${num(p.site_cap)}`);
+    }
     if (openCap !== undefined) {
       cons.push(`opencap: ${terms(Array.from({ length: N }, (_, k) => [1, `o_${k + 1}`]))} <= ${num(Math.max(0, openCap))}`);
     }
@@ -344,8 +359,10 @@
     const v = worth(t), kappa = p.heat_aversion * worth(t + 1);
     const ao = p.alpha_open, ak = p.alpha_covert, dO = p.penalty_open, dK = p.penalty_covert, dS = p.penalty_idle;
     const I = p.import_amount * IMPORT_NODES.length;
+    const e = exposure(p), cap = p.site_cap > 0 ? p.site_cap : 0;
     const obj = [[-v * I, 'beta'], [p.budget, 'mu']];
     for (let i = 1; i <= N; i++) obj.push([m[i - 1], `lam_${i}`]);
+    if (cap) for (let i = 1; i <= N; i++) obj.push([cap, `nu_${i}`]);
     const rows = [];
     let k = 0;
     // lambda_i (+ mu) >= const + coef . x
@@ -354,14 +371,15 @@
       for (const [j, c] of cPi) lst.push([c, `pi_${j}`]);
       for (const [j, c] of cA) lst.push([c, `a_${j}`]);
       lst.push([-1, `lam_${i}`]);
-      if (withMu) lst.push([-1, 'mu']);
+      if (withMu) { lst.push([-1, 'mu']); if (cap) lst.push([-1, `nu_${i}`]); }
       rows.push(`d${k++}: ${terms(lst)} <= ${cnst > 0 ? '-' : ''}${num(cnst)}`);
     };
     for (let i = 1; i <= N; i++) {
-      dual(ao + v - kappa, [[i, -ao - v * dO]], [[i, -ao - v]], i, true);
-      dual(ak + v - kappa * HEAT_COVERT, [[i, -v * dK]], [[i, -ak - v]], i, true);
-      dual(v, [[i, -v * dS]], [[i, -v]], i, false);
-      NEIGHBORS[i].forEach((w) => dual(v - p.c_trans, [[w, -v * dS]], [[i, -v]], i, false));
+      const ei = e[i - 1];
+      dual(ao + v - kappa, [[i, -ao - v * ei * dO]], [[i, -ao - v * ei]], i, true);
+      dual(ak + v - kappa * HEAT_COVERT, [[i, -v * ei * dK]], [[i, -ak - v * ei]], i, true);
+      dual(v, [[i, -v * ei * dS]], [[i, -v * ei]], i, false);
+      NEIGHBORS[i].forEach((w) => dual(v - p.c_trans, [[w, -v * e[w - 1] * dS]], [[i, -v * ei]], i, false));
       rows.push(`cap_${i}: + 1 pi_${i} - 1 PI <= 0`);
     }
     const piSum = [], aSum = [];
@@ -573,13 +591,15 @@
     const prog_open = n_open.map((o, i) => (1 - insp[i]) * p.alpha_open * o);
     const prog_covert = n_covert.map((k) => p.alpha_covert * k);
     const node_progress = prog_open.map((x, i) => x + prog_covert[i]);
-    const losses = insp.map((s, i) => s * (
+    const e = exposure(p);
+    const losses = insp.map((s, i) => s * e[i] * (
       p.penalty_open * n_open[i] + p.penalty_covert * n_covert[i] +
       p.penalty_idle * (s_idle[i] + inflows[i])));
     const seized = sum(losses);
     let destroyed = 0;
     if (strike) {
-      losses[struckId] = curr_m[struckId];
+      // A hardened facility keeps 1 - exposure of its stock
+      losses[struckId] = e[struckId] * curr_m[struckId];
       destroyed = losses[struckId];
       strike.destroyed = destroyed;
     }
@@ -637,7 +657,7 @@
   }
 
   global.BreakoutSim = {
-    N, EDGES, POSITIONS, IMPORT_NODES, DEFAULTS,
+    N, EDGES, POSITIONS, IMPORT_NODES, DEFAULTS, exposure,
     randomStockpile, createSim, stepSim, loadSolver, buildLP,
   };
 })(window);

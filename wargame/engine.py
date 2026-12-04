@@ -56,6 +56,9 @@ DEFAULTS = dict(
     allow_strikes=1,
     zeta=10,
     seed=42,
+    # Spreading B's stock (spread-materiel branch); both off by default, as in the report
+    site_cap=0,               # max research (open + covert) per facility per round; 0 = no cap
+    inland_hardening=0.0,     # share of losses that inland (non-port) facilities avoid, 0..1
 )
 HEAT_COVERT = 0.15
 NEED_MARGIN = 0.01
@@ -147,14 +150,23 @@ def heat_estimate(M: float, h) -> list[float]:
     return [(M * x / H if H > 1e-6 else M / N) for x in h]
 
 
+def exposure(p: dict) -> list:
+    """Share of an inspection's or strike's damage each facility takes: 1 at the ports, and
+    1 - inland_hardening at the inland facilities (spread-materiel branch)."""
+    h = p.get('inland_hardening', 0.0) or 0.0
+    return [1.0 if i + 1 in IMPORT_NODES else 1.0 - h for i in range(N)]
+
+
 def action_values(p: dict, m_hat, phi: float, actions) -> list[float]:
-    """The heat rule's score of every action (report section 3)."""
+    """The heat rule's score of every action (report section 3), scaled by each facility's
+    exposure when inland facilities are hardened."""
+    e = exposure(p)
     vals = []
     for a in actions:
         if a.kind == 'inspect':
-            vals.append(phi * p['penalty_idle'] * _sum(m_hat[i] for i in a.set))
+            vals.append(phi * p['penalty_idle'] * _sum(e[i] * m_hat[i] for i in a.set))
         elif a.kind == 'facility':
-            vals.append(phi * m_hat[a.id - 1])
+            vals.append(phi * e[a.id - 1] * m_hat[a.id - 1])
         else:
             vals.append(p['import_amount'] * len(IMPORT_NODES))
     return vals
@@ -224,6 +236,8 @@ class RoundPlan:
     penalty_idle: float
     c_trans: float
     open_cap: Optional[float] = None      # optional cap on total open research (postures)
+    exposure: Optional[list] = None       # per-facility damage share (None = all 1)
+    site_cap: float = 0.0                 # per-facility research cap (0 = none)
 
 
 def _num(x: float) -> str:
@@ -241,20 +255,25 @@ def _terms(lst) -> str:
 def build_lp(plan: RoundPlan) -> str:
     """B's round LP (report eqs. 7-11) as CPLEX LP text, term for term as buildLP in js/sim.js."""
     obj, prog, bud, cons = [(1, 'Q')], [(1, 'Q')], [], []
+    e = plan.exposure or [1.0] * N
     for i in range(1, N + 1):
         r, a = plan.pi[i - 1], plan.atk[i - 1]
-        keep = lambda d: max(0, 1 - a - r * d)   # noqa: E731
+        keep = lambda d: max(0, 1 - e[i - 1] * (a + r * d))   # noqa: E731
         obj += [(plan.v * keep(plan.penalty_open) - plan.heat_cost, f'o_{i}'),
                 (plan.v * keep(plan.penalty_covert) - plan.heat_cost * HEAT_COVERT, f'k_{i}'),
                 (plan.v * keep(plan.penalty_idle), f's_{i}')]
         for j in NEIGHBORS[i]:
-            obj.append((plan.v * max(0, 1 - plan.atk[j - 1] - r * plan.penalty_idle) - plan.c_trans, f'f_{j}_{i}'))
+            obj.append((plan.v * max(0, 1 - e[j - 1] * plan.atk[j - 1] - e[i - 1] * r * plan.penalty_idle)
+                        - plan.c_trans, f'f_{j}_{i}'))
         prog += [(-max(0, 1 - r - a) * plan.alpha_open, f'o_{i}'), (-(1 - a) * plan.alpha_covert, f'k_{i}')]
         bud += [(1, f'o_{i}'), (1, f'k_{i}')]
         use = [(1, f'o_{i}'), (1, f'k_{i}'), (1, f's_{i}')] + [(1, f'f_{i}_{j}') for j in NEIGHBORS[i]]
         cons.append(f'stock_{i}: {_terms(use)} = {_num(plan.m[i - 1])}')
     cons.append(f'budget: {_terms(bud)} <= {_num(plan.budget)}')
     cons.append(f'progress: {_terms(prog)} <= 0')
+    if plan.site_cap and plan.site_cap > 0:
+        for i in range(1, N + 1):
+            cons.append(f'scap_{i}: + 1 o_{i} + 1 k_{i} <= {_num(plan.site_cap)}')
     if plan.open_cap is not None:
         cons.append(f'opencap: {_terms([(1, f"o_{i}") for i in range(1, N + 1)])} <= {_num(max(0, plan.open_cap))}')
     return ('Maximize\n obj: ' + _terms(obj) + '\nSubject To\n ' + '\n '.join(cons)
@@ -353,7 +372,9 @@ def round_plan(g: Game, pi, atk) -> tuple[RoundPlan, dict]:
                      v=v, heat_cost=heat_cost, need=target, budget=p['budget'],
                      alpha_open=p['alpha_open'], alpha_covert=p['alpha_covert'],
                      penalty_open=p['penalty_open'], penalty_covert=p['penalty_covert'],
-                     penalty_idle=p['penalty_idle'], c_trans=p['c_trans'])
+                     penalty_idle=p['penalty_idle'], c_trans=p['c_trans'],
+                     exposure=exposure(p) if p.get('inland_hardening') else None,
+                     site_cap=p.get('site_cap', 0) or 0)
     return plan, dict(gamma=gamma, urgency=urgency, need=need, rounds_left=rounds_left)
 
 
@@ -439,12 +460,14 @@ def step(g: Game, a_policy: Optional[APolicy] = None, b_posture=None, a_action: 
 
     prog_open = [(1 - insp[i]) * p['alpha_open'] * o[i] for i in range(N)]
     prog_cov = [p['alpha_covert'] * k[i] for i in range(N)]
-    losses = [insp[i] * (p['penalty_open'] * o[i] + p['penalty_covert'] * k[i]
-                         + p['penalty_idle'] * (s[i] + inflows[i])) for i in range(N)]
+    e = exposure(p)
+    losses = [insp[i] * e[i] * (p['penalty_open'] * o[i] + p['penalty_covert'] * k[i]
+                                + p['penalty_idle'] * (s[i] + inflows[i])) for i in range(N)]
     seized = _sum(losses)
     destroyed = 0.0
     if struck >= 0:
-        losses[struck] = g.m[struck]
+        # A hardened facility keeps 1 - exposure of its stock (it stays put this round)
+        losses[struck] = e[struck] * g.m[struck]
         destroyed = losses[struck]
     progress = _sum(prog_open[i] + prog_cov[i] for i in range(N))
     g.cum_p += progress

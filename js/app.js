@@ -47,6 +47,14 @@
       ],
     },
     {
+      title: 'Spreading B’s stock', open: true, params: [
+        { key: 'spread_cap_on', type: 'toggle', label: 'Per-facility research cap', help: 'Each facility can put at most the amount below into research (open + covert) per round, so B can’t pour its whole budget into a few coastal sites. Off in the report' },
+        { key: 'spread_cap_amt', label: 'Research cap per facility', min: 5, max: 60, step: 1, dp: 0, help: 'Used when the cap is on. With a cap of 20, B breaks out far more often at budget 80; a budget near 70 restores the report’s balance' },
+        { key: 'spread_harden_on', type: 'toggle', label: 'Hardened inland sites', help: 'Inland facilities (4–10) lose only part of what an inspection or strike would take at a port, so stock is safer away from the coast. Off in the report' },
+        { key: 'spread_harden_amt', label: 'Inland hardening', min: 0.1, max: 0.9, step: 0.05, dp: 2, help: 'Share of losses an inland facility avoids when hardening is on. At 0.5, a budget near 57 restores the report’s balance (60–62 with the cap on too)' },
+      ],
+    },
+    {
       title: 'Game length', open: false, params: [
         { key: 'rounds', label: 'Rounds', min: 5, max: 40, step: 1, dp: 0 },
         { key: 'breakout_goal', label: 'Breakout goal', min: 200, max: 5000, step: 100, dp: 0 },
@@ -54,6 +62,10 @@
     },
   ];
   const PARAM_DEFS = PARAM_GROUPS.flatMap((g) => g.params);
+  // Page-only settings: each spread option is a toggle plus an amount; the engine sees
+  // site_cap and inland_hardening (0 = off)
+  const UI_DEFAULTS = { spread_cap_on: 0, spread_cap_amt: 20, spread_harden_on: 0, spread_harden_amt: 0.5 };
+  const MODEL_DEFAULTS = Object.assign({}, S.DEFAULTS, UI_DEFAULTS);
 
   // ---------- Workshop 2 experiments ----------
   const POLICY_TEXT = {
@@ -155,7 +167,7 @@
       host.appendChild(d);
     });
 
-    setForm(Object.assign({}, S.DEFAULTS), S.randomStockpile(S.DEFAULTS.seed));
+    setForm(Object.assign({}, MODEL_DEFAULTS), S.randomStockpile(S.DEFAULTS.seed));
 
     const onInput = (e) => {
       if (e.target.type === 'range') syncRange(e.target);
@@ -219,6 +231,8 @@
       const el = $(`p-${p.key}`);
       params[p.key] = p.type === 'toggle' ? (el.checked ? 1 : 0) : parseFloat(el.value);
     });
+    params.site_cap = params.spread_cap_on ? params.spread_cap_amt : 0;
+    params.inland_hardening = params.spread_harden_on ? params.spread_harden_amt : 0;
     const stock = [];
     for (let i = 1; i <= N; i++) stock.push(Math.max(0, parseFloat($(`stock-${i}`).value) || 0));
     return { params, stock };
@@ -807,10 +821,18 @@
         parts.push(`In the ${hotInsp} round${hotInsp === 1 ? '' : 's'} A inspected the hottest facility, B had already shipped out ` +
           `<b>${pctf(shipped / stockThere)}</b> of the stock there.`);
       }
+      // Where is B's stock? Ports are facilities 1-3
+      const mNow = view < sim.history.length - 1 ? sim.history[view + 1].m : sim.curr_m;
+      const portShare = sum(S.IMPORT_NODES.map((i) => mNow[i - 1])) / Math.max(1e-9, sum(mNow));
+      const spreadOn = [p.site_cap > 0 ? `a research cap of ${fmt(p.site_cap, 0)} per facility` : '',
+        p.inland_hardening > 0 ? `inland sites hardened by ${pctf(p.inland_hardening)}` : ''].filter(Boolean);
+      parts.push(`<b>${pctf(portShare)}</b> of B’s stock now sits at the three ports` +
+        (spreadOn.length ? ` (with ${spreadOn.join(' and ')}; in the report’s setting about 64% is there by round 10).`
+          : '. Ports get the imports and B’s LP feeds research from them, so stock drifts to the coast; the “Spreading B’s stock” settings counter this.'));
       if (p.b_belief === 'bayes' && p.a_policy === 'heat') {
         const truth = (q) => (sim.type === 'H' ? q : 1 - q);
         const k = hist.findIndex((s) => truth(s.belief.q_next) >= 0.95);
-        parts.push(`B’s belief that A is the high type went from ${pctf(hist[0].belief.q)} to ${pctf(last.belief.q_next)}` +
+        parts.push(`B’s belief that A is the high type went from ${pctf(hist[0].belief.q)} to ${fmt(Math.floor(100 * last.belief.q_next), 0)}%` +
           (k >= 0 ? `; it was 95% sure of the true type after round ${hist[k].round}.` : '; it is not yet 95% sure of the true type.'));
       }
       game = parts.join(' ');
@@ -821,7 +843,7 @@
     const cell = (pol_, pos, t) => F && F.cells[`${pol_}|${pos}|${t}`];
     const L = cell(p.a_policy, p.b_posture, 'L'), Hh = cell(p.a_policy, p.b_posture, 'H');
     const base = cell('heat', 'baseline', 'L'), baseH = cell('heat', 'baseline', 'H');
-    const modelChanged = PARAM_DEFS.some((d) => p[d.key] !== S.DEFAULTS[d.key]) || p.b_belief !== 'bayes';
+    const modelChanged = PARAM_DEFS.some((d) => p[d.key] !== MODEL_DEFAULTS[d.key]) || p.b_belief !== 'bayes';
     let batch = pol.long;
     if (L && Hh) {
       batch += ` Across ${F.seeds[1] - F.seeds[0] + 1} seeds with this A policy and B strategy, B breaks out in <b>${L.breakouts}%</b> of games against a Low-type A ` +
@@ -829,6 +851,11 @@
       batch += (p.a_policy === 'heat' && p.b_posture === 'baseline') ? ' (the Workshop 1 report’s setting).'
         : ` (report’s heat rule against the baseline B: ${base.breakouts}% and ${baseH.breakouts}%).`;
       if (modelChanged) batch += ' These batch numbers use the default model parameters, so they may not match the settings you have changed.';
+    }
+    if (p.site_cap > 0 || p.inland_hardening > 0) {
+      batch += ' <b>Spreading B’s stock</b> (spread-materiel branch, 100 seeds per type at budget 80): a cap of 20 cuts the ports’ share of stock at round 10 from 64% to 52% and hardening of 0.5 cuts it to 38%, ' +
+        'but both make B much stronger (89/97 and 99/95 breakouts per 100 against Low/High, vs 66/44), because stock that is spread out is harder to hit. ' +
+        'A lower budget restores the balance: cap 20 at budget 70 gives 68/46, hardening 0.5 at budget 57 gives 69/40, and both at budget 62 give 84/31.';
     }
     $('findings-batch').innerHTML = batch;
   }
