@@ -546,7 +546,7 @@
   // B's plan for the round doesn't depend on A's strategy (B predicts the heat rule), so every
   // action is scored against the same B plan: units removed (seized + destroyed + imports
   // blocked) and B's progress this round. 'best action' is the single best action in hindsight.
-  const COMPARE_POLICIES = ['heat', 'corrected', 'stage_eq', 'doctrine_round', 'doctrine_inspect', 'doctrine_strike'];
+  const COMPARE_POLICIES = ['heat', 'corrected', 'stage_eq', 'doctrine_round', 'doctrine_inspect', 'doctrine_strike', 'anticipate', 'anticipate_full'];
   async function compareRound(params, stock, round) {
     const base = createSim(params, stock);
     for (let r = 1; r < round; r++) {
@@ -628,6 +628,83 @@
     return probs;
   }
 
+  // B's round plan (report section 4): its LP, with posture edits and the look-ahead iterations.
+  // m is the stock B plans with (the true stock for B; an anticipating A may pass its estimate).
+  async function bRound(sim, t, pi, atk, m, opts = {}) {
+    const p = sim.params;
+    // ---- Country B's round parameters ----
+    const T = p.rounds;
+    const need = Math.max(0, p.breakout_goal - sim.cum_p);
+    const roundsLeft = T - t + 1;                              // including this one
+    // Leftover materiel is worth v_material per unit at the start, falling to 0 at the deadline
+    const worth = (round) => p.v_material * Math.max(0, T - round) / Math.max(1, T - 1);
+    const v = worth(t);
+    // Each unit of heat costs heat_aversion units of next round's materiel value
+    const heatCost = p.heat_aversion * worth(t + 1);
+    // Urgency: the pace B needs as a share of its top possible pace (whole budget in open research).
+    // B plans as if A's threats were gamma times as likely: the full caution setting while
+    // u <= comfort, sliding to A's real odds (gamma = 1) once u >= 1.
+    const urgency = need / (roundsLeft * p.alpha_open * p.budget);
+    const comfort = clamp(p.comfort, 0, 0.99);
+    const gamma = 1 + (p.risk_aversion - 1) * clamp((1 - urgency) / (1 - comfort), 0, 1);
+    const inflate = (x) => Math.min(1, gamma * x);
+
+    // B aims a hair past the goal: with the cap at exactly `need`, solver tolerance could leave
+    // progress a few millionths short, and the leftover gap is too small for B to bother closing.
+    const target = need > 0 ? need + NEED_MARGIN : 0;
+    const plan = { pi: pi.map(inflate), atk: atk.map(inflate), v, heatCost, need: target, openCap: undefined };
+    applyPosture(p, t, plan);
+    const cached = opts.cache && opts.cache.result;
+    let result = cached || await solveLP(buildLP(p, m, plan.pi, plan.atk, plan));
+    if (result.Status !== 'Optimal') throw new Error(`Round ${t}: solver returned "${result.Status}"`);
+    const col = (name) => (result.Columns[name] ? result.Columns[name].Primal : 0);
+    const clean = (x) => (Math.abs(x) < 1e-9 ? 0 : x);
+    // Look-ahead B: one more unit of heat at i draws A's attention next round, costing about
+    // v(t+1) * Theta * e_i * m'_i / H' (A's attention assumed proportional to heat shares)
+    if (p.lookahead && !cached) {
+      const hs = heatScale(p), e = exposure(p);
+      const theta = (1 - (p.lookahead_dodge || 0)) * p.penalty_idle * sum(pi) + sum(atk);
+      const w = p.lookahead_weight === undefined ? 1 : p.lookahead_weight;
+      for (let it = 0; it < (p.lookahead_iters || 2); it++) {
+        const hNext = sim.curr_h.map((h, i) => p.cooling_rate * h + hs[i] * (clean(col(`o_${i + 1}`)) + HEAT_COVERT * clean(col(`k_${i + 1}`))));
+        const H = Math.max(1, sum(hNext));
+        const mNext = m.slice();
+        DIRECTED.forEach(([u, x]) => { const f = clean(col(fv(u, x))); mNext[u - 1] -= f; mNext[x - 1] += f; });
+        plan.heatExtra = mNext.map((m, i) => w * worth(t + 1) * theta * e[i] * Math.max(0, m) / H);
+        result = await solveLP(buildLP(p, m, plan.pi, plan.atk, plan));
+        if (result.Status !== 'Optimal') throw new Error(`Round ${t}: solver returned "${result.Status}"`);
+      }
+    }
+    if (opts.cache) opts.cache.result = result;
+    return { need, roundsLeft, v, heatCost, urgency, comfort, gamma, plan, result };
+  }
+
+  // Score one A action against a solved B plan, for stock m: units removed (seized + destroyed +
+  // imports blocked) and B's progress, computed exactly as stepSim resolves a round.
+  function scoreAction(p, m, result, a) {
+    const col = (name) => (result.Columns[name] ? result.Columns[name].Primal : 0);
+    const clean = (x) => (Math.abs(x) < 1e-9 ? 0 : x);
+    const o = [], k = [], s = [], z = [];
+    for (let i = 1; i <= N; i++) {
+      o.push(clean(col(`o_${i}`))); k.push(clean(col(`k_${i}`))); s.push(clean(col(`s_${i}`))); z.push(clean(col(`z_${i}`)));
+    }
+    const insp = zeros();
+    if (a.kind === 'inspect') a.set.forEach((i) => { insp[i] = 1; });
+    const struck = a.kind === 'facility' ? a.id - 1 : -1;
+    const inflows = zeros();
+    DIRECTED.forEach(([u, w]) => { const x = clean(col(fv(u, w))); if (x > 0 && u - 1 !== struck) inflows[w - 1] += x; });
+    if (struck >= 0) { o[struck] = 0; k[struck] = 0; z[struck] = 0; s[struck] = 0; }
+    const e = exposure(p);
+    let progress = 0, seized = 0;
+    for (let i = 0; i < N; i++) {
+      progress += (1 - insp[i]) * p.alpha_open * o[i] + p.alpha_covert * k[i] + p.alpha_deep * z[i];
+      seized += insp[i] * e[i] * (p.penalty_open * o[i] + p.penalty_covert * k[i] + p.penalty_idle * (s[i] + inflows[i]) + p.penalty_deep * z[i]);
+    }
+    const destroyed = struck >= 0 ? e[struck] * m[struck] : 0;
+    const blocked = a.kind === 'blockade' ? p.import_amount * IMPORT_NODES.length : 0;
+    return { removed: seized + destroyed + blocked, progress };
+  }
+
   // opts (used by compareRound): policy overrides p.a_policy; probsOnly returns A's action
   // probabilities without playing; forceIdx plays that action; cache reuses B's LP solution.
   async function stepSim(sim, opts = {}) {
@@ -667,6 +744,19 @@
     } else if (policy === 'doctrine_game' || policy === 'doctrine_round') {
       ownProbs = doctrineProbs(actions, actions.map((a) => a.value), policy === 'doctrine_game' ? sim.doctrine : null);
       policyInfo = policy === 'doctrine_game' ? { doctrine: sim.doctrine } : null;
+    } else if (policy === 'anticipate' || policy === 'anticipate_full') {
+      // Anticipating A: B's plan is a known LP solved against the heat rule, so A solves it too
+      // (on its heat estimate of the stock, or on the true stock as a benchmark) and plays the
+      // action that hurts that plan most: units removed minus B's progress.
+      const mA = policy === 'anticipate_full' ? curr_m : m_hat;
+      const { result } = await bRound(sim, t, pi, atk, mA, {});
+      let best = 0, bestV = -Infinity;
+      actions.forEach((a, k) => {
+        const sc = scoreAction(p, mA, result, a);
+        if (sc.removed - sc.progress > bestV + 1e-9) { bestV = sc.removed - sc.progress; best = k; }
+      });
+      ownProbs = actions.map((_, k) => (k === best ? 1 : 0));
+      policyInfo = { predicted_value: bestV };
     } else if (policy === 'doctrine_inspect' || policy === 'doctrine_strike') {
       ownProbs = doctrineProbs(actions, actions.map((a) => a.value), policy === 'doctrine_inspect' ? 'inspect' : 'facility');
     }
@@ -699,48 +789,9 @@
 
     // ---- Country B's round parameters ----
     const T = p.rounds;
-    const need = Math.max(0, p.breakout_goal - sim.cum_p);
-    const roundsLeft = T - t + 1;                              // including this one
-    // Leftover materiel is worth v_material per unit at the start, falling to 0 at the deadline
-    const worth = (round) => p.v_material * Math.max(0, T - round) / Math.max(1, T - 1);
-    const v = worth(t);
-    // Each unit of heat costs heat_aversion units of next round's materiel value
-    const heatCost = p.heat_aversion * worth(t + 1);
-    // Urgency: the pace B needs as a share of its top possible pace (whole budget in open research).
-    // B plans as if A's threats were gamma times as likely: the full caution setting while
-    // u <= comfort, sliding to A's real odds (gamma = 1) once u >= 1.
-    const urgency = need / (roundsLeft * p.alpha_open * p.budget);
-    const comfort = clamp(p.comfort, 0, 0.99);
-    const gamma = 1 + (p.risk_aversion - 1) * clamp((1 - urgency) / (1 - comfort), 0, 1);
-    const inflate = (x) => Math.min(1, gamma * x);
-
-    // B aims a hair past the goal: with the cap at exactly `need`, solver tolerance could leave
-    // progress a few millionths short, and the leftover gap is too small for B to bother closing.
-    const target = need > 0 ? need + NEED_MARGIN : 0;
-    const plan = { pi: pi.map(inflate), atk: atk.map(inflate), v, heatCost, need: target, openCap: undefined };
-    applyPosture(p, t, plan);
-    const cached = opts.cache && opts.cache.result;
-    let result = cached || await solveLP(buildLP(p, curr_m, plan.pi, plan.atk, plan));
-    if (result.Status !== 'Optimal') throw new Error(`Round ${t}: solver returned "${result.Status}"`);
+    const { need, roundsLeft, v, heatCost, urgency, comfort, gamma, plan, result } = await bRound(sim, t, pi, atk, curr_m, opts);
     const col = (name) => (result.Columns[name] ? result.Columns[name].Primal : 0);
     const clean = (x) => (Math.abs(x) < 1e-9 ? 0 : x);
-    // Look-ahead B: one more unit of heat at i draws A's attention next round, costing about
-    // v(t+1) * Theta * e_i * m'_i / H' (A's attention assumed proportional to heat shares)
-    if (p.lookahead && !cached) {
-      const hs = heatScale(p), e = exposure(p);
-      const theta = (1 - (p.lookahead_dodge || 0)) * p.penalty_idle * sum(pi) + sum(atk);
-      const w = p.lookahead_weight === undefined ? 1 : p.lookahead_weight;
-      for (let it = 0; it < (p.lookahead_iters || 2); it++) {
-        const hNext = curr_h.map((h, i) => p.cooling_rate * h + hs[i] * (clean(col(`o_${i + 1}`)) + HEAT_COVERT * clean(col(`k_${i + 1}`))));
-        const H = Math.max(1, sum(hNext));
-        const mNext = curr_m.slice();
-        DIRECTED.forEach(([u, x]) => { const f = clean(col(fv(u, x))); mNext[u - 1] -= f; mNext[x - 1] += f; });
-        plan.heatExtra = mNext.map((m, i) => w * worth(t + 1) * theta * e[i] * Math.max(0, m) / H);
-        result = await solveLP(buildLP(p, curr_m, plan.pi, plan.atk, plan));
-        if (result.Status !== 'Optimal') throw new Error(`Round ${t}: solver returned "${result.Status}"`);
-      }
-    }
-    if (opts.cache) opts.cache.result = result;
 
     const n_open = zeros(), n_covert = zeros(), s_idle = zeros(), n_deep = zeros();
     for (let i = 1; i <= N; i++) {

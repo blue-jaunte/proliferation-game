@@ -113,6 +113,16 @@
       short: 'The same two doctrines, but A redraws between them every round, which the fictitious-play menu did not include.',
       long: 'Redrawing every round, a strategy that was not on the fictitious-play menu, does far better than the menu’s equilibrium: an equilibrium is only as good as the menu it is computed over.',
     },
+    anticipate: {
+      name: 'anticipating B’s plan',
+      short: 'B’s plan is a known LP solved against the heat rule, so A solves that LP itself on its heat estimate of the stock and plays the action that hurts the predicted plan most (units removed minus B’s progress).',
+      long: 'Anticipating B turns B’s predictability against it: A inspects where B is about to move and research, not where the heat was. It holds B to zero breakouts in 100-seed batches against all five B strategies and removes more stock than the one-round equilibrium (481 vs 469 units per game against the baseline B).',
+    },
+    anticipate_full: {
+      name: 'anticipating B’s plan with the true stock',
+      short: 'The same, but A solves B’s LP on the true stock (a benchmark: A could not see this). It always plays the best single action in hindsight.',
+      long: 'With the true stock, anticipation reproduces the best single action every round; the heat-estimate version usually lands on it or close to it.',
+    },
   };
   const POSTURE_TEXT = {
     baseline: 'The report’s LP: weighs progress now against stock kept and heat made.',
@@ -959,7 +969,8 @@
   const COMPARE_NAMES = {
     heat: 'Heat rule (report)', corrected: 'Corrected heat reading', stage_eq: 'One-round equilibrium',
     doctrine_round: 'Doctrine mix, per round', doctrine_inspect: 'Always inspect (doctrine)',
-    doctrine_strike: 'Always strike (doctrine)', best_action: 'Best single action, in hindsight',
+    doctrine_strike: 'Always strike (doctrine)', anticipate: 'Anticipate B (heat estimate)',
+    anticipate_full: 'Anticipate B (true stock)', best_action: 'Best single action, in hindsight',
   };
   const actionText = (a) => (a.kind === 'inspect' ? `Inspect ${a.set.map((i) => `F${i + 1}`).join(', ')}`
     : a.kind === 'facility' ? `Strike F${a.id}` : 'Blockade the ports');
