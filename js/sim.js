@@ -526,6 +526,54 @@
     return probs;
   }
 
+  // ---- Compare A's strategies at one decision point ----
+  // Replays the game to the start of `round` and asks each A strategy what it would do there.
+  // B's plan for the round doesn't depend on A's strategy (B predicts the heat rule), so every
+  // action is scored against the same B plan: units removed (seized + destroyed + imports
+  // blocked) and B's progress this round. 'best action' is the single best action in hindsight.
+  const COMPARE_POLICIES = ['heat', 'corrected', 'stage_eq', 'doctrine_round', 'doctrine_inspect', 'doctrine_strike'];
+  async function compareRound(params, stock, round) {
+    const base = createSim(params, stock);
+    for (let r = 1; r < round; r++) {
+      if (!(await stepSim(base))) return null;
+    }
+    if (base.end_round || round > base.params.rounds) return null;
+    const clone = () => Object.assign({}, base, {
+      curr_m: base.curr_m.slice(), curr_h: base.curr_h.slice(), history: base.history.slice(), rng: makeRng(1),
+    });
+    const cache = {};
+    const outcomes = new Map();
+    const outcome = async (k) => {
+      if (!outcomes.has(k)) {
+        const st = await stepSim(clone(), { forceIdx: k, cache });
+        outcomes.set(k, { removed: st.seized + st.destroyed + st.blocked, progress: st.progress, seized: st.seized, destroyed: st.destroyed, blocked: st.blocked });
+      }
+      return outcomes.get(k);
+    };
+    const rows = [];
+    let actions = null;
+    for (const pol of COMPARE_POLICIES) {
+      const r = await stepSim(clone(), { policy: pol, probsOnly: true });
+      actions = r.actions;
+      let removed = 0, progress = 0, top = 0;
+      for (let k = 0; k < r.probs.length; k++) {
+        if (r.probs[k] <= 1e-9) continue;
+        const o = await outcome(k);
+        removed += r.probs[k] * o.removed;
+        progress += r.probs[k] * o.progress;
+        if (r.probs[k] > r.probs[top]) top = k;
+      }
+      rows.push({ policy: pol, top: actions[top], top_prob: r.probs[top], removed, progress, support: r.probs.filter((x) => x > 1e-9).length });
+    }
+    let best = 0, bestO = null;
+    for (let k = 0; k < actions.length; k++) {
+      const o = await outcome(k);
+      if (!bestO || o.removed - o.progress > bestO.removed - bestO.progress) { best = k; bestO = o; }
+    }
+    rows.push({ policy: 'best_action', top: actions[best], top_prob: 1, removed: bestO.removed, progress: bestO.progress, support: 1 });
+    return { round, rows, m: base.curr_m.slice(), h: base.curr_h.slice(), type: base.type };
+  }
+
   // ---- Workshop 2: Country B postures (groundwork branch, wargame/postures.py) ----
   function applyPosture(p, t, plan) {
     const rushIt = () => { plan.v = 0; plan.heatCost = 0; };
@@ -544,8 +592,11 @@
   }
 
   // ---- One round ----
-  async function stepSim(sim) {
+  // opts (used by compareRound): policy overrides p.a_policy; probsOnly returns A's action
+  // probabilities without playing; forceIdx plays that action; cache reuses B's LP solution.
+  async function stepSim(sim, opts = {}) {
     const p = sim.params;
+    const policy = opts.forceIdx !== undefined ? 'heat' : (opts.policy || p.a_policy);
     const t = sim.history.length;
     if (t > p.rounds || sim.end_round) return null;
     const { curr_m, curr_h } = sim;
@@ -563,19 +614,22 @@
     // Country A draws one action from its policy: by default its own type's heat rule
     let ownProbs = actions.map((a) => a.prob);
     let policyInfo = null;
-    if (p.a_policy === 'corrected') {
+    if (policy === 'corrected') {
       const est = correctedEstimate(sim);
       ownProbs = assessOn(sim, sim.type === 'H' ? p.phi_high : p.phi_low, est).actions.map((a) => a.prob);
       policyInfo = { estimate: est };
-    } else if (p.a_policy === 'stage_eq') {
+    } else if (policy === 'stage_eq') {
       const r = await stageEquilibriumProbs(sim, actions, m_hat, t);
       ownProbs = r.probs;
       policyInfo = r.eq;
-    } else if (p.a_policy === 'doctrine_game' || p.a_policy === 'doctrine_round') {
-      ownProbs = doctrineProbs(actions, actions.map((a) => a.value), p.a_policy === 'doctrine_game' ? sim.doctrine : null);
-      policyInfo = p.a_policy === 'doctrine_game' ? { doctrine: sim.doctrine } : null;
+    } else if (policy === 'doctrine_game' || policy === 'doctrine_round') {
+      ownProbs = doctrineProbs(actions, actions.map((a) => a.value), policy === 'doctrine_game' ? sim.doctrine : null);
+      policyInfo = policy === 'doctrine_game' ? { doctrine: sim.doctrine } : null;
+    } else if (policy === 'doctrine_inspect' || policy === 'doctrine_strike') {
+      ownProbs = doctrineProbs(actions, actions.map((a) => a.value), policy === 'doctrine_inspect' ? 'inspect' : 'facility');
     }
-    const choiceIdx = sample(ownProbs, sim.rng);
+    if (opts.probsOnly) return { actions, probs: ownProbs, m_hat };
+    const choiceIdx = opts.forceIdx !== undefined ? opts.forceIdx : sample(ownProbs, sim.rng);
     const choice = actions[choiceIdx];
     // After seeing the action, B updates its belief by Bayes' rule (pre-action state likelihoods)
     let qNext = q;
@@ -611,13 +665,14 @@
     const target = need > 0 ? need + NEED_MARGIN : 0;
     const plan = { pi: pi.map(inflate), atk: atk.map(inflate), v, heatCost, need: target, openCap: undefined };
     applyPosture(p, t, plan);
-    let result = await solveLP(buildLP(p, curr_m, plan.pi, plan.atk, plan));
+    const cached = opts.cache && opts.cache.result;
+    let result = cached || await solveLP(buildLP(p, curr_m, plan.pi, plan.atk, plan));
     if (result.Status !== 'Optimal') throw new Error(`Round ${t}: solver returned "${result.Status}"`);
     const col = (name) => (result.Columns[name] ? result.Columns[name].Primal : 0);
     const clean = (x) => (Math.abs(x) < 1e-9 ? 0 : x);
     // Look-ahead B: one more unit of heat at i draws A's attention next round, costing about
     // v(t+1) * Theta * e_i * m'_i / H' (A's attention assumed proportional to heat shares)
-    if (p.lookahead) {
+    if (p.lookahead && !cached) {
       const hs = heatScale(p), e = exposure(p);
       const theta = (1 - (p.lookahead_dodge || 0)) * p.penalty_idle * sum(pi) + sum(atk);
       const w = p.lookahead_weight === undefined ? 1 : p.lookahead_weight;
@@ -631,6 +686,7 @@
         if (result.Status !== 'Optimal') throw new Error(`Round ${t}: solver returned "${result.Status}"`);
       }
     }
+    if (opts.cache) opts.cache.result = result;
 
     const n_open = zeros(), n_covert = zeros(), s_idle = zeros(), n_deep = zeros();
     for (let i = 1; i <= N; i++) {
@@ -738,7 +794,7 @@
   }
 
   global.BreakoutSim = {
-    N, EDGES, POSITIONS, IMPORT_NODES, REMOTE_NODES, DEFAULTS, exposure, heatScale, inspectionSets,
+    N, EDGES, POSITIONS, IMPORT_NODES, REMOTE_NODES, DEFAULTS, exposure, heatScale, inspectionSets, compareRound,
     randomStockpile, createSim, stepSim, loadSolver, buildLP,
   };
 })(window);

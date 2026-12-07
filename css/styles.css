@@ -560,3 +560,13 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 5px rgba(1
 .chip-type .chip-text { font-weight: 600; }
 .param-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 28px; align-items: start; }
 .param-groups details.group { margin-bottom: 6px; }
+
+/* Compare A's strategies at one round */
+.compare { margin-top: 12px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 12px; }
+.compare .hint { margin: 6px 0 8px; }
+.compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.compare-table th, .compare-table td { padding: 5px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.06); }
+.compare-table td.num, .compare-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.compare-table tr.current td { color: var(--text); font-weight: 600; }
+.compare-table tr.best td { color: var(--teal); }
+.compare-sum { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-2); }

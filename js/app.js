@@ -903,7 +903,48 @@
     $('findings-batch').innerHTML = batch;
   }
 
+  // ---------- Compare A's strategies at the round on screen ----------
+  const COMPARE_NAMES = {
+    heat: 'Heat rule (report)', corrected: 'Corrected heat reading', stage_eq: 'One-round equilibrium',
+    doctrine_round: 'Doctrine mix, per round', doctrine_inspect: 'Always inspect (doctrine)',
+    doctrine_strike: 'Always strike (doctrine)', best_action: 'Best single action, in hindsight',
+  };
+  const actionText = (a) => (a.kind === 'inspect' ? `Inspect ${a.set.map((i) => `F${i + 1}`).join(', ')}`
+    : a.kind === 'facility' ? `Strike F${a.id}` : 'Blockade the ports');
+  let compareKey = null;
+  async function runCompare() {
+    const round = Math.max(1, view);
+    const out = $('compare-out');
+    out.innerHTML = '<p class="compare-sum">Solving…</p>';
+    $('btn-compare').disabled = true;
+    try {
+      const r = await S.compareRound(applied.params, applied.stock, round);
+      compareKey = JSON.stringify([applied, round]);
+      if (!r) { out.innerHTML = '<p class="compare-sum">The game is already over at this round.</p>'; return; }
+      const cur = applied.params.a_policy === 'doctrine_game' ? (sim.doctrine === 'inspect' ? 'doctrine_inspect' : 'doctrine_strike') : applied.params.a_policy;
+      const rows = r.rows.map((x) => `<tr class="${x.policy === cur ? 'current' : ''}${x.policy === 'best_action' ? 'best' : ''}">
+        <td>${COMPARE_NAMES[x.policy]}${x.policy === cur ? ' (playing)' : ''}</td>
+        <td>${actionText(x.top)}${x.policy !== 'best_action' ? ` <span class="muted">${fmt(100 * x.top_prob, 0)}%${x.support > 1 ? ` of ${x.support} actions` : ''}</span>` : ''}</td>
+        <td class="num">${fmt(x.removed, 1)}</td><td class="num">${fmt(x.progress, 1)}</td></tr>`).join('');
+      const pols = r.rows.filter((x) => x.policy !== 'best_action');
+      const top = pols.reduce((b, x) => (x.removed - x.progress > b.removed - b.progress ? x : b));
+      const best = r.rows[r.rows.length - 1];
+      const st = sim.history[round];
+      out.innerHTML = `<table class="compare-table"><thead><tr><th>A strategy (${typeName(r.type)}-type A)</th><th>Most likely action</th>
+        <th class="num">Units removed</th><th class="num">B progress</th></tr></thead><tbody>${rows}</tbody></table>
+        <p class="compare-sum">Round ${round}: expected values against B’s plan for this round. B plans against the heat rule whatever A plays. ` +
+        `Among the strategies, <b>${COMPARE_NAMES[top.policy]}</b> does best here (${fmt(top.removed, 1)} removed, B progress ${fmt(top.progress, 1)}). ` +
+        `The best single action would have been <b>${actionText(best.top)}</b> (${fmt(best.removed, 1)} removed, B progress ${fmt(best.progress, 1)})` +
+        (st ? `; in this game A actually played <b>${st.blockade ? 'Blockade the ports' : st.strike ? `Strike F${st.strike.id}` : `Inspect ${st.inspections.map((v, i) => (v ? `F${i + 1}` : '')).filter(Boolean).join(', ')}`}</b>.` : '.') + '</p>';
+    } catch (err) {
+      out.innerHTML = `<p class="compare-sum">Couldn’t compare: ${err.message}</p>`;
+    } finally {
+      $('btn-compare').disabled = false;
+    }
+  }
+
   function render() {
+    if (compareKey && compareKey !== JSON.stringify([applied, Math.max(1, view)])) { $('compare-out').innerHTML = ''; compareKey = null; }
     $('th-covert').textContent = sim.params.deep_covert ? 'Discreet + covert res' : 'Covert res';
     const st = sim.history[view];
     const R = maxRound();
@@ -964,6 +1005,7 @@
     $('btn-prev').addEventListener('click', () => { stopPlay(); goTo(view - 1); });
     $('btn-reset').addEventListener('click', () => { stopPlay(); goTo(0); });
     $('btn-play').addEventListener('click', togglePlay);
+    $('btn-compare').addEventListener('click', runCompare);
     $('scrubber').addEventListener('input', (e) => {
       stopPlay();
       goTo(parseInt(e.target.value, 10));
