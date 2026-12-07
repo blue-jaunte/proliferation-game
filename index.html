@@ -265,6 +265,17 @@
           <p class="hint" id="llm-model-hint"></p>
         </div>
         <div id="llm-out" aria-live="polite"></div>
+        <div class="llm-tour" data-explore>
+          <h3 class="llm-title">LLM tournament</h3>
+          <p class="hint">Plays whole games with the LLM as A, as B, or both, against fixed strategies, on seeds 1 to N with the settings above. Reference rows (no LLM) use the same seeds. Each LLM game is about 20 questions per LLM side, so 5 games per matchup is roughly 600 questions.</p>
+          <div class="llm-tour-row">
+            <label for="tour-n" class="select-label">Games per matchup</label>
+            <input id="tour-n" type="number" class="text-input" min="1" max="50" value="5">
+            <button type="button" class="btn" id="btn-tour">Run tournament</button>
+            <button type="button" class="btn" id="btn-tour-stop" hidden>Stop</button>
+          </div>
+          <div id="tour-out" aria-live="polite"></div>
+        </div>
       </div>
     </section>
 

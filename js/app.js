@@ -1102,6 +1102,105 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
     return parts.join('\n');
   }
 
+  // ---------- LLM tournament: whole games, LLM vs fixed strategies ----------
+  const TOUR_MATCHUPS = [
+    { a: 'llm', b: 'baseline', name: 'LLM A vs baseline LP B' },
+    { a: 'llm', b: 'lookahead', name: 'LLM A vs look-ahead B' },
+    { a: 'heat', b: 'llm', name: 'Heat-rule A vs LLM B' },
+    { a: 'anticipate', b: 'llm', name: 'Anticipating A vs LLM B' },
+    { a: 'llm', b: 'llm', name: 'LLM A vs LLM B' },
+    { a: 'heat', b: 'baseline', name: 'Reference: heat rule vs baseline LP', ref: true },
+    { a: 'heat', b: 'lookahead', name: 'Reference: heat rule vs look-ahead B', ref: true },
+    { a: 'anticipate', b: 'baseline', name: 'Reference: anticipate vs baseline LP', ref: true },
+  ];
+  let tourStop = false;
+  async function llmSideMove(s, side, stats) {
+    for (let tryNo = 0; tryNo < 2; tryNo++) {
+      try { return await llmMove(s, side); } catch (err) { stats.lastError = err.message; if (/API key|HTTP 401|HTTP 402/.test(err.message)) throw err; }
+    }
+    stats.fallbacks++;
+    return { llm: {} };
+  }
+  async function tourGame(base, mu, seed, stats) {
+    const params = Object.assign({}, base, { seed, a_policy: mu.a, b_posture: mu.b === 'lookahead' ? 'baseline' : mu.b, lookahead: mu.b === 'lookahead' ? 1 : base.lookahead });
+    const g = S.createSim(params, S.randomStockpile(seed));
+    let removed = 0;
+    for (let r = 1; !g.end_round && r <= params.rounds && !tourStop; r++) {
+      const move = { llm: {} };
+      if (mu.a === 'llm') {
+        const ma = await llmSideMove(g, 'A', stats);
+        stats.questions++;
+        if (ma.llm.a) { move.llm.a = ma.llm.a; if (!ma.llm.a.valid) stats.illegal++; }
+        if (ma.forceIdx !== undefined) move.forceIdx = ma.forceIdx;
+      }
+      if (mu.b === 'llm') {
+        const mb = await llmSideMove(g, 'B', stats);
+        stats.questions++;
+        if (mb.llm.b) { move.llm.b = mb.llm.b; if (mb.llm.b.notes.length) stats.repaired++; }
+        if (mb.bResult) move.bResult = mb.bResult;
+      }
+      if (tourStop) break;
+      const st = await S.stepSim(g, move);
+      if (!st) break;
+      removed += st.seized + st.destroyed + st.blocked;
+    }
+    return { seed, type: g.a_type, breakout: g.cum_p >= params.breakout_goal, progress: g.cum_p, removed, finished: !tourStop };
+  }
+  async function runTournament() {
+    if (!solverReady) { showToast('The solver is still loading.'); return; }
+    if (!$('llm-key').value.trim()) { showToast('Enter an OpenRouter API key in the LLM player box first.'); return; }
+    const n = Math.max(1, Math.min(50, parseInt($('tour-n').value, 10) || 5));
+    const base = Object.assign({}, applied.params);
+    const model = $('llm-model').value.trim();
+    tourStop = false;
+    $('btn-tour').disabled = true; $('btn-tour-stop').hidden = false;
+    const out = $('tour-out');
+    const res = TOUR_MATCHUPS.map((mu) => ({ mu, games: [], stats: { questions: 0, fallbacks: 0, illegal: 0, repaired: 0, lastError: '' } }));
+    const render = (status) => {
+      const rows = res.map((r) => {
+        const g = r.games, k = g.length;
+        const avg = (f) => (k ? fmt(sum(g.map(f)) / k, 0) : '–');
+        const st = r.stats;
+        const notes = r.mu.ref ? 'no LLM' : `${st.questions} questions${st.fallbacks ? `, ${st.fallbacks} unusable answers (policy or LP used)` : ''}${st.illegal ? `, ${st.illegal} illegal A moves` : ''}${st.repaired ? `, ${st.repaired} B plans repaired` : ''}`;
+        return `<tr class="${r.mu.ref ? 'ref' : ''}"><td>${r.mu.name}</td><td class="num">${k ? `${g.filter((x) => x.breakout).length} / ${k}` : '–'}</td>
+          <td class="num">${avg((x) => x.progress)}</td><td class="num">${avg((x) => x.removed)}</td><td>${notes}</td></tr>`;
+      }).join('');
+      out.innerHTML = `<p class="compare-sum">${status}</p><table class="compare-table"><thead><tr><th>Matchup (${model})</th><th class="num">Breakouts</th>
+        <th class="num">B progress</th><th class="num">Units removed</th><th>LLM calls</th></tr></thead><tbody>${rows}</tbody></table>
+        <button type="button" class="btn" id="btn-tour-csv">Download games as CSV</button>`;
+      $('btn-tour-csv').addEventListener('click', () => {
+        const lines = ['matchup,model,seed,a_type,breakout,progress,removed'];
+        res.forEach((r) => r.games.forEach((x) => lines.push([JSON.stringify(r.mu.name), JSON.stringify(r.mu.ref ? '' : model), x.seed, x.type, x.breakout ? 1 : 0, x.progress.toFixed(1), x.removed.toFixed(1)].join(','))));
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+        a.download = 'llm_tournament.csv'; a.click();
+      });
+    };
+    const jobs = [];
+    res.forEach((r) => { for (let seed = 1; seed <= n; seed++) jobs.push({ r, seed }); });
+    jobs.sort((x, y) => (!!y.r.mu.ref) - (!!x.r.mu.ref));
+    const total = jobs.length;
+    let done = 0;
+    render(`Running 0 of ${total} games…`);
+    try {
+      const worker = async () => {
+        while (jobs.length && !tourStop) {
+          const j = jobs.shift();
+          const g = await tourGame(base, j.r.mu, j.seed, j.r.stats);
+          if (g.finished) { j.r.games.push(g); done++; }
+          render(`Running: ${done} of ${total} games done…`);
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      render(tourStop ? `Stopped after ${done} games.` : `Done: ${done} games, seeds 1–${n}, with the settings above. A breakout means B reached ${base.breakout_goal}.`);
+    } catch (err) {
+      tourStop = true;
+      render(`Stopped: ${err.message}`);
+    } finally {
+      $('btn-tour').disabled = false; $('btn-tour-stop').hidden = true;
+    }
+  }
+
   // ---------- Compare A's strategies at the round on screen ----------
   const COMPARE_NAMES = {
     heat: 'Heat rule (report)', corrected: 'Corrected heat reading', stage_eq: 'One-round equilibrium',
@@ -1244,6 +1343,8 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
     $('btn-reset').addEventListener('click', () => { stopPlay(); goTo(0); });
     $('btn-play').addEventListener('click', togglePlay);
     $('btn-compare').addEventListener('click', runCompare);
+    $('btn-tour').addEventListener('click', runTournament);
+    $('btn-tour-stop').addEventListener('click', () => { tourStop = true; });
     initLLM();
     $('scrubber').addEventListener('input', (e) => {
       stopPlay();

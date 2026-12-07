@@ -603,3 +603,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 5px rgba(1
 .view-switch input:checked + span { background: var(--blue); color: #fff; }
 .view-switch input:focus-visible + span { box-shadow: 0 0 0 3px rgba(79,107,255,.4); }
 body.simple [data-explore] { display: none !important; }
+.llm-tour { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.llm-tour-row { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; }
+.llm-tour-row .text-input { width: 80px; }
+.compare-table tr.ref td { color: var(--text-2); }
