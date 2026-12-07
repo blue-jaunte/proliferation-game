@@ -27,7 +27,7 @@ const S = globalThis.BreakoutSim;
   const seeds = range(opt.seeds || '1-3');
   const types = (opt.types || 'L,H').split(',');
   const extra = {};
-  for (const k of ['zeta', 'budget', 'site_cap', 'inland_hardening', 'remote_heat', 'remote_access', 'deep_covert', 'alpha_deep', 'penalty_deep', 'lookahead', 'lookahead_weight', 'lookahead_dodge']) if (opt[k] !== undefined) extra[k] = Number(opt[k]);
+  for (const k of ['zeta', 'budget', 'site_cap', 'inland_hardening', 'remote_heat', 'remote_access', 'deep_covert', 'alpha_deep', 'penalty_deep', 'lookahead', 'lookahead_weight', 'lookahead_dodge', 'inland_labs', 'port_value']) if (opt[k] !== undefined) extra[k] = Number(opt[k]);
   if (opt.b_belief) extra.b_belief = opt.b_belief;
   if (opt.a_policy) extra.a_policy = opt.a_policy;
   if (opt.type_model) extra.type_model = opt.type_model;

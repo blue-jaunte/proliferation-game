@@ -74,6 +74,11 @@ DEFAULTS = dict(
     penalty_deep=0.05,
     # Look-ahead B (lookahead-b branch): B prices the heat it makes by how much it will draw A's
     # inspections and strikes next round, assuming A's attention follows heat shares
+    # Inland labs (inland-labs branch): the ports (1-3) are logistics hubs that store and ship
+    # but cannot do research, so stock must move inland (4-10) to make progress
+    inland_labs=0,
+    port_value=0.5,           # with inland labs: B values a unit at a port at this share of a unit
+                              # at a lab, since it must still travel inland before it can be used
     lookahead=0,
     lookahead_weight=1.0,     # share of that expected loss B counts (B can still move stock first)
     lookahead_iters=2,
@@ -187,6 +192,13 @@ def exposure(p: dict) -> list:
     return [1.0 if i + 1 in IMPORT_NODES else 1.0 - h for i in range(N)]
 
 
+def stock_value(p: dict) -> list:
+    """Per-facility multiplier on the value of stock kept there: port_value at the ports when
+    research happens only inland (inland-labs branch), 1 elsewhere."""
+    pv = p.get('port_value', 0.5) if p.get('inland_labs') else 1.0
+    return [pv if i + 1 in IMPORT_NODES else 1.0 for i in range(N)]
+
+
 def heat_scale(p: dict) -> list:
     """Heat each facility gives off per unit of research, relative to the report: remote_heat
     at the remote facilities 7-10 and 1 elsewhere (quiet-remote-sites branch)."""
@@ -279,6 +291,8 @@ class RoundPlan:
     heat_scale: Optional[list] = None     # per-facility heat per unit of research (None = all 1)
     deep: Optional[tuple] = None          # (alpha_deep, penalty_deep) when the third level is on
     heat_extra: Optional[list] = None     # look-ahead B: extra price per unit of heat at each facility
+    no_lab: Optional[list] = None         # facilities (1-based) where research is not allowed
+    value: Optional[list] = None          # per-facility multiplier on the value of stock kept there
 
 
 def _num(x: float) -> str:
@@ -299,16 +313,20 @@ def build_lp(plan: RoundPlan) -> str:
     e = plan.exposure or [1.0] * N
     hs = plan.heat_scale or [1.0] * N
     # price per unit of heat at each facility (look-ahead B adds its extra price)
+    val = plan.value or [1.0] * N
     hp = [plan.heat_cost * hs[i] + (plan.heat_extra[i] * hs[i] if plan.heat_extra else 0.0) for i in range(N)]
     for i in range(1, N + 1):
         r, a = plan.pi[i - 1], plan.atk[i - 1]
-        keep = lambda d: max(0, 1 - e[i - 1] * (a + r * d))   # noqa: E731
+        if plan.value:
+            keep = lambda d: val[i - 1] * max(0, 1 - e[i - 1] * (a + r * d))   # noqa: E731
+        else:
+            keep = lambda d: max(0, 1 - e[i - 1] * (a + r * d))   # noqa: E731
         obj += [(plan.v * keep(plan.penalty_open) - hp[i - 1], f'o_{i}'),
                 (plan.v * keep(plan.penalty_covert) - hp[i - 1] * HEAT_COVERT, f'k_{i}'),
                 (plan.v * keep(plan.penalty_idle), f's_{i}')]
         for j in NEIGHBORS[i]:
-            obj.append((plan.v * max(0, 1 - e[j - 1] * plan.atk[j - 1] - e[i - 1] * r * plan.penalty_idle)
-                        - plan.c_trans, f'f_{j}_{i}'))
+            ship = max(0, 1 - e[j - 1] * plan.atk[j - 1] - e[i - 1] * r * plan.penalty_idle)
+            obj.append(((plan.v * val[i - 1] * ship if plan.value else plan.v * ship) - plan.c_trans, f'f_{j}_{i}'))
         prog += [(-max(0, 1 - r - a) * plan.alpha_open, f'o_{i}'), (-(1 - a) * plan.alpha_covert, f'k_{i}')]
         bud += [(1, f'o_{i}'), (1, f'k_{i}')]
         use = [(1, f'o_{i}'), (1, f'k_{i}'), (1, f's_{i}')] + [(1, f'f_{i}_{j}') for j in NEIGHBORS[i]]
@@ -326,6 +344,10 @@ def build_lp(plan: RoundPlan) -> str:
         for i in range(1, N + 1):
             zt = f' + 1 z_{i}' if plan.deep else ''
             cons.append(f'scap_{i}: + 1 o_{i} + 1 k_{i}{zt} <= {_num(plan.site_cap)}')
+    if plan.no_lab:
+        for i in plan.no_lab:
+            zt = f' + 1 z_{i}' if plan.deep else ''
+            cons.append(f'nolab_{i}: + 1 o_{i} + 1 k_{i}{zt} = 0')
     if plan.open_cap is not None:
         cons.append(f'opencap: {_terms([(1, f"o_{i}") for i in range(1, N + 1)])} <= {_num(max(0, plan.open_cap))}')
     return ('Maximize\n obj: ' + _terms(obj) + '\nSubject To\n ' + '\n '.join(cons)
@@ -461,7 +483,9 @@ def round_plan(g: Game, pi, atk) -> tuple[RoundPlan, dict]:
                      exposure=exposure(p) if p.get('inland_hardening') else None,
                      site_cap=p.get('site_cap', 0) or 0,
                      heat_scale=heat_scale(p) if p.get('remote_heat', 1.0) != 1.0 else None,
-                     deep=(p['alpha_deep'], p['penalty_deep']) if p.get('deep_covert') else None)
+                     deep=(p['alpha_deep'], p['penalty_deep']) if p.get('deep_covert') else None,
+                     no_lab=list(IMPORT_NODES) if p.get('inland_labs') else None,
+                     value=stock_value(p) if p.get('inland_labs') else None)
     return plan, dict(gamma=gamma, urgency=urgency, need=need, rounds_left=rounds_left)
 
 

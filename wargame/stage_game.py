@@ -109,19 +109,24 @@ def solve_stage(params: dict, m, t: int, need: float = math.inf, strike_cost: fl
         A_ub.append(row)
         b_ub.append(-const)
 
+    no_lab = set(i - 1 for i in E.IMPORT_NODES) if p.get('inland_labs') else set()
+    val = E.stock_value(p)                  # value multiplier of stock kept at each facility
     for i in range(N):
+        lab = i not in no_lab
         # open research at i
-        dual_row(ao + v - kappa * hs[i], {i: -ao - v * e[i] * do}, {i: -ao - v * e[i]}, i, True)
+        vi = v * val[i]
+        if lab: dual_row(ao + vi - kappa * hs[i], {i: -ao - vi * e[i] * do}, {i: -ao - vi * e[i]}, i, True)
         # covert research at i
-        dual_row(ak + v - kappa * eta * hs[i], {i: -v * e[i] * dk}, {i: -ak - v * e[i]}, i, True)
+        if lab: dual_row(ak + vi - kappa * eta * hs[i], {i: -vi * e[i] * dk}, {i: -ak - vi * e[i]}, i, True)
         # deep covert research at i (third level): no heat
-        if p.get('deep_covert'):
-            dual_row(p['alpha_deep'] + v, {i: -v * e[i] * p['penalty_deep']}, {i: -p['alpha_deep'] - v * e[i]}, i, True)
+        if p.get('deep_covert') and lab:
+            dual_row(p['alpha_deep'] + vi, {i: -vi * e[i] * p['penalty_deep']}, {i: -p['alpha_deep'] - vi * e[i]}, i, True)
         # idle storage at i
-        dual_row(v, {i: -v * e[i] * ds}, {i: -v * e[i]}, i, False)
+        dual_row(vi, {i: -vi * e[i] * ds}, {i: -vi * e[i]}, i, False)
         # shipments out of i (to each neighbour w)
         for w in E.NEIGHBORS[i + 1]:
-            dual_row(v - c, {w - 1: -v * e[w - 1] * ds}, {i: -v * e[i]}, i, False)
+            vw = v * val[w - 1]
+            dual_row(vw - c, {w - 1: -vw * e[w - 1] * ds}, {i: -vw * e[i]}, i, False)
 
     A_eq, b_eq = [], []
     if sets is None:
@@ -180,19 +185,22 @@ def b_best_response(params: dict, m, t: int, pi, atk, beta, need: float = math.i
                        exposure=E.exposure(p) if p.get('inland_hardening') else None,
                        site_cap=p.get('site_cap', 0) or 0,
                        heat_scale=E.heat_scale(p) if p.get('remote_heat', 1.0) != 1.0 else None,
-                       deep=(p['alpha_deep'], p['penalty_deep']) if p.get('deep_covert') else None)
+                       deep=(p['alpha_deep'], p['penalty_deep']) if p.get('deep_covert') else None,
+                       no_lab=list(E.IMPORT_NODES) if p.get('inland_labs') else None,
+                       value=E.stock_value(p) if p.get('inland_labs') else None)
     e = E.exposure(p)
+    val = E.stock_value(p)
     hs = E.heat_scale(p)
     o, k, s, z, flows = E.solve_b_levels(plan)
     progress = sum(p['alpha_open'] * max(0, 1 - pi[i] - atk[i]) * o[i] + p['alpha_covert'] * (1 - atk[i]) * k[i]
                    + p['alpha_deep'] * (1 - atk[i]) * z[i]
                    for i in range(N))
     progress = min(progress, need)
-    kept = sum(max(0, 1 - e[i] * (atk[i] + pi[i] * p['penalty_open'])) * o[i]
+    kept = sum(val[i] * (max(0, 1 - e[i] * (atk[i] + pi[i] * p['penalty_open'])) * o[i]
                + max(0, 1 - e[i] * (atk[i] + pi[i] * p['penalty_covert'])) * k[i]
                + max(0, 1 - e[i] * (atk[i] + pi[i] * p['penalty_idle'])) * s[i]
-               + max(0, 1 - e[i] * (atk[i] + pi[i] * p['penalty_deep'])) * z[i] for i in range(N))
-    ship = sum((v * max(0, 1 - e[u - 1] * atk[u - 1] - e[w - 1] * pi[w - 1] * p['penalty_idle'])
+               + max(0, 1 - e[i] * (atk[i] + pi[i] * p['penalty_deep'])) * z[i]) for i in range(N))
+    ship = sum((v * val[w - 1] * max(0, 1 - e[u - 1] * atk[u - 1] - e[w - 1] * pi[w - 1] * p['penalty_idle'])
                 - p['c_trans']) * f
                for (u, w), f in flows.items())
     heat = kappa * sum(hs[i] * (o[i] + E.HEAT_COVERT * k[i]) for i in range(N))

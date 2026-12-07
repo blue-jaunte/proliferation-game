@@ -84,6 +84,10 @@
     penalty_deep: 0.05,
     // Look-ahead B (lookahead-b branch): B prices the heat it makes by how much it will draw A's
     // inspections and strikes next round, assuming A's attention follows heat shares
+    // Inland labs (inland-labs branch): ports 1-3 store and ship but cannot do research, and B
+    // values a unit at a port at port_value of a unit at a lab (it must still travel inland)
+    inland_labs: 0,
+    port_value: 0.5,
     lookahead: 0,
     lookahead_weight: 1,        // share of that expected loss B counts
     lookahead_dodge: 0,         // 1 = count only strikes (B can ship stock out before an inspection)
@@ -253,6 +257,11 @@
     return Array.from({ length: N }, (_, i) => (IMPORT_NODES.includes(i + 1) ? 1 : 1 - h));
   }
 
+  // Value multiplier of stock kept at each facility (inland-labs branch)
+  function stockValue(p) {
+    const pv = p.inland_labs ? (p.port_value === undefined ? 0.5 : p.port_value) : 1;
+    return Array.from({ length: N }, (_, i) => (IMPORT_NODES.includes(i + 1) ? pv : 1));
+  }
   // Heat per unit of research at each facility, relative to the report (quiet-remote-sites branch)
   function heatScale(p) {
     const r = p.remote_heat === undefined ? 1 : p.remote_heat;
@@ -330,13 +339,18 @@
     const e = exposure(p), hs = heatScale(p);
     // price per unit of heat at each facility (look-ahead B adds its extra price)
     const hp = hs.map((x, i) => heatCost * x + (heatExtra ? heatExtra[i] * x : 0));
+    const val = stockValue(p);
     for (let i = 1; i <= N; i++) {
       const r = pi[i - 1], a = atk[i - 1];
-      const keep = (d) => Math.max(0, 1 - e[i - 1] * (a + r * d));
+      const keep = p.inland_labs ? (d) => val[i - 1] * Math.max(0, 1 - e[i - 1] * (a + r * d))
+        : (d) => Math.max(0, 1 - e[i - 1] * (a + r * d));
       obj.push([v * keep(p.penalty_open) - hp[i - 1], `o_${i}`]);
       obj.push([v * keep(p.penalty_covert) - hp[i - 1] * HEAT_COVERT, `k_${i}`]);
       obj.push([v * keep(p.penalty_idle), `s_${i}`]);
-      NEIGHBORS[i].forEach((j) => obj.push([v * Math.max(0, 1 - e[j - 1] * atk[j - 1] - e[i - 1] * r * p.penalty_idle) - p.c_trans, fv(j, i)]));
+      NEIGHBORS[i].forEach((j) => {
+        const ship = Math.max(0, 1 - e[j - 1] * atk[j - 1] - e[i - 1] * r * p.penalty_idle);
+        obj.push([(p.inland_labs ? v * val[i - 1] * ship : v * ship) - p.c_trans, fv(j, i)]);
+      });
       // Open work is lost to an inspection or a strike, covert work only to a strike
       prog.push([-Math.max(0, 1 - r - a) * p.alpha_open, `o_${i}`], [-(1 - a) * p.alpha_covert, `k_${i}`]);
       bud.push([1, `o_${i}`], [1, `k_${i}`]);
@@ -355,6 +369,9 @@
     cons.push(`progress: ${terms(prog)} <= 0`);
     if (p.site_cap > 0) {
       for (let i = 1; i <= N; i++) cons.push(`scap_${i}: + 1 o_${i} + 1 k_${i}${p.deep_covert ? ` + 1 z_${i}` : ''} <= ${num(p.site_cap)}`);
+    }
+    if (p.inland_labs) {
+      IMPORT_NODES.forEach((i) => cons.push(`nolab_${i}: + 1 o_${i} + 1 k_${i}${p.deep_covert ? ` + 1 z_${i}` : ''} = 0`));
     }
     if (openCap !== undefined) {
       cons.push(`opencap: ${terms(Array.from({ length: N }, (_, k) => [1, `o_${k + 1}`]))} <= ${num(Math.max(0, openCap))}`);
@@ -423,7 +440,7 @@
     const v = worth(t), kappa = p.heat_aversion * worth(t + 1);
     const ao = p.alpha_open, ak = p.alpha_covert, dO = p.penalty_open, dK = p.penalty_covert, dS = p.penalty_idle;
     const I = p.import_amount * IMPORT_NODES.length;
-    const e = exposure(p), cap = p.site_cap > 0 ? p.site_cap : 0, hs = heatScale(p);
+    const e = exposure(p), cap = p.site_cap > 0 ? p.site_cap : 0, hs = heatScale(p), val = stockValue(p);
     const obj = [[-v * I, 'beta'], [p.budget, 'mu']];
     for (let i = 1; i <= N; i++) obj.push([m[i - 1], `lam_${i}`]);
     if (cap) for (let i = 1; i <= N; i++) obj.push([cap, `nu_${i}`]);
@@ -439,12 +456,13 @@
       rows.push(`d${k++}: ${terms(lst)} <= ${cnst > 0 ? '-' : ''}${num(cnst)}`);
     };
     for (let i = 1; i <= N; i++) {
-      const ei = e[i - 1];
-      dual(ao + v - kappa * hs[i - 1], [[i, -ao - v * ei * dO]], [[i, -ao - v * ei]], i, true);
-      dual(ak + v - kappa * HEAT_COVERT * hs[i - 1], [[i, -v * ei * dK]], [[i, -ak - v * ei]], i, true);
-      if (p.deep_covert) dual(p.alpha_deep + v, [[i, -v * ei * p.penalty_deep]], [[i, -p.alpha_deep - v * ei]], i, true);
-      dual(v, [[i, -v * ei * dS]], [[i, -v * ei]], i, false);
-      NEIGHBORS[i].forEach((w) => dual(v - p.c_trans, [[w, -v * e[w - 1] * dS]], [[i, -v * ei]], i, false));
+      const ei = e[i - 1], vi = v * val[i - 1];
+      const lab = !(p.inland_labs && IMPORT_NODES.includes(i));
+      if (lab) dual(ao + vi - kappa * hs[i - 1], [[i, -ao - vi * ei * dO]], [[i, -ao - vi * ei]], i, true);
+      if (lab) dual(ak + vi - kappa * HEAT_COVERT * hs[i - 1], [[i, -vi * ei * dK]], [[i, -ak - vi * ei]], i, true);
+      if (p.deep_covert && lab) dual(p.alpha_deep + vi, [[i, -vi * ei * p.penalty_deep]], [[i, -p.alpha_deep - vi * ei]], i, true);
+      dual(vi, [[i, -vi * ei * dS]], [[i, -vi * ei]], i, false);
+      NEIGHBORS[i].forEach((w) => { const vw = v * val[w - 1]; dual(vw - p.c_trans, [[w, -vw * e[w - 1] * dS]], [[i, -vw * ei]], i, false); });
       if (!p.remote_access) rows.push(`cap_${i}: + 1 pi_${i} - 1 PI <= 0`);
     }
     const piSum = [], aSum = [];

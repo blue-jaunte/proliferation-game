@@ -44,7 +44,7 @@ def test_marginals_decompose_into_actions(seed):
     assert probs[-1] == pytest.approx(sol.beta / (sol.beta + sol.p_inspect + sol.p_strike))
 
 
-@pytest.mark.parametrize('extra', [dict(site_cap=20), dict(inland_hardening=0.5), dict(remote_heat=0.3), dict(deep_covert=1), dict(deep_covert=1, remote_access=1, site_cap=20),
+@pytest.mark.parametrize('extra', [dict(site_cap=20), dict(inland_hardening=0.5), dict(remote_heat=0.3), dict(deep_covert=1), dict(deep_covert=1, remote_access=1, site_cap=20), dict(inland_labs=1), dict(inland_labs=1, deep_covert=1),
                                    dict(site_cap=20, inland_hardening=0.5)])
 @pytest.mark.parametrize('seed', [1, 2])
 def test_duality_holds_with_spread_toggles(extra, seed):

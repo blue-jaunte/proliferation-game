@@ -62,6 +62,8 @@
     },
     {
       title: 'Spreading B’s stock', open: true, params: [
+        { key: 'inland_labs', type: 'toggle', label: 'Labs inland only', help: 'The ports (1–3) receive imports, store and ship, but research happens only at facilities 4–10, so stock must travel inland to make progress. B values a unit at a port below one at a lab. Off in the report; a budget near 120 restores its balance' },
+        { key: 'port_value', label: 'Value of stock at a port', min: 0.1, max: 1, step: 0.05, dp: 2, help: 'With labs inland only: how much B values a unit at a port, relative to a unit at a lab. Lower values push stock inland sooner' },
         { key: 'spread_cap_on', type: 'toggle', label: 'Per-facility research cap', help: 'Each facility can put at most the amount below into research (open + covert) per round, so B can’t pour its whole budget into a few coastal sites. Off in the report' },
         { key: 'spread_cap_amt', label: 'Research cap per facility', min: 5, max: 60, step: 1, dp: 0, help: 'Used when the cap is on. With a cap of 20, B breaks out far more often at budget 80; a budget near 70 restores the report’s balance' },
         { key: 'spread_harden_on', type: 'toggle', label: 'Hardened inland sites', help: 'Inland facilities (4–10) lose only part of what an inspection or strike would take at a port, so stock is safer away from the coast. Off in the report' },
@@ -902,7 +904,8 @@
       const spreadOn = [p.site_cap > 0 ? `a research cap of ${fmt(p.site_cap, 0)} per facility` : '',
         p.inland_hardening > 0 ? `inland sites hardened by ${pctf(p.inland_hardening)}` : '',
         p.remote_heat < 1 ? `facilities 7–10 giving off ${pctf(p.remote_heat)} of normal heat` : '',
-        p.remote_access ? 'inspections of 7–10 using two of three slots' : ''].filter(Boolean);
+        p.remote_access ? 'inspections of 7–10 using two of three slots' : '',
+        p.inland_labs ? 'labs inland only' : ''].filter(Boolean);
       parts.push(`<b>${pctf(portShare)}</b> of B’s stock now sits at the three ports and <b>${pctf(remoteShare)}</b> behind the mountain (7–10)` +
         (spreadOn.length ? ` (with ${spreadOn.join(' and ')}; in the report’s setting about 64% is at the ports and 10% behind the mountain by round 10).`
           : '. Ports get the imports and B’s LP feeds research from them, so stock drifts to the coast; the “Spreading B’s stock” settings counter this.'));
@@ -935,6 +938,10 @@
       batch += (p.a_policy === 'heat' && p.b_posture === 'baseline') ? ' (the Workshop 1 report’s setting).'
         : ` (report’s heat rule against the baseline B: ${base.breakouts}% and ${baseH.breakouts}%).`;
       if (modelChanged) batch += ' These batch numbers use the default model parameters, so they may not match the settings you have changed.';
+    }
+    if (p.inland_labs) {
+      batch += ' <b>Labs inland only</b> (inland-labs branch, 100 seeds per type): over rounds 11–20, 68% of B’s stock is at facilities 4–10, vs 24% in the report, so the inland map stays in play. ' +
+        'B is much weaker at budget 80 (6/0 breakouts per 100 against Low/High) because every unit must make a trip inland and the labs are where A looks; budget 120 gives 53/42 with 77% of the stock inland.';
     }
     if (p.type_model === 'intel') {
       batch += ' <b>Intelligence-quality types</b> (intel-types branch): no single action reveals A’s level, because every level gives every action some probability. B needs 8–12 rounds to be confident, and B that only keeps its prior breaks out less than B that learns, so uncertainty about A’s intelligence deters B.';
