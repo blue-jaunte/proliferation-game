@@ -88,7 +88,14 @@
     lookahead_weight: 1,        // share of that expected loss B counts
     lookahead_dodge: 0,         // 1 = count only strikes (B can ship stock out before an inspection)
     lookahead_iters: 2,
+    // A's types (intel-types branch): 'phi' = the report's confidence types (Low/High);
+    // 'intel' = intelligence quality: type w sees w * true stock + (1 - w) * heat estimate, and
+    // every type plays a nested logit (mode by zeta, target within the mode by zeta_target)
+    type_model: 'phi',
+    intel_level: 'random',      // 'random' (uniform over INTEL_TYPES, from the seed) or a type index 0-4
+    zeta_target: 5,
   };
+  const INTEL_TYPES = [0, 0.25, 0.5, 0.75, 1];
   // Fictitious-play equilibrium of the doctrine game (fictitious-play branch): A commits to
   // 'always inspect' with this probability, otherwise to 'always strike'
   const DOCTRINE_INSPECT = 0.29;
@@ -126,9 +133,17 @@
     // Nature draws A's type once, from its own stream so the draw doesn't shift A's later picks
     const type = p.a_type === 'L' || p.a_type === 'H' ? p.a_type
       : (makeRng((p.seed * 104729 + 3) >>> 0)() < p.prior_high ? 'H' : 'L');
+    // Intelligence-quality types: A's type index, and B's belief over the five types
+    const intel = p.type_model === 'intel';
+    const intelK = !intel ? null : p.intel_level === 'random'
+      ? Math.min(INTEL_TYPES.length - 1, Math.floor(makeRng((p.seed * 104729 + 3) >>> 0)() * INTEL_TYPES.length))
+      : +p.intel_level;
     return {
       params: p,
-      type,
+      type: intel ? 'L' : type,
+      intelK,
+      beliefW: !intel ? null : p.b_belief === 'known'
+        ? INTEL_TYPES.map((_, k) => (k === intelK ? 1 : 0)) : INTEL_TYPES.map(() => 1 / INTEL_TYPES.length),
       // B's probability that A is the high type, at the start of the next round
       q: p.b_belief === 'known' ? (type === 'H' ? 1 : 0) : p.prior_high,
       // Random stream for Country A's draws, seeded separately from the stockpile.
@@ -571,7 +586,7 @@
       if (!bestO || o.removed - o.progress > bestO.removed - bestO.progress) { best = k; bestO = o; }
     }
     rows.push({ policy: 'best_action', top: actions[best], top_prob: 1, removed: bestO.removed, progress: bestO.progress, support: 1 });
-    return { round, rows, m: base.curr_m.slice(), h: base.curr_h.slice(), type: base.type };
+    return { round, rows, m: base.curr_m.slice(), h: base.curr_h.slice(), type: base.type, intelK: base.intelK };
   }
 
   // ---- Workshop 2: Country B postures (groundwork branch, wargame/postures.py) ----
@@ -592,6 +607,27 @@
   }
 
   // ---- One round ----
+  // A's score of every action on a stock estimate (phi = 1), as engine.action_values in Python
+  function actionValues(p, est, phi, actions) {
+    const e = exposure(p);
+    return actions.map((a) => (a.kind === 'inspect' ? phi * p.penalty_idle * sum(a.set.map((i) => e[i] * est[i]))
+      : a.kind === 'facility' ? phi * e[a.id - 1] * est[a.id - 1] : p.import_amount * IMPORT_NODES.length));
+  }
+  // Nested logit (intel types): mode by softmax(best score / zeta), target by softmax(score / zeta_target)
+  function nestedLogit(p, est, actions) {
+    const vals = actionValues(p, est, 1, actions);
+    const modes = ['inspect', 'facility', 'blockade'].filter((k) => actions.some((a) => a.kind === k));
+    const best = modes.map((k) => Math.max(...actions.map((a, i) => (a.kind === k ? vals[i] : -Infinity))));
+    const modeP = softmax(best, p.zeta);
+    const probs = actions.map(() => 0);
+    modes.forEach((k, r) => {
+      const idx = actions.map((a, i) => (a.kind === k ? i : -1)).filter((i) => i >= 0);
+      const within = softmax(idx.map((i) => vals[i]), p.zeta_target);
+      idx.forEach((i, j) => { probs[i] = modeP[r] * within[j]; });
+    });
+    return probs;
+  }
+
   // opts (used by compareRound): policy overrides p.a_policy; probsOnly returns A's action
   // probabilities without playing; forceIdx plays that action; cache reuses B's LP solution.
   async function stepSim(sim, opts = {}) {
@@ -608,11 +644,17 @@
     const pL = low.actions.map((a) => a.prob), pH = high.actions.map((a) => a.prob);
     // B can't see A's type, so it plans against the belief-weighted mix of the two policies
     const q = sim.q;
-    const predicted = pL.map((x, k) => (1 - q) * x + q * pH[k]);
+    let predicted = pL.map((x, k) => (1 - q) * x + q * pH[k]);
+    // Intelligence-quality types: B predicts A with the belief-weighted mix over all five types
+    let probsW = null;
+    if (sim.beliefW) {
+      probsW = INTEL_TYPES.map((w) => nestedLogit(p, curr_m.map((m, i) => w * m + (1 - w) * m_hat[i]), actions));
+      predicted = actions.map((_, i) => sim.beliefW.reduce((acc, b, k) => acc + b * probsW[k][i], 0));
+    }
     const { pi, atk } = marginals(actions, predicted);
 
     // Country A draws one action from its policy: by default its own type's heat rule
-    let ownProbs = actions.map((a) => a.prob);
+    let ownProbs = probsW ? probsW[sim.intelK] : actions.map((a) => a.prob);
     let policyInfo = null;
     if (policy === 'corrected') {
       const est = correctedEstimate(sim);
@@ -633,7 +675,19 @@
     const choice = actions[choiceIdx];
     // After seeing the action, B updates its belief by Bayes' rule (pre-action state likelihoods)
     let qNext = q;
-    if (p.b_belief === 'bayes') {
+    let beliefW = null;
+    if (probsW) {
+      // Bayes' rule over the five intelligence types (the phi belief q is not used)
+      const before = sim.beliefW.slice();
+      let after = before;
+      if (p.b_belief === 'bayes') {
+        const post = before.map((b, k) => b * probsW[k][choiceIdx]);
+        const tot = sum(post);
+        if (tot > 0) after = post.map((x) => x / tot);
+      }
+      if (!opts.probsOnly) sim.beliefW = after;
+      beliefW = { before, after, like: probsW.map((P) => P[choiceIdx]) };
+    } else if (p.b_belief === 'bayes') {
       const denom = (1 - q) * pL[choiceIdx] + q * pH[choiceIdx];
       if (denom > 1e-300) qNext = q * pH[choiceIdx] / denom;
     }
@@ -774,6 +828,7 @@
         phi: sim.type === 'H' ? p.phi_high : p.phi_low,
       },
       a_type: sim.type,
+      intel: probsW ? { k: sim.intelK, w: INTEL_TYPES[sim.intelK], belief: beliefW } : null,
       belief: { q, q_next: qNext, like_low: pL[choiceIdx], like_high: pH[choiceIdx] },
       destroyed,
       cum_destroyed: sim.cum_d,
@@ -794,7 +849,7 @@
   }
 
   global.BreakoutSim = {
-    N, EDGES, POSITIONS, IMPORT_NODES, REMOTE_NODES, DEFAULTS, exposure, heatScale, inspectionSets, compareRound,
+    N, EDGES, POSITIONS, IMPORT_NODES, REMOTE_NODES, INTEL_TYPES, DEFAULTS, exposure, heatScale, inspectionSets, compareRound,
     randomStockpile, createSim, stepSim, loadSolver, buildLP,
   };
 })(window);

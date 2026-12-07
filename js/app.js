@@ -232,6 +232,8 @@
     $('p-seed').value = params.seed;
     $('p-a_policy').value = params.a_policy;
     $('p-b_posture').value = params.b_posture;
+    $('p-type_model').value = params.type_model || 'phi';
+    $('p-intel_level').value = String(params.intel_level ?? 'random');
     document.querySelector(`input[name="a_type"][value="${params.a_type}"]`).checked = true;
     $('p-b_belief').value = params.b_belief;
     readStockInputs(stock);
@@ -245,6 +247,8 @@
       b_belief: $('p-b_belief').value,
       a_policy: $('p-a_policy').value,
       b_posture: $('p-b_posture').value,
+      type_model: $('p-type_model').value,
+      intel_level: $('p-intel_level').value === 'random' ? 'random' : +$('p-intel_level').value,
     };
     PARAM_DEFS.forEach((p) => {
       const el = $(`p-${p.key}`);
@@ -262,8 +266,16 @@
     $('a-policy-hint').textContent = POLICY_TEXT[$('p-a_policy').value].short;
     $('b-posture-hint').textContent = POSTURE_TEXT[$('p-b_posture').value];
   }
+  const TYPE_HINT = {
+    phi: 'A’s private intelligence capability, fixed for the whole game. Random draws it from the prior using the seed.',
+    intel: 'Each level sees w × the true stock + (1 − w) × its heat estimate, and picks a mode, then a target, by logit. B starts at 20% on each level and updates by Bayes’ rule. Under the heat-rule policy only.',
+  };
   function updateTypeLabels() {
     updateExperimentHints();
+    const intel = $('p-type_model').value === 'intel';
+    $('intel-level-row').hidden = !intel;
+    $('phi-type-row').hidden = intel;
+    $('type-hint').textContent = TYPE_HINT[intel ? 'intel' : 'phi'];
     $('type-phi-L').textContent = `ϕ ${fmt(parseFloat($('p-phi_low').value), 2)}`;
     $('type-phi-H').textContent = `ϕ ${fmt(parseFloat($('p-phi_high').value), 2)}`;
     $('type-phi-random').textContent = `${fmt(parseFloat($('p-prior_high').value) * 100, 0)}% high`;
@@ -623,7 +635,10 @@
         `B still predicts A with the report’s heat rule.</p>`;
     } else if (ev) {
       const kp = ev.kind_probs, pct = (x) => `${fmt(x * 100, 0)}%`;
-      badges.innerHTML += `<p class="a-why">A is the <b>${typeName(st.a_type)}</b> type (ϕ ${fmt(ev.phi, 2)}). Confidence-weighted, A expected ${fmt(ev.inspect, 1)} from its best inspection` +
+      if (st.intel) {
+        badges.innerHTML += `<p class="a-why">A has intelligence <b>${fmt(st.intel.w, 2)}</b>: its estimate is ${fmt(st.intel.w * 100, 0)}% the true stock and ${fmt(100 - st.intel.w * 100, 0)}% its heat estimate. ` +
+          `Odds: inspect ${pct(kp.inspect)} · strike ${pct(kp.facility)} · blockade ${pct(kp.blockade)}; this exact pick ${pct(ev.choice_prob)}</p>`;
+      } else badges.innerHTML += `<p class="a-why">A is the <b>${typeName(st.a_type)}</b> type (ϕ ${fmt(ev.phi, 2)}). Confidence-weighted, A expected ${fmt(ev.inspect, 1)} from its best inspection` +
         (ev.best_strike ? `, ${fmt(ev.best_strike.value, 1)} from striking ${strikeName(ev.best_strike)}` : '') +
         `, and a certain ${fmt(sim.params.import_amount * S.IMPORT_NODES.length, 1)} from a blockade. ` +
         `Odds: inspect ${pct(kp.inspect)} · strike ${pct(kp.facility)} · blockade ${pct(kp.blockade)}; this exact pick ${pct(ev.choice_prob)}</p>`;
@@ -632,7 +647,12 @@
     const po = st.posture, p = sim.params;
     const mood = po.need <= 0 ? 'Broken out' : po.on_schedule >= 1 ? 'On schedule' : po.on_schedule <= 0 ? 'Desperate' : 'Pressing';
     const bl = st.belief, pct = (x) => `${fmt(x * 100, 0)}%`;
-    const beliefText = p.b_belief === 'known' ? `Told A is ${typeName(st.a_type)}`
+    const iw = st.intel && st.intel.belief;
+    const wTxt = (arr) => S.INTEL_TYPES.map((w, k) => `${fmt(w, 2)}: ${pct(arr[k])}`).join(' · ');
+    const beliefText = iw ? (p.b_belief === 'known' ? `Told A’s intelligence is ${fmt(st.intel.w, 2)}`
+      : p.b_belief === 'prior' ? `Stays at the prior (${wTxt(iw.before)})`
+      : `Pr(level) ${wTxt(iw.before)} → ${wTxt(iw.after)}`)
+      : p.b_belief === 'known' ? `Told A is ${typeName(st.a_type)}`
       : p.b_belief === 'prior' ? `Pr(high) stays ${pct(bl.q)}`
       : `Pr(high) ${pct(bl.q)} → ${pct(bl.q_next)} after seeing A’s action (likelihood low ${pct(bl.like_low)} · high ${pct(bl.like_high)})`;
     b.innerHTML = `
@@ -832,7 +852,7 @@
     const p = sim.params, pctf = (x) => `${fmt(100 * x, 0)}%`;
     const hist = sim.history.slice(1, view + 1);
     const pol = POLICY_TEXT[p.a_policy] || POLICY_TEXT.heat;
-    const typeTxt = `${typeName(sim.type)}-type`;
+    const typeTxt = typeLabel(sim);
     let game;
     if (!hist.length) {
       game = `A plays <b>${pol.name}</b> as a ${typeTxt} A, against B’s <b>${p.b_posture.replace('_', '-')}</b> strategy. Step or play the game to see what happens.`;
@@ -876,7 +896,14 @@
       parts.push(`<b>${pctf(portShare)}</b> of B’s stock now sits at the three ports and <b>${pctf(remoteShare)}</b> behind the mountain (7–10)` +
         (spreadOn.length ? ` (with ${spreadOn.join(' and ')}; in the report’s setting about 64% is at the ports and 10% behind the mountain by round 10).`
           : '. Ports get the imports and B’s LP feeds research from them, so stock drifts to the coast; the “Spreading B’s stock” settings counter this.'));
-      if (p.b_belief === 'bayes' && p.a_policy === 'heat') {
+      if (p.b_belief === 'bayes' && sim.beliefW) {
+        const k = sim.intelK;
+        const trueB = (s) => s.intel.belief.after[k];
+        const r95 = hist.findIndex((s) => trueB(s) >= 0.95);
+        const topK = sim.beliefW.indexOf(Math.max(...sim.beliefW));
+        parts.push(`B’s belief in A’s true intelligence level (${fmt(S.INTEL_TYPES[k], 2)}) went from 20% to ${fmt(Math.floor(100 * trueB(last)), 0)}%` +
+          (r95 >= 0 ? `; it was 95% sure after round ${hist[r95].round}.` : `; B’s best guess now is ${fmt(S.INTEL_TYPES[topK], 2)}.`));
+      } else if (p.b_belief === 'bayes' && p.a_policy === 'heat') {
         const truth = (q) => (sim.type === 'H' ? q : 1 - q);
         const k = hist.findIndex((s) => truth(s.belief.q_next) >= 0.95);
         parts.push(`B’s belief that A is the high type went from ${pctf(hist[0].belief.q)} to ${fmt(Math.floor(100 * last.belief.q_next), 0)}%` +
@@ -898,6 +925,9 @@
       batch += (p.a_policy === 'heat' && p.b_posture === 'baseline') ? ' (the Workshop 1 report’s setting).'
         : ` (report’s heat rule against the baseline B: ${base.breakouts}% and ${baseH.breakouts}%).`;
       if (modelChanged) batch += ' These batch numbers use the default model parameters, so they may not match the settings you have changed.';
+    }
+    if (p.type_model === 'intel') {
+      batch += ' <b>Intelligence-quality types</b> (intel-types branch): no single action reveals A’s level, because every level gives every action some probability. B needs 8–12 rounds to be confident, and B that only keeps its prior breaks out less than B that learns, so uncertainty about A’s intelligence deters B.';
     }
     if (p.lookahead) {
       batch += ' <b>Look-ahead B</b> (lookahead-b branch, 100 seeds per type): pricing heat by the attention it draws next round makes B use zero-heat covert research (32% of its research with three levels on, vs 2%), ' +
@@ -952,7 +982,7 @@
       const top = pols.reduce((b, x) => (x.removed - x.progress > b.removed - b.progress ? x : b));
       const best = r.rows[r.rows.length - 1];
       const st = sim.history[round];
-      out.innerHTML = `<table class="compare-table"><thead><tr><th>A strategy (${typeName(r.type)}-type A)</th><th>Most likely action</th>
+      out.innerHTML = `<table class="compare-table"><thead><tr><th>A strategy (${r.intelK !== null && r.intelK !== undefined ? `intelligence ${fmt(S.INTEL_TYPES[r.intelK], 2)}` : `${typeName(r.type)}-type`} A)</th><th>Most likely action</th>
         <th class="num">Units removed</th><th class="num">B progress</th></tr></thead><tbody>${rows}</tbody></table>
         <p class="compare-sum">Round ${round}: expected values against B’s plan for this round. B plans against the heat rule whatever A plays. ` +
         `Among the strategies, <b>${COMPARE_NAMES[top.policy]}</b> does best here (${fmt(top.removed, 1)} removed, B progress ${fmt(top.progress, 1)}). ` +
@@ -964,6 +994,10 @@
       $('btn-compare').disabled = false;
     }
   }
+
+  // A's type, in words, for either type model
+  const typeLabel = (s) => (s.intelK !== null && s.intelK !== undefined
+    ? `intelligence ${fmt(S.INTEL_TYPES[s.intelK], 2)}` : `${typeName(s.type)}-type`);
 
   function render() {
     if (compareKey && compareKey !== JSON.stringify([applied, Math.max(1, view)])) { $('compare-out').innerHTML = ''; compareKey = null; }
@@ -980,7 +1014,9 @@
     renderFindings();
 
     $('top-round').textContent = view;
-    $('type-chip-text').textContent = `A: ${typeName(sim.type)} type${sim.params.a_type === 'random' ? ' (drawn)' : ''}`;
+    $('type-chip-text').textContent = sim.intelK !== null && sim.intelK !== undefined
+      ? `A: intelligence ${fmt(S.INTEL_TYPES[sim.intelK], 2)}${sim.params.intel_level === 'random' ? ' (drawn)' : ''}`
+      : `A: ${typeName(sim.type)} type${sim.params.a_type === 'random' ? ' (drawn)' : ''}`;
     $('scrub-value').textContent = view;
     const sc = $('scrubber');
     sc.value = view;

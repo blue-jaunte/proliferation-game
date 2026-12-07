@@ -85,12 +85,28 @@
         </fieldset>
         <fieldset class="group">
           <legend>Country A type</legend>
-          <div class="segmented" role="radiogroup" aria-label="Country A type">
+          <label for="p-type_model" class="select-label">What A’s type means</label>
+          <select id="p-type_model" name="type_model" class="select">
+            <option value="phi">Confidence in heat, ϕ (report)</option>
+            <option value="intel">Intelligence quality (5 levels)</option>
+          </select>
+          <div id="intel-level-row" hidden>
+            <label for="p-intel_level" class="select-label">A’s intelligence level</label>
+            <select id="p-intel_level" name="intel_level" class="select">
+              <option value="random">Random (from the seed)</option>
+              <option value="0">0: heat only</option>
+              <option value="1">0.25</option>
+              <option value="2">0.5</option>
+              <option value="3">0.75</option>
+              <option value="4">1: sees the true stock</option>
+            </select>
+          </div>
+          <div class="segmented" role="radiogroup" aria-label="Country A type" id="phi-type-row">
             <label><input type="radio" name="a_type" value="L"><span>Low<small id="type-phi-L">ϕ 0.20</small></span></label>
             <label><input type="radio" name="a_type" value="H"><span>High<small id="type-phi-H">ϕ 0.70</small></span></label>
             <label><input type="radio" name="a_type" value="random"><span>Random<small id="type-phi-random">50% high</small></span></label>
           </div>
-          <p class="hint">A’s private intelligence capability, fixed for the whole game. Random draws it from the prior using the seed.</p>
+          <p class="hint" id="type-hint">A’s private intelligence capability, fixed for the whole game. Random draws it from the prior using the seed.</p>
           <label for="p-b_belief" class="select-label">Country B</label>
           <select id="p-b_belief" name="b_belief" class="select">
             <option value="bayes">Updates its belief from A’s actions</option>
