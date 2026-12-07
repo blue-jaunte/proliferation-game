@@ -76,6 +76,8 @@
             <option value="doctrine_round" data-explore>Doctrine mix, per round</option>
             <option value="anticipate">Anticipate B’s plan (heat estimate)</option>
             <option value="anticipate_full" data-explore>Anticipate B’s plan (true stock)</option>
+            <option value="anticipate_mix">Anticipate B some of the time (hide it)</option>
+            <option value="anticipate2" data-explore>Anticipate a learning B (level 2)</option>
             <option value="rollout">Rollout: simulate the rest of the game</option>
             <option value="rollout_full" data-explore>Rollout from the true stock</option>
             <option value="schedule">Policy-iteration schedule (one policy per stage)</option>
@@ -99,6 +101,7 @@
             <option value="dense">Dense: 20 roads, 5 over the mountain</option>
             <option value="complete">Complete: every pair, 45 roads</option>
           </select>
+          <label class="check-row"><input type="checkbox" id="p-b_learns" name="b_learns"> B learns whether A anticipates it (Bayes’ rule)</label>
           <label class="check-row"><input type="checkbox" id="p-contested" name="contested"> Contested roads: a strike cuts that facility’s roads next round</label>
           <p class="hint" data-explore>Each option matches a branch of the Python testbed (<code>wargame/</code>). Rollout and Q-learning run only in Python.</p>
         </fieldset>
@@ -268,6 +271,13 @@
         <p><b>B empties the site A is about to inspect.</b> Seed 40, High-type A, round 7. The heat points at F2 and F7, and B’s plan knows the heat rule, so it ships all 110 units out of F2 and all 42 out of F7 this round. The heat rule inspects F2, F3 and F7 and seizes nothing. The table below asks every A strategy what it would do in exactly this state.</p>
         <button type="button" class="btn" id="ex1-load">Load round 7 and compare A’s strategies</button>
         <p class="ex-take"><b>Beyond the game:</b> an inspection trigger the other side can predict, such as following the strongest activity signal, becomes a schedule for moving material out of the way. Inspections should follow where material is going, not where the signal was, and inspectors should pick sites in a way the other side can’t predict. Here anticipating B’s plan expects to remove 165 units; the heat rule expects 11 and in this game removed nothing.</p>
+        <h3 class="llm-title">Can A keep doing this? B learns</h3>
+        <p><b>An anticipating A gives itself away in one round.</b> Turn on “B learns”: B holds a belief that A is an anticipator, which B can check because it can compute the anticipating action itself, and updates it by Bayes’ rule after each of A’s moves. Against a learning B, always anticipating collapses from 0 to <b>61 / 61</b> breakouts per 100 (B is sure after round 1 and dodges). Anticipating only some of the time, and playing the heat rule otherwise, keeps B unsure: the best share is about <b>25–40%</b>, with 23 / 3 and 25 / 1 breakouts.</p>
+        <div class="mix-wrap"><div id="mix-chart"></div>
+        <table class="compare-table mix-table"><thead><tr><th>Share of rounds A anticipates</th><th class="num">B learns</th><th class="num">B doesn’t learn</th></tr></thead><tbody><tr><td>0%</td><td class="num">62 / 50</td><td class="num">66 / 44</td></tr><tr><td>10%</td><td class="num">41 / 25</td><td class="num">33 / 32</td></tr><tr><td>25%</td><td class="num">23 / 3</td><td class="num">11 / 12</td></tr><tr><td>40%</td><td class="num">25 / 1</td><td class="num">1 / 2</td></tr><tr><td>50%</td><td class="num">28 / 6</td><td class="num">2 / 0</td></tr><tr><td>75%</td><td class="num">45 / 20</td><td class="num">0 / 0</td></tr><tr><td>90%</td><td class="num">56 / 39</td><td class="num">0 / 0</td></tr><tr><td>100%</td><td class="num">61 / 61</td><td class="num">0 / 0</td></tr></tbody></table></div>
+        <p class="hint">Breakouts per 100 (Low / High A), seeds 1–100 for each type. 0% is the heat rule. Against a learning B, the one-round equilibrium still allows 0, and a level-2 A that anticipates the learning B allows 0 too, until B learns about level 2.</p>
+        <div class="ex-row"><button type="button" class="btn" id="ex1-learn">Play: always anticipate vs a learning B</button><button type="button" class="btn" id="ex1-mix">Play: anticipate 30% vs a learning B</button></div>
+        <p class="ex-take"><b>Beyond the game:</b> the classic intelligence dilemma. Acting on every insight into the other side’s plans reveals that you have the insight, and the other side adapts. A clever counter-strategy is worth most when used sparingly and unpredictably, the same reason codebreakers rationed what they acted on. Every “one step ahead” strategy is beaten by an adversary one step further; only an unpredictable mix holds up against learning.</p>
       </div>
       <div class="ex-body" id="ex-2" hidden>
         <p><b>Five different starting histories, one answer.</b> A chooses a doctrine (always inspect, always strike, always blockade, or the heat rule) and B chooses a posture. Each player repeatedly best-responds to the other’s record so far (fictitious play, over a 4 × 5 table of breakout rates from 100 games per cell). Every history converges to the same mix: <b>A inspects 29% and strikes 71%; B plays baseline 29% and rush 71%</b>, about 29 breakouts per 100. The plays themselves keep cycling, but the frequencies settle.</p>

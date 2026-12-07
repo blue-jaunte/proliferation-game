@@ -44,6 +44,7 @@
         { key: 'phi_high', label: 'High-type confidence ϕH', min: 0.05, max: 1, step: 0.05, dp: 2, help: 'The same for a high-intelligence A' },
         { key: 'prior_high', label: 'Prior Pr(high type)', min: 0, max: 1, step: 0.05, dp: 2, help: 'q₁: B’s starting belief that A is the high type. Also the odds used when the type is drawn at random' },
         { key: 'rollout_k', label: 'Rollout futures K', min: 1, max: 5, step: 1, dp: 0, help: 'With the rollout policy: how many simulated futures A plays out from each candidate action. Each game takes a few seconds per K' },
+        { key: 'ant_mix', label: 'Share of rounds A anticipates', min: 0, max: 1, step: 0.05, dp: 2, help: 'With “Anticipate B some of the time”: probability A plays the anticipating action instead of the heat rule' },
         { key: 'zeta', label: 'Mode randomness ζ', min: 0, max: 30, step: 0.5, dp: 1, help: 'A picks inspect, strike or blockade with odds ∝ exp(best score / ζ), then that mode’s best target. Larger ζ hides A’s type longer; 0 = always the best mode' },
       ],
     },
@@ -140,6 +141,16 @@
       name: 'always strike',
       short: 'Every round A strikes the facility with the best strike score under its heat estimate.',
       long: 'A single-mode doctrine.',
+    },
+    anticipate_mix: {
+      name: 'anticipation, some of the time',
+      short: 'Each round A plays the anticipating action with the probability set by “Share of rounds A anticipates” (Country A strategy settings) and the heat rule otherwise, so a learning B can’t be sure what A is.',
+      long: 'Hiding the anticipation keeps a learning B from dodging it.',
+    },
+    anticipate2: {
+      name: 'second-level anticipation',
+      short: 'A knows B is learning (B’s belief follows from the public history), so it solves the plan B actually makes against its mixed prediction and hits that.',
+      long: 'One level ahead of a learning B.',
     },
     schedule: {
       name: 'the policy-iteration schedule',
@@ -283,6 +294,7 @@
     $('p-b_belief').value = params.b_belief;
     $('p-network').value = params.network || 'current';
     $('p-contested').checked = !!params.contested;
+    $('p-b_learns').checked = !!params.b_learns;
     readStockInputs(stock);
     updateStockTotal();
     updateTypeLabels();
@@ -299,6 +311,7 @@
       network: $('p-network').value,
       a_schedule: $('p-a_policy').value === 'schedule' ? piSchedule() : undefined,
       contested: $('p-contested').checked ? 1 : 0,
+      b_learns: $('p-b_learns').checked ? 1 : 0,
     };
     PARAM_DEFS.forEach((p) => {
       const el = $(`p-${p.key}`);
@@ -717,7 +730,7 @@
       const sched = ev.scheduled ? ` (this stage of the policy-iteration schedule)` : '';
       badges.innerHTML += `<p class="a-why">A plays <b>${(POLICY_TEXT[ev.policy] || POLICY_TEXT.heat).name}</b>${sched}.${extra} ` +
         `Odds: inspect ${pct(kp.inspect)} · strike ${pct(kp.facility)} · blockade ${pct(kp.blockade)}; this exact pick ${pct(ev.choice_prob)}. ` +
-        `B still predicts A with the report’s heat rule.</p>`;
+        (sim.params.b_learns ? 'B predicts A with the heat rule mixed with the anticipating action, weighted by how much it suspects anticipation.</p>' : `B still predicts A with the report’s heat rule.</p>`);
     } else if (ev) {
       const kp = ev.kind_probs, pct = (x) => `${fmt(x * 100, 0)}%`;
       if (st.intel) {
@@ -752,7 +765,7 @@
     const llmB = ev && ev.llm && ev.llm.b;
     b.innerHTML = `${llmB ? `
       <dt>LLM</dt><dd>${llmB.reasoning}${llmB.notes.length ? ` <span class="muted">(fixed: ${llmB.notes.join('; ')})</span>` : ''}</dd>` : ''}
-      <dt>Belief</dt><dd>${beliefText}</dd>
+      <dt>Belief</dt><dd>${beliefText}</dd>${st.ant_belief ? `<dt>Suspects anticipation</dt><dd>Pr(A anticipates B) ${fmt(100 * st.ant_belief.r, 0)}% → ${fmt(100 * st.ant_belief.r_next, 0)}% after seeing A’s action</dd>` : ''}
       <dt>Posture</dt><dd>${mood} · threats weighted ×${fmt(po.gamma, 2)} · needs ${fmt(po.need, 0)} in ${po.rounds_left} round${po.rounds_left === 1 ? '' : 's'} (${fmt(po.required_pace, 0)}/round, ${fmt(po.urgency * 100, 0)}% of top pace)</dd>
       <dt>Imports</dt><dd>${listNodes(st.imports, 1, 0.05)}</dd>
       <dt>Open research</dt><dd>${listNodes(st.n_open)}</dd>
@@ -1450,6 +1463,24 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
       chart('B’s share of “rush” (dotted: equilibrium 0.71)', 'b', 0.709) + `<p class="fp-legend">${legend}</p><p class="hint">x axis: iteration, log scale, up to 20,000.</p>`;
   }
 
+  // Breakouts vs how often A anticipates, against a learning and a naive B (seeds 1-100 per type)
+  const MIX_LEARN = [[0, 56.0], [0.1, 33.0], [0.25, 13.0], [0.4, 13.0], [0.5, 17.0], [0.75, 32.5], [0.9, 47.5], [1, 61.0]];
+  const MIX_NAIVE = [[0, 55.0], [0.1, 32.5], [0.25, 11.5], [0.4, 1.5], [0.5, 1.0], [0.75, 0.0], [0.9, 0.0], [1, 0.0]];
+  function drawMix() {
+    const W = 340, H = 200, L = 36, B = 30, T = 22;
+    const X = (l) => L + (W - L - 10) * l, Y = (v) => T + (H - T - B) * (1 - v / 70);
+    let g = `<svg viewBox="0 0 ${W} ${H}" class="fp-svg" role="img" aria-label="Breakouts against how often A anticipates"><text x="${L}" y="14" class="fp-title">Breakouts per 100 (avg of Low, High)</text>`;
+    [0, 35, 70].forEach((v) => { g += `<line x1="${L}" x2="${W - 10}" y1="${Y(v)}" y2="${Y(v)}" class="fp-grid"/><text x="${L - 6}" y="${Y(v) + 4}" class="fp-ax" text-anchor="end">${v}</text>`; });
+    [0, 0.25, 0.5, 0.75, 1].forEach((l) => { g += `<text x="${X(l)}" y="${H - 14}" class="fp-ax" text-anchor="middle">${l * 100}%</text>`; });
+    g += `<text x="${(L + W) / 2}" y="${H - 2}" class="fp-ax" text-anchor="middle">share of rounds A anticipates</text>`;
+    [[MIX_LEARN, '#ff3d7f', 'B learns'], [MIX_NAIVE, '#2fe0c2', 'B doesn’t learn']].forEach(([d, c, name], k) => {
+      g += `<polyline fill="none" stroke="${c}" stroke-width="2" points="${d.map(([l, v]) => `${X(l).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}"/>`;
+      d.forEach(([l, v]) => { g += `<circle cx="${X(l)}" cy="${Y(v)}" r="3" fill="${c}"/>`; });
+      g += `<text x="${L + 150}" y="${T + 14 + 14 * k}" class="fp-ax" text-anchor="start" fill="${c}" style="fill:${c}">${name}</text>`;
+    });
+    $('mix-chart').innerHTML = g + '</svg>';
+  }
+
   // Policy iteration (results/pi_*.json, made by tools/policy_iteration.js)
   const PI = window.PI_DATA || [];
   let piIdx = 0;
@@ -1521,6 +1552,9 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
     $('pi-variant').innerHTML = PI.map((v, k) => `<option value="${k}">${v.label}</option>`).join('');
     $('pi-variant').addEventListener('change', () => { piIdx = +$('pi-variant').value; renderPI(); if ($('p-a_policy').value === 'schedule') scheduleApply(); });
     renderPI();
+    $('ex1-learn').addEventListener('click', () => loadExample({ seed: 40, a_policy: 'anticipate', b_learns: 1 }, 0));
+    $('ex1-mix').addEventListener('click', () => loadExample({ seed: 40, a_policy: 'anticipate_mix', ant_mix: 0.3, b_learns: 1 }, 0));
+    drawMix();
     $('ex3-schedule').addEventListener('click', () => loadExample({ seed: 40, a_policy: 'schedule' }, 0));
     $('ex1-load').addEventListener('click', () => loadExample({ seed: 40 }, 7, runCompare));
     $('ex3-load').addEventListener('click', () => loadExample({ seed: 40, a_policy: 'rollout' }, 0));

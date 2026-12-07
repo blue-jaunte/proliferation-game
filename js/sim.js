@@ -91,7 +91,10 @@
     b_posture: 'baseline',      // 'baseline' (report), 'rush', 'stealth', 'cautious', 'stash_surge'
     rollout_k: 3,               // rollout policy: simulated futures per candidate action
     network: 'current',         // B's roads: 'sparse', 'current' (report), 'dense', 'complete'
-    contested: 0,               // 1 = a strike cuts the struck facility's roads for the next round
+    contested: 0,
+    b_learns: 0,                // 1 = B updates a belief that A anticipates its plan, and dodges
+    b_ant_prior: 0.1,           // B's prior that A is an anticipator
+    ant_mix: 0.5,               // anticipate_mix: probability A plays the anticipating action               // 1 = a strike cuts the struck facility's roads for the next round
     // Spreading B's stock (spread-materiel branch); both off by default, as in the report
     site_cap: 0,                // max research (open + covert) per facility per round; 0 = no cap
     inland_hardening: 0,        // share of losses inland (non-port) facilities avoid, 0..1
@@ -175,6 +178,8 @@
         ? INTEL_TYPES.map((_, k) => (k === intelK ? 1 : 0)) : INTEL_TYPES.map(() => 1 / INTEL_TYPES.length),
       // B's probability that A is the high type, at the start of the next round
       q: p.b_belief === 'known' ? (type === 'H' ? 1 : 0) : p.prior_high,
+      // b_learns: B's belief that A anticipates its plan
+      r_ant: p.b_ant_prior ?? 0.1,
       // Random stream for Country A's draws, seeded separately from the stockpile.
       rng: makeRng((p.seed * 7919 + 17) >>> 0),
       // doctrine_game: A draws its doctrine once per game, from its own stream
@@ -808,6 +813,19 @@
     return { removed: seized + destroyed + blocked, progress };
   }
 
+  // The action an anticipating A plays against B's plan for marginals (pi, atk), computed on
+  // stock estimate mA: the action that hurts that plan most (units removed minus B's progress).
+  async function anticipateIdx(sim, t, pi, atk, mA, actions) {
+    const p = sim.params;
+    const { result } = await bRound(sim, t, pi, atk, mA, {});
+    let best = 0, bestV = -Infinity;
+    actions.forEach((a, k) => {
+      const sc = scoreAction(p, mA, result, a);
+      if (sc.removed - sc.progress > bestV + 1e-9) { bestV = sc.removed - sc.progress; best = k; }
+    });
+    return { best, bestV };
+  }
+
   async function rolloutScores(sim, actions, m0, ownProbs, t) {
     const p = sim.params;
     const K = Math.max(1, Math.round(p.rollout_k || 3));
@@ -870,6 +888,19 @@
     }
     const { pi, atk } = marginals(actions, predicted);
 
+    // B learns whether A anticipates it (b_learns): B holds a belief r that A is an
+    // anticipator, i.e. plays the action that hurts B's heat-rule plan most. B can compute that
+    // action itself (it sees the heat and knows A's estimate), so it plans against the mix
+    // (1 - r) x heat rule + r x that action, and updates r by Bayes' rule after seeing A's move.
+    let piB = pi, atkB = atk, antInfo = null, predB = predicted;
+    if (p.b_learns) {
+      const r = sim.r_ant;
+      const ant = await anticipateIdx(sim, t, pi, atk, m_hat, actions);
+      predB = predicted.map((x, k) => (1 - r) * x + r * (k === ant.best ? 1 : 0));
+      ({ pi: piB, atk: atkB } = marginals(actions, predB));
+      antInfo = { r, idx: ant.best };
+    }
+
     // Country A draws one action from its policy: by default its own type's heat rule
     let ownProbs = probsW ? probsW[sim.intelK] : actions.map((a) => a.prob);
     let policyInfo = null;
@@ -889,14 +920,22 @@
       // (on its heat estimate of the stock, or on the true stock as a benchmark) and plays the
       // action that hurts that plan most: units removed minus B's progress.
       const mA = policy === 'anticipate_full' ? curr_m : m_hat;
-      const { result } = await bRound(sim, t, pi, atk, mA, {});
-      let best = 0, bestV = -Infinity;
-      actions.forEach((a, k) => {
-        const sc = scoreAction(p, mA, result, a);
-        if (sc.removed - sc.progress > bestV + 1e-9) { bestV = sc.removed - sc.progress; best = k; }
-      });
+      const { best, bestV } = await anticipateIdx(sim, t, pi, atk, mA, actions);
       ownProbs = actions.map((_, k) => (k === best ? 1 : 0));
       policyInfo = { predicted_value: bestV };
+    } else if (policy === 'anticipate_mix') {
+      // Hide the anticipation: play the anticipating action with probability ant_mix and the
+      // heat rule otherwise, so a learning B can't tell for sure which kind of A it faces.
+      const { best } = await anticipateIdx(sim, t, pi, atk, m_hat, actions);
+      const lam = p.ant_mix ?? 0.5;
+      ownProbs = ownProbs.map((x, k) => (1 - lam) * x + (k === best ? lam : 0));
+      policyInfo = { mix: lam };
+    } else if (policy === 'anticipate2') {
+      // Second-level anticipation: A knows B is learning (B's belief r follows from public
+      // history), so it solves B's actual plan, made against B's mixed prediction, and hits that.
+      const { best, bestV } = await anticipateIdx(sim, t, piB, atkB, m_hat, actions);
+      ownProbs = actions.map((_, k) => (k === best ? 1 : 0));
+      policyInfo = { predicted_value: bestV, level: 2 };
     } else if (policy === 'rollout' || policy === 'rollout_full') {
       // Rollout (one step of policy iteration): score each mode's best target, and the heat
       // rule's own draw, by playing the rest of the game K times with the heat rule against
@@ -929,6 +968,14 @@
       if (denom > 1e-300) qNext = q * pH[choiceIdx] / denom;
     }
     sim.q = qNext;
+    if (antInfo) {
+      const eps = 0.05;
+      const la = choiceIdx === antInfo.idx ? 1 - eps : eps / (actions.length - 1);
+      const lh = Math.max(1e-12, predicted[choiceIdx]);
+      antInfo.like_ant = la; antInfo.like_heat = lh;
+      antInfo.r_next = (antInfo.r * la) / (antInfo.r * la + (1 - antInfo.r) * lh);
+      sim.r_ant = antInfo.r_next;
+    }
     const insp = zeros();
     if (choice.kind === 'inspect') choice.set.forEach((i) => { insp[i] = 1; });
     const strike = choice.kind === 'facility' ? { kind: 'facility', id: choice.id } : null;
@@ -936,7 +983,7 @@
 
     // ---- Country B's round parameters ----
     const T = p.rounds;
-    const { need, roundsLeft, v, heatCost, urgency, comfort, gamma, plan, result } = await bRound(sim, t, pi, atk, curr_m, opts);
+    const { need, roundsLeft, v, heatCost, urgency, comfort, gamma, plan, result } = await bRound(sim, t, piB, atkB, curr_m, opts);
     const col = (name) => (result.Columns[name] ? result.Columns[name].Primal : 0);
     const clean = (x) => (Math.abs(x) < 1e-9 ? 0 : x);
 
@@ -1005,8 +1052,8 @@
       round: t,
       m: curr_m.slice(),
       h: curr_h.slice(),
-      pi_est: pi,
-      strike_est: atk,
+      pi_est: piB,
+      strike_est: atkB,
       posture: {
         gamma, urgency, need, rounds_left: roundsLeft,
         on_schedule: clamp((1 - urgency) / (1 - comfort), 0, 1),
@@ -1028,6 +1075,7 @@
         phi: sim.type === 'H' ? p.phi_high : p.phi_low,
       },
       a_type: sim.type,
+      ant_belief: antInfo,
       network: p.network || 'current',
       cut: p._cut || 0,
       intel: probsW ? { k: sim.intelK, w: INTEL_TYPES[sim.intelK], belief: beliefW } : null,
