@@ -47,6 +47,10 @@
       </div>
     </div>
     <div class="topbar-right">
+      <div class="view-switch" role="radiogroup" aria-label="Page view">
+        <label title="The main game: a few strategies and the core settings"><input type="radio" name="view_mode" value="simple"><span>Simple</span></label>
+        <label title="Every experiment, toggle and analysis tool"><input type="radio" name="view_mode" value="explore"><span>Explore</span></label>
+      </div>
       <span class="chip chip-type"><span class="chip-text" id="type-chip-text">A: low type</span></span>
       <span class="chip" id="solver-chip" role="status" aria-live="polite"><span class="dot"></span><span class="chip-text">Loading solver…</span></span>
       <span class="round-pill" aria-live="polite"><span class="label">Round</span> <b id="top-round">0</b><span class="muted">/<span id="top-rounds">20</span></span></span>
@@ -66,32 +70,36 @@
           <label for="p-a_policy" class="select-label">Country A policy</label>
           <select id="p-a_policy" name="a_policy" class="select">
             <option value="heat">Heat rule (report)</option>
-            <option value="corrected">Corrected heat reading</option>
+            <option value="corrected" data-explore>Corrected heat reading</option>
             <option value="stage_eq">One-round equilibrium</option>
-            <option value="doctrine_game">Doctrine mix, per game</option>
-            <option value="doctrine_round">Doctrine mix, per round</option>
+            <option value="doctrine_game" data-explore>Doctrine mix, per game</option>
+            <option value="doctrine_round" data-explore>Doctrine mix, per round</option>
             <option value="anticipate">Anticipate B’s plan (heat estimate)</option>
-            <option value="anticipate_full">Anticipate B’s plan (true stock)</option>
+            <option value="anticipate_full" data-explore>Anticipate B’s plan (true stock)</option>
+            <option value="llm">LLM decides (OpenRouter)</option>
           </select>
           <p class="hint" id="a-policy-hint"></p>
           <label for="p-b_posture" class="select-label">Country B strategy</label>
           <select id="p-b_posture" name="b_posture" class="select">
             <option value="baseline">Baseline LP (report)</option>
-            <option value="rush">Rush</option>
-            <option value="stealth">Stealth</option>
-            <option value="cautious">Cautious</option>
-            <option value="stash_surge">Stash, then surge</option>
+            <option value="llm">LLM decides (OpenRouter)</option>
+            <option value="rush" data-explore>Rush</option>
+            <option value="stealth" data-explore>Stealth</option>
+            <option value="cautious" data-explore>Cautious</option>
+            <option value="stash_surge" data-explore>Stash, then surge</option>
           </select>
           <p class="hint" id="b-posture-hint"></p>
-          <p class="hint">Each option matches a branch of the Python testbed (<code>wargame/</code>). Rollout and Q-learning run only in Python.</p>
+          <p class="hint" data-explore>Each option matches a branch of the Python testbed (<code>wargame/</code>). Rollout and Q-learning run only in Python.</p>
         </fieldset>
         <fieldset class="group">
           <legend>Country A type</legend>
+          <div data-explore>
           <label for="p-type_model" class="select-label">What A’s type means</label>
           <select id="p-type_model" name="type_model" class="select">
             <option value="phi">Confidence in heat, ϕ (report)</option>
             <option value="intel">Intelligence quality (5 levels)</option>
           </select>
+          </div>
           <div id="intel-level-row" hidden>
             <label for="p-intel_level" class="select-label">A’s intelligence level</label>
             <select id="p-intel_level" name="intel_level" class="select">
@@ -238,15 +246,15 @@
         <h2 id="findings-title">What this run shows</h2>
       </div>
       <p class="findings-text" id="findings-game" aria-live="polite"></p>
-      <p class="findings-text" id="findings-batch"></p>
-      <div class="compare">
+      <p class="findings-text" id="findings-batch" data-explore></p>
+      <div class="compare" data-explore>
         <button type="button" class="btn" id="btn-compare">Compare A’s strategies at this round</button>
         <p class="hint" id="compare-note">Replays this exact game to the start of the round on screen, asks every A strategy what it would do in that state, and scores each one against B’s plan for the round.</p>
         <div id="compare-out" aria-live="polite"></div>
       </div>
-      <div class="llm">
-        <h3 class="llm-title">LLM advisor</h3>
-        <p class="hint">Sends the rules, the history and the current state to a language model through OpenRouter and asks for the next move. Your key goes only from this browser to openrouter.ai, and is saved in this browser only if you tick Remember.</p>
+      <div class="llm" id="llm-panel">
+        <h3 class="llm-title">LLM player</h3>
+        <p class="hint">Choose “LLM decides” as Country A’s policy or Country B’s strategy. Each round the LLM gets the rules, the history and what that side can see, picks the move itself (no LP), and the move is played; Step or Play continues round after round. Your key goes only from this browser to openrouter.ai, and is saved in this browser only if you tick Remember.</p>
         <div class="llm-grid">
           <label for="llm-key" class="select-label">OpenRouter API key</label>
           <input id="llm-key" type="password" class="text-input" placeholder="sk-or-…" autocomplete="off">
@@ -255,15 +263,7 @@
           <input id="llm-model" class="text-input" list="llm-models" placeholder="loading models…">
           <datalist id="llm-models"></datalist>
           <p class="hint" id="llm-model-hint"></p>
-          <label for="llm-side" class="select-label">LLM plays</label>
-          <select id="llm-side" class="select">
-            <option value="off">Nobody (advice only)</option>
-            <option value="A">Country A</option>
-            <option value="B">Country B</option>
-            <option value="both">Both</option>
-          </select>
         </div>
-        <button type="button" class="btn" id="btn-llm-ask">Ask for advice on the next round</button>
         <div id="llm-out" aria-live="polite"></div>
       </div>
     </section>

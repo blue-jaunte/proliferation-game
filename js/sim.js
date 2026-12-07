@@ -578,7 +578,7 @@
     const outcomes = new Map();
     const outcome = async (k) => {
       if (!outcomes.has(k)) {
-        const st = await stepSim(clone(), { forceIdx: k, cache });
+        const st = await stepSim(clone(), { forceIdx: k, cache, bResult: (movesByRound[round] || {}).bResult });
         outcomes.set(k, { removed: st.seized + st.destroyed + st.blocked, progress: st.progress, seized: st.seized, destroyed: st.destroyed, blocked: st.blocked });
       }
       return outcomes.get(k);
@@ -672,7 +672,8 @@
     const target = need > 0 ? need + NEED_MARGIN : 0;
     const plan = { pi: pi.map(inflate), atk: atk.map(inflate), v, heatCost, need: target, openCap: undefined };
     applyPosture(p, t, plan, opts.bPosture);
-    const cached = opts.cache && opts.cache.result;
+    // opts.bResult: an allocation B's LLM chose (see allocToResult), used instead of the LP
+    const cached = (opts.cache && opts.cache.result) || opts.bResult;
     let result = cached || await solveLP(buildLP(p, m, plan.pi, plan.atk, plan));
     if (result.Status !== 'Optimal') throw new Error(`Round ${t}: solver returned "${result.Status}"`);
     const col = (name) => (result.Columns[name] ? result.Columns[name].Primal : 0);
@@ -696,6 +697,60 @@
     if (opts.cache) opts.cache.result = result;
     return { need, roundsLeft, v, heatCost, urgency, comfort, gamma, plan, result };
   }
+
+  // B's LLM allocation -> an LP-like result. Repairs it to be feasible: research and shipments are
+  // non-negative, shipments only go to neighbours, each facility uses at most its stock (scaled
+  // down if over), total research is within the budget (scaled down if over), no research where
+  // labs are not allowed; whatever is left is idle. Returns { result, notes }.
+  function allocToResult(sim, alloc) {
+    const p = sim.params, m = sim.curr_m;
+    const notes = [];
+    const o = zeros(), k = zeros(), z = zeros();
+    const ships = new Map();
+    const pos = (x) => Math.max(0, +x || 0);
+    (alloc.research || []).forEach((r) => {
+      const i = (+r.facility) - 1;
+      if (!(i >= 0 && i < N)) return;
+      o[i] += pos(r.open); k[i] += pos(r.covert ?? r.discreet);
+      if (p.deep_covert) z[i] += pos(r.deep_covert ?? r.zero_heat);
+    });
+    (alloc.ships || alloc.shipments || []).forEach((f) => {
+      const u = +f.from, w = +f.to, x = pos(f.amount);
+      if (!x) return;
+      if (!(NEIGHBORS[u] || []).includes(w)) { notes.push(`dropped ${fmtN(x)} from F${u} to F${w} (not connected)`); return; }
+      ships.set(`${u}_${w}`, (ships.get(`${u}_${w}`) || 0) + x);
+    });
+    if (p.inland_labs) IMPORT_NODES.forEach((i) => { if (o[i - 1] + k[i - 1] + z[i - 1] > 0) notes.push(`no research at port F${i}`); o[i - 1] = k[i - 1] = z[i - 1] = 0; });
+    for (let i = 0; i < N; i++) {
+      let out = 0;
+      ships.forEach((x, key) => { if (+key.split('_')[0] === i + 1) out += x; });
+      const used = o[i] + k[i] + z[i] + out;
+      if (used > m[i] + 1e-9) {
+        const f = used > 0 ? m[i] / used : 0;
+        notes.push(`F${i + 1} used ${fmtN(used)} but has ${fmtN(m[i])}; scaled down`);
+        o[i] *= f; k[i] *= f; z[i] *= f;
+        ships.forEach((x, key) => { if (+key.split('_')[0] === i + 1) ships.set(key, x * f); });
+      }
+    }
+    const R = sum(o) + sum(k) + sum(z);
+    if (R > p.budget + 1e-9) {
+      const f = p.budget / R;
+      notes.push(`research ${fmtN(R)} is over the budget ${p.budget}; scaled down`);
+      for (let i = 0; i < N; i++) { o[i] *= f; k[i] *= f; z[i] *= f; }
+    }
+    const Columns = {};
+    for (let i = 0; i < N; i++) {
+      let out = 0;
+      ships.forEach((x, key) => { if (+key.split('_')[0] === i + 1) out += x; });
+      Columns[`o_${i + 1}`] = { Primal: o[i] };
+      Columns[`k_${i + 1}`] = { Primal: k[i] };
+      Columns[`z_${i + 1}`] = { Primal: z[i] };
+      Columns[`s_${i + 1}`] = { Primal: Math.max(0, m[i] - o[i] - k[i] - z[i] - out) };
+    }
+    ships.forEach((x, key) => { Columns[`f_${key}`] = { Primal: x }; });
+    return { result: { Status: 'Optimal', Columns }, notes };
+  }
+  const fmtN = (x) => (Math.round(x * 10) / 10).toString();
 
   // Score one A action against a solved B plan, for stock m: units removed (seized + destroyed +
   // imports blocked) and B's progress, computed exactly as stepSim resolves a round.
@@ -919,7 +974,7 @@
   }
 
   global.BreakoutSim = {
-    N, EDGES, POSITIONS, IMPORT_NODES, REMOTE_NODES, INTEL_TYPES, listActions: (sim) => assessA(sim, sim.params.phi_low).actions, DEFAULTS, exposure, heatScale, inspectionSets, compareRound,
+    N, EDGES, POSITIONS, IMPORT_NODES, REMOTE_NODES, INTEL_TYPES, NEIGHBORS, allocToResult, listActions: (sim) => assessA(sim, sim.params.phi_low).actions, DEFAULTS, exposure, heatScale, inspectionSets, compareRound,
     randomStockpile, createSim, stepSim, loadSolver, buildLP,
   };
 })(window);

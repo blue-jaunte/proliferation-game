@@ -30,7 +30,7 @@
       ],
     },
     {
-      title: 'Detection & seizure', open: false, params: [
+      title: 'Detection & seizure', explore: true, open: false, params: [
         { key: 'penalty_open', label: 'Open seizure rate', min: 0.2, max: 1, step: 0.05, dp: 2 },
         { key: 'penalty_covert', label: 'Covert seizure rate', min: 0, max: 0.5, step: 0.05, dp: 2 },
         { key: 'penalty_idle', label: 'Idle seizure rate', min: 0.1, max: 1, step: 0.05, dp: 2 },
@@ -47,21 +47,21 @@
       ],
     },
     {
-      title: 'Look-ahead B', open: true, params: [
+      title: 'Look-ahead B', explore: true, open: true, params: [
         { key: 'lookahead', type: 'toggle', label: 'B looks one round ahead', help: 'B prices the heat it makes by how much it will draw A’s inspections and strikes next round (assuming A’s attention follows heat shares), instead of only the small heat-aversion cost. Off in the report' },
         { key: 'lookahead_weight', label: 'Look-ahead weight', min: 0.05, max: 2, step: 0.05, dp: 2, help: 'Share of that expected next-round loss B counts. 1 = all of it' },
         { key: 'lookahead_dodge', type: 'toggle', label: 'Count only strikes', help: 'B can ship stock out before an inspection it sees coming, but not before a strike. On: the look-ahead counts only strikes' },
       ],
     },
     {
-      title: 'Three research levels', open: true, params: [
+      title: 'Three research levels', explore: true, open: true, params: [
         { key: 'deep_covert', type: 'toggle', label: 'Add zero-heat covert research', help: 'B gets three levels: open, discreet (the report’s covert research, renamed) and covert, which makes no heat at all but gives less progress. Off in the report' },
         { key: 'alpha_deep', label: 'Covert speed (level 3)', min: 0.05, max: 0.35, step: 0.05, dp: 2, help: 'Progress per unit of covert research. Discreet research gives 0.35' },
         { key: 'penalty_deep', label: 'Covert seizure rate (level 3)', min: 0, max: 0.3, step: 0.05, dp: 2, help: 'Share of covert research seized if A inspects the facility. Discreet research loses 0.10' },
       ],
     },
     {
-      title: 'Spreading B’s stock', open: true, params: [
+      title: 'Spreading B’s stock', explore: true, open: true, params: [
         { key: 'inland_labs', type: 'toggle', label: 'Labs inland only', help: 'The ports (1–3) receive imports, store and ship, but research happens only at facilities 4–10, so stock must travel inland to make progress. B values a unit at a port below one at a lab. Off in the report; a budget near 120 restores its balance' },
         { key: 'port_value', label: 'Value of stock at a port', min: 0.1, max: 1, step: 0.05, dp: 2, help: 'With labs inland only: how much B values a unit at a port, relative to a unit at a lab. Lower values push stock inland sooner' },
         { key: 'spread_cap_on', type: 'toggle', label: 'Per-facility research cap', help: 'Each facility can put at most the amount below into research (open + covert) per round, so B can’t pour its whole budget into a few coastal sites. Off in the report' },
@@ -115,6 +115,11 @@
       short: 'The same two doctrines, but A redraws between them every round, which the fictitious-play menu did not include.',
       long: 'Redrawing every round, a strategy that was not on the fictitious-play menu, does far better than the menu’s equilibrium: an equilibrium is only as good as the menu it is computed over.',
     },
+    llm: {
+      name: 'the LLM’s choice',
+      short: 'Each round an LLM (through OpenRouter) gets the rules, the history and what A can see (heat, B’s total stock, past results) and picks A’s action, which is then played. Set the key and model in the LLM player panel.',
+      long: 'An LLM playing A sees only what A can see. If its answer is not a legal action, A falls back to the heat rule for that round.',
+    },
     anticipate: {
       name: 'anticipating B’s plan',
       short: 'B’s plan is a known LP solved against the heat rule, so A solves that LP itself on its heat estimate of the stock and plays the action that hurts the predicted plan most (units removed minus B’s progress).',
@@ -127,6 +132,7 @@
     },
   };
   const POSTURE_TEXT = {
+    llm: 'Each round an LLM sees B’s full state and history and chooses B’s research and shipments itself, instead of the LP. Set the key and model in the LLM player panel.',
     baseline: 'The report’s LP: weighs progress now against stock kept and heat made.',
     rush: 'Maximizes this round’s expected progress; ignores leftover stock and heat.',
     stealth: 'Prices heat three times as high, so it leans on covert research.',
@@ -173,6 +179,7 @@
     PARAM_GROUPS.forEach((g) => {
       const d = document.createElement('details');
       d.className = 'group';
+      if (g.explore) d.dataset.explore = '';
       d.open = g.open;
       d.innerHTML = `<summary class="group-toggle"><span>${g.title}</span><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></summary>`;
       g.params.forEach((p) => {
@@ -336,6 +343,7 @@
           $('map-overlay-text').textContent = `Asking the LLM about round ${r}…`;
           llmMoves[r] = await llmMove(current, llmSide());
           if (current !== sim) continue;
+          $('llm-out').innerHTML = `<p class="llm-move">Round ${r}: ${llmMoveText(llmMoves[r])}</p>`;
         }
         await S.stepSim(current, llmMoves[r] || {});
         if (current !== sim) continue;
@@ -679,7 +687,7 @@
       : `Pr(high) ${pct(bl.q)} → ${pct(bl.q_next)} after seeing A’s action (likelihood low ${pct(bl.like_low)} · high ${pct(bl.like_high)})`;
     const llmB = ev && ev.llm && ev.llm.b;
     b.innerHTML = `${llmB ? `
-      <dt>LLM</dt><dd>Chose <b>${llmB.raw.strategy}</b>${llmB.valid ? '' : ' (unknown, so B kept its own)'}. ${llmB.reasoning}</dd>` : ''}
+      <dt>LLM</dt><dd>${llmB.reasoning}${llmB.notes.length ? ` <span class="muted">(fixed: ${llmB.notes.join('; ')})</span>` : ''}</dd>` : ''}
       <dt>Belief</dt><dd>${beliefText}</dd>
       <dt>Posture</dt><dd>${mood} · threats weighted ×${fmt(po.gamma, 2)} · needs ${fmt(po.need, 0)} in ${po.rounds_left} round${po.rounds_left === 1 ? '' : 's'} (${fmt(po.required_pace, 0)}/round, ${fmt(po.urgency * 100, 0)}% of top pace)</dd>
       <dt>Imports</dt><dd>${listNodes(st.imports, 1, 0.05)}</dd>
@@ -988,7 +996,11 @@
   let llmMoves = {};            // round -> stepSim options chosen by the LLM ({forceIdx, bPosture, llm})
   const LLM_PREFS = ['anthropic/claude-sonnet-5.5', 'anthropic/claude-sonnet-5', 'anthropic/claude-sonnet-4.5',
     'openai/gpt-5-mini', 'google/gemini-2.5-flash'];
-  const llmSide = () => $('llm-side').value;
+  // Which side(s) the LLM plays, from the A policy and B strategy menus
+  const llmSide = () => {
+    const a = applied && applied.params.a_policy === 'llm', b = applied && applied.params.b_posture === 'llm';
+    return a && b ? 'both' : a ? 'A' : b ? 'B' : 'off';
+  };
   async function initLLM() {
     const saved = localStorage.getItem('breakout_llm_key');
     if (saved) { $('llm-key').value = saved; $('llm-remember').checked = true; }
@@ -999,16 +1011,6 @@
       localStorage.setItem('breakout_llm_model', $('llm-model').value.trim());
     };
     ['llm-key', 'llm-remember', 'llm-model'].forEach((id) => $(id).addEventListener('change', save));
-    // A change of who the LLM controls replays the game from the start with the new controller
-    $('llm-side').addEventListener('change', () => applyForm(0));
-    $('btn-llm-ask').addEventListener('click', async () => {
-      const side = llmSide() === 'off' ? 'both' : llmSide();
-      $('llm-out').innerHTML = '<p class="llm-move">Asking…</p>';
-      try {
-        const m = await llmMove(sim, side);
-        $('llm-out').innerHTML = `<p class="llm-move">${llmMoveText(m)}</p>`;
-      } catch (err) { $('llm-out').innerHTML = `<p class="llm-move">Couldn’t ask the LLM: ${err.message}</p>`; }
-    });
     try {
       const res = await fetch('https://openrouter.ai/api/v1/models');
       const list = (await res.json()).data || [];
@@ -1064,7 +1066,7 @@ Heat at a facility = ${'${lam}'} x last round's heat + open research + 0.15 x co
     const common = `Round ${t} of ${p.rounds} is next. B's cumulative progress so far: ${fmt(s.cum_p, 1)} of ${p.breakout_goal}.\nCurrent heat: ${s.curr_h.map((h, i) => `F${i + 1}:${fmt(h, 1)}`).join(' ')}. B's total stock: ${fmt(M, 0)}.`;
     const move = { llm: {} };
     if (side === 'A' || side === 'both') {
-      const ans = await askLLM(`${rules}\nYou advise Country A. Answer with only a JSON object: {"action": "inspect" | "strike" | "blockade", "facilities": [three facility numbers, for inspect], "facility": number (for strike), "reasoning": "two or three sentences"}.`,
+      const ans = await askLLM(`${rules}\nYou play Country A. Your answer is carried out as this round's action. Answer with only a JSON object: {"action": "inspect" | "strike" | "blockade", "facilities": [three facility numbers, for inspect], "facility": number (for strike), "reasoning": "two or three sentences"}.`,
         `History:\n${historyText(s, 'A')}\n\n${common}\nWhat should A do this round?`);
       const actions = S.listActions(s);
       let idx = -1;
@@ -1077,11 +1079,15 @@ Heat at a facility = ${'${lam}'} x last round's heat + open research + 0.15 x co
       if (idx >= 0) move.forceIdx = idx;
     }
     if (side === 'B' || side === 'both') {
-      const ans = await askLLM(`${rules}\nYou advise Country B. Each round B's linear program plans its research and shipments under one of these strategies: baseline (weighs progress now against stock kept and heat), rush (maximizes this round's progress, ignores risk), stealth (prices heat three times as high, leans on covert research), cautious (plans as if A's inspections and strikes were twice as likely). Answer with only a JSON object: {"strategy": "baseline" | "rush" | "stealth" | "cautious", "reasoning": "two or three sentences"}.`,
-        `History:\n${historyText(s, 'B')}\n\n${common}\nB's stock now: ${s.curr_m.map((m, i) => `F${i + 1}:${fmt(m, 0)}`).join(' ')}. B needs ${fmt(Math.max(0, p.breakout_goal - s.cum_p), 0)} more progress in ${p.rounds - t + 1} rounds (at most ${p.budget} per round). Which strategy should B use this round?`);
-      const ok = ['baseline', 'rush', 'stealth', 'cautious'].includes(ans.strategy);
-      move.llm.b = { reasoning: ans.reasoning || '', valid: ok, raw: ans };
-      if (ok) move.bPosture = ans.strategy;
+      const nb = Array.from({ length: S.N }, (_, i) => `F${i + 1}: ${S.NEIGHBORS[i + 1].map((j) => `F${j}`).join(', ')}`).join('; ');
+      const levels = p.deep_covert ? `"open", "covert" (the discreet level: progress ${p.alpha_covert}, 15% heat) and "deep_covert" (progress ${p.alpha_deep}, no heat, seized at ${p.penalty_deep})` : '"open" and "covert"';
+      const ans = await askLLM(`${rules}
+You play Country B. Decide this round's allocation yourself: how much of each facility's stock goes to ${levels} research, and what to ship to neighbouring facilities (shipments arrive this round; a strike on the sending facility destroys them before they leave). Anything not used stays idle. Total research across all facilities must be at most ${p.budget}${p.inland_labs ? `; no research at the ports ${S.IMPORT_NODES.join(', ')}` : ''}. Neighbours: ${nb}.
+Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert": y${p.deep_covert ? ', "deep_covert": z' : ''}}], "ships": [{"from": u, "to": w, "amount": x}], "reasoning": "two or three sentences"}.`,
+        `History (what you saw and did):\n${historyText(s, 'B')}\n\n${common}\nYour stock now: ${s.curr_m.map((m, i) => `F${i + 1}:${fmt(m, 1)}`).join(' ')}. You need ${fmt(Math.max(0, p.breakout_goal - s.cum_p), 0)} more progress in ${p.rounds - t + 1} rounds. Choose this round's allocation.`);
+      const conv = S.allocToResult(s, ans);
+      move.bResult = conv.result;
+      move.llm.b = { reasoning: ans.reasoning || '', notes: conv.notes, raw: ans };
     }
     return move;
   }
@@ -1092,7 +1098,7 @@ Heat at a facility = ${'${lam}'} x last round's heat + open research + 0.15 x co
       const act = r.action === 'inspect' ? `Inspect ${(r.facilities || []).map((x) => `F${x}`).join(', ')}` : r.action === 'strike' ? `Strike F${r.facility}` : 'Blockade the ports';
       parts.push(`<b>Country A:</b> ${act}${m.llm.a.valid ? '' : ' (not a legal action, so A falls back to its policy)'}. ${m.llm.a.reasoning}`);
     }
-    if (m.llm.b) parts.push(`<b>Country B:</b> ${m.llm.b.raw.strategy}${m.llm.b.valid ? '' : ' (not a known strategy, so B keeps its own)'}. ${m.llm.b.reasoning}`);
+    if (m.llm.b) parts.push(`<b>Country B:</b> ${m.llm.b.reasoning}${m.llm.b.notes.length ? ` (fixed: ${m.llm.b.notes.join('; ')})` : ''}`);
     return parts.join('\n');
   }
 
@@ -1199,8 +1205,40 @@ Heat at a facility = ${'${lam}'} x last round's heat + open research + 0.15 x co
     }
   }
 
+  // ---------- simple / explore view ----------
+  // Simple hides the experimental strategies, toggles and analysis tools. Switching to it
+  // puts every hidden setting back to the report's value, so nothing hidden still applies.
+  function setViewMode(mode, user) {
+    const simple = mode === 'simple';
+    document.body.classList.toggle('simple', simple);
+    document.querySelectorAll('input[name="view_mode"]').forEach((r) => { r.checked = r.value === mode; });
+    document.querySelectorAll('option[data-explore]').forEach((o) => { o.hidden = simple; o.disabled = simple; });
+    try { localStorage.setItem('breakout_view', mode); } catch (e) { /* private mode */ }
+    if (!simple) return;
+    let changed = false;
+    const reset = (id, v) => { const el = $(id); if (el.value !== v) { el.value = v; changed = true; } };
+    ['p-a_policy', 'p-b_posture'].forEach((id) => {
+      const el = $(id);
+      if (el.selectedOptions[0] && el.selectedOptions[0].hasAttribute('data-explore')) reset(id, MODEL_DEFAULTS[el.name]);
+    });
+    reset('p-type_model', 'phi');
+    PARAM_GROUPS.filter((g) => g.explore).forEach((g) => g.params.forEach((p) => {
+      const el = $(`p-${p.key}`);
+      if (p.type === 'toggle') {
+        if (el.checked !== !!MODEL_DEFAULTS[p.key]) { el.checked = !!MODEL_DEFAULTS[p.key]; changed = true; }
+      } else if (parseFloat(el.value) !== MODEL_DEFAULTS[p.key]) { el.value = MODEL_DEFAULTS[p.key]; syncRange(el); changed = true; }
+    }));
+    if (changed && user) {
+      $('p-type_model').dispatchEvent(new Event('change', { bubbles: true }));
+      updateExperimentHints();
+      updateTypeLabels();
+      scheduleApply();
+    }
+  }
+
   // ---------- wiring ----------
   function wire() {
+    document.querySelectorAll('input[name="view_mode"]').forEach((r) => r.addEventListener('change', () => setViewMode(r.value, true)));
     $('btn-next').addEventListener('click', () => { stopPlay(); goTo(view + 1); });
     $('btn-prev').addEventListener('click', () => { stopPlay(); goTo(view - 1); });
     $('btn-reset').addEventListener('click', () => { stopPlay(); goTo(0); });
@@ -1232,6 +1270,9 @@ Heat at a facility = ${'${lam}'} x last round's heat + open research + 0.15 x co
     buildForm();
     buildMap();
     wire();
+    let mode = 'simple';
+    try { mode = localStorage.getItem('breakout_view') === 'explore' ? 'explore' : 'simple'; } catch (e) { /* private mode */ }
+    setViewMode(mode, false);
     applyForm();
     S.loadSolver()
       .then(() => { solverReady = true; setSolverChip('ready', 'HiGHS solver ready'); })
