@@ -478,6 +478,28 @@
       pill(labels, (sx + ex) / 2 + 10, cy - 44, `+${fmt(amt, 1)}`, 'import-pill', 26);
     });
 
+    // Research icons: open (trefoil), discreet (mask; only with three levels), covert (hooded figure)
+    const three = !!sim.params.deep_covert;
+    for (let i = 1; i <= N; i++) {
+      const [cx, cy] = S.POSITIONS[i];
+      const kinds = [];
+      if (st.n_open[i - 1] >= 0.5) kinds.push(['open', 'i-open-res', `Open research ${fmt(st.n_open[i - 1], 1)}`]);
+      if (st.n_covert[i - 1] >= 0.5) {
+        kinds.push(three ? ['discreet', 'i-discreet-res', `Discreet research ${fmt(st.n_covert[i - 1], 1)}`]
+          : ['covert', 'i-covert-res', `Covert research ${fmt(st.n_covert[i - 1], 1)}`]);
+      }
+      if (st.n_deep && st.n_deep[i - 1] >= 0.5) kinds.push(['covert', 'i-covert-res', `Covert research (no heat) ${fmt(st.n_deep[i - 1], 1)}`]);
+      kinds.forEach(([cls, icon, tip], k) => {
+        const x = cx - 122 + k * 98, y = cy + 112;
+        const g = svg('g', { class: `res-badge ${cls} fade-in` }, labels);
+        svg('title', {}, g).textContent = tip;
+        svg('circle', { cx: x, cy: y, r: 44 }, g);
+        svg('use', { href: `#${icon}`, x: x - 32, y: y - 32, width: 64, height: 64 }, g);
+      });
+    }
+    $('lg-discreet').hidden = !three;
+    $('lg-covert-name').textContent = three ? 'Covert research (no heat)' : 'Covert research';
+
     // A blockade parks a destroyer off each port
     if (st.blockade) BLOCKADE_SHIPS.forEach(([x, y, delay]) => destroyer(labels, x, y, delay));
 

@@ -25,6 +25,10 @@
     <symbol id="i-equal" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></symbol>
     <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9V3"/><path d="M7 15h10"/></symbol>
+    <!-- Research icons on the map: open (radiation trefoil), discreet (mask), covert (hooded figure) -->
+    <symbol id="i-open-res" viewBox="0 0 24 24"><path d="M10.20 8.88L6.75 2.91A10.5 10.5 0 0 1 17.25 2.91L13.80 8.88A3.6 3.6 0 0 0 10.20 8.88ZM15.60 12.00L22.50 12.00A10.5 10.5 0 0 1 17.25 21.09L13.80 15.12A3.6 3.6 0 0 0 15.60 12.00ZM10.20 15.12L6.75 21.09A10.5 10.5 0 0 1 1.50 12.00L8.40 12.00A3.6 3.6 0 0 0 10.20 15.12Z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-covert-res" viewBox="0 0 24 24"><path d="M12 1.8c-4.4 0-7.4 3.8-7.4 8.6v2.4c0 3.6-1.6 6.2-3 9.4h20.8c-1.4-3.2-3-5.8-3-9.4v-2.4c0-4.8-3-8.6-7.4-8.6z" fill="currentColor" stroke="none"/><ellipse cx="12" cy="11.6" rx="3.6" ry="4.6" fill="#141833" stroke="none"/><circle cx="10.6" cy="11" r=".75" fill="currentColor" stroke="none"/><circle cx="13.4" cy="11" r=".75" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-discreet-res" viewBox="0 0 24 24"><path d="M1.5 9.2c3.2-2.4 7.2-2.4 10.5-.2 3.3-2.2 7.3-2.2 10.5.2 0 4.4-2.2 6.6-5.2 6.6-2.4 0-3.4-2.2-5.3-2.2s-2.9 2.2-5.3 2.2c-3 0-5.2-2.2-5.2-6.6z" fill="currentColor" stroke="none"/><ellipse cx="7.2" cy="11" rx="2.1" ry="1.5" fill="#141833" stroke="none"/><ellipse cx="16.8" cy="11" rx="2.1" ry="1.5" fill="#141833" stroke="none"/></symbol>
     <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
     <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   </svg>
@@ -164,6 +168,9 @@
           <span><i class="lg lg-flow"></i>Transport</span>
           <span><i class="lg lg-import"></i>Import</span>
           <span><i class="lg lg-heat"></i>Heat signature</span>
+          <span><svg class="lg-ic lg-open" aria-hidden="true"><use href="#i-open-res"/></svg>Open research</span>
+          <span><svg class="lg-ic lg-covert" aria-hidden="true"><use href="#i-covert-res"/></svg><span id="lg-covert-name">Covert research</span></span>
+          <span id="lg-discreet" hidden><svg class="lg-ic lg-discreet" aria-hidden="true"><use href="#i-discreet-res"/></svg>Discreet research</span>
         </div>
       <div class="controls" role="toolbar" aria-label="Simulation playback">
         <button class="btn btn-icon" id="btn-reset" aria-label="Back to round 0" title="Back to round 0 (Home)">
