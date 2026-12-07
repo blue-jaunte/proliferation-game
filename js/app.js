@@ -316,6 +316,7 @@
     applied = readForm();
     sim = S.createSim(applied.params, applied.stock);
     llmMoves = {};
+    $('llm-out').innerHTML = '';
     view = 0;
     solveTarget = 0;
     $('scrubber').max = maxRound();
@@ -343,10 +344,11 @@
           $('map-overlay-text').textContent = `Asking the LLM about round ${r}…`;
           llmMoves[r] = await llmMove(current, llmSide());
           if (current !== sim) continue;
-          $('llm-out').innerHTML = `<p class="llm-move">Round ${r}: ${llmMoveText(llmMoves[r])}</p>`;
+          renderLLMLog(r);
         }
         await S.stepSim(current, llmMoves[r] || {});
         if (current !== sim) continue;
+        if (llmMoves[r]) renderLLMLog(r);
         updateScrubSolved();
         // Yield so the overlay paints between rounds
         await new Promise((r) => setTimeout(r, 0));
@@ -1024,12 +1026,13 @@
       $('llm-model-hint').textContent = 'Couldn’t load the model list; type an OpenRouter model id.';
     }
   }
-  const GAME_RULES = `You are advising in a two-player wargame (a course project on inspection games).
+  const GAME_RULES = `You are playing a two-player wargame (a course project on inspection games).
 Country B secretly moves nuclear materiel around a network of 10 facilities and turns it into research progress; it breaks out if cumulative progress reaches ${'${goal}'} within ${'${rounds}'} rounds. Country A tries to stop it.
 Network arcs (materiel moves one arc per round): ${S.EDGES.map(([u, v]) => `${u}-${v}`).join(', ')}. Facilities ${S.IMPORT_NODES.join(', ')} are ports: each receives ${'${imports}'} units of imports per round unless A blockades.
 Each round B splits each facility's stock into open research (progress 1 per unit, makes heat, lost to an inspection), covert research (progress ${'${ac}'} per unit, little heat, survives inspection), idle storage and shipments to neighbours. Research is limited to a budget of ${'${budget}'} units per round in total. Research does not use up stock.
 Each round A picks ONE action: inspect any 3 facilities (seizes ${'${po}'} of open research, ${'${pk}'} of covert research and ${'${pi}'} of idle stock and arrivals there, and blocks open-research progress there), strike 1 facility (destroys all stock there before any convoy leaves), or blockade the ports (stops that round's imports).
-Heat at a facility = ${'${lam}'} x last round's heat + open research + 0.15 x covert research. A cannot see where B's stock is; it sees each facility's heat and B's total stock. B sees everything, including A's past actions, but not A's action this round.`;
+Heat at a facility = ${'${lam}'} x last round's heat + open research + 0.15 x covert research. A cannot see where B's stock is; it sees each facility's heat, B's total stock, and what its own inspections and strikes removed at each facility. B sees everything, including A's past actions, but not A's action this round.
+Order within a round: A and B choose at the same time. B's shipments leave and arrive during the round, and A's action lands after that: an inspection hits what stays at the facility plus that round's arrivals there, while a strike hits before any convoy leaves. Heat comes only from research, not from shipments.`;
   function fillRules(p) {
     return GAME_RULES.replace('${goal}', p.breakout_goal).replace('${rounds}', p.rounds).replace('${imports}', p.import_amount)
       .replace('${ac}', p.alpha_covert).replace('${budget}', p.budget).replace('${po}', p.penalty_open)
@@ -1040,7 +1043,9 @@ Heat at a facility = ${'${lam}'} x last round's heat + open research + 0.15 x co
       const act = st.blockade ? 'blockade' : st.strike ? `strike F${st.strike.id}` : `inspect ${st.inspections.map((v, i) => (v ? `F${i + 1}` : '')).filter(Boolean).join(',')}`;
       const heat = st.h.map((h, i) => `F${i + 1}:${fmt(h, 1)}`).join(' ');
       const stock = side === 'B' ? ` | B's stock at start: ${st.m.map((m, i) => `F${i + 1}:${fmt(m, 0)}`).join(' ')} | B's open research: ${st.n_open.map((x, i) => (x > 0.5 ? `F${i + 1}:${fmt(x, 0)}` : '')).filter(Boolean).join(' ') || 'none'} | covert: ${st.n_covert.map((x, i) => (x > 0.5 ? `F${i + 1}:${fmt(x, 0)}` : '')).filter(Boolean).join(' ') || 'none'}` : '';
-      return `Round ${st.round}: heat at start ${heat}${stock} | A played ${act} | removed ${fmt(st.seized + st.destroyed, 1)}, imports blocked ${fmt(st.blocked, 0)} | B progress this round ${fmt(st.progress, 1)}`;
+      const hit = st.inspections.map((v, i) => (v || (st.strike && st.strike.id === i + 1) ? `F${i + 1}:${fmt(st.losses[i], 1)}` : '')).filter(Boolean).join(' ');
+      const own = side === 'A' && st.a_eval.llm && st.a_eval.llm.a ? ` | your notes then: ${st.a_eval.llm.a.notes || st.a_eval.llm.a.reasoning}` : '';
+      return `Round ${st.round}: heat at start ${heat} | B's total stock ${fmt(sum(st.m), 0)}${stock} | A played ${act} | removed ${hit ? `(${hit}) ` : ''}total ${fmt(st.seized + st.destroyed, 1)}, imports blocked ${fmt(st.blocked, 0)} | B progress this round ${fmt(st.progress, 1)}${own}`;
     });
     return rows.length ? rows.join('\n') : '(no rounds played yet)';
   }
@@ -1066,7 +1071,7 @@ Heat at a facility = ${'${lam}'} x last round's heat + open research + 0.15 x co
     const common = `Round ${t} of ${p.rounds} is next. B's cumulative progress so far: ${fmt(s.cum_p, 1)} of ${p.breakout_goal}.\nCurrent heat: ${s.curr_h.map((h, i) => `F${i + 1}:${fmt(h, 1)}`).join(' ')}. B's total stock: ${fmt(M, 0)}.`;
     const move = { llm: {} };
     if (side === 'A' || side === 'both') {
-      const ans = await askLLM(`${rules}\nYou play Country A. Your answer is carried out as this round's action. Answer with only a JSON object: {"action": "inspect" | "strike" | "blockade", "facilities": [three facility numbers, for inspect], "facility": number (for strike), "reasoning": "two or three sentences"}.`,
+      const ans = await askLLM(`${rules}\nYou play Country A. Your answer is carried out as this round's action. Answer with only a JSON object: {"action": "inspect" | "strike" | "blockade", "facilities": [three facility numbers, for inspect], "facility": number (for strike), "reasoning": "two or three sentences on this move", "notes": "what you have learned so far about how B behaves; you will see these notes again next round"}. Use what your past actions actually removed, facility by facility, to test your ideas about B.`,
         `History:\n${historyText(s, 'A')}\n\n${common}\nWhat should A do this round?`);
       const actions = S.listActions(s);
       let idx = -1;
@@ -1075,7 +1080,7 @@ Heat at a facility = ${'${lam}'} x last round's heat + open research + 0.15 x co
         idx = actions.findIndex((a) => a.kind === 'inspect' && a.set.join(',') === key);
       } else if (ans.action === 'strike') idx = actions.findIndex((a) => a.kind === 'facility' && a.id === +ans.facility);
       else if (ans.action === 'blockade') idx = actions.findIndex((a) => a.kind === 'blockade');
-      move.llm.a = { reasoning: ans.reasoning || '', valid: idx >= 0, raw: ans };
+      move.llm.a = { reasoning: ans.reasoning || '', notes: ans.notes || '', valid: idx >= 0, raw: ans };
       if (idx >= 0) move.forceIdx = idx;
     }
     if (side === 'B' || side === 'both') {
@@ -1091,12 +1096,23 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
     }
     return move;
   }
+  // Every LLM move this game, oldest first, with what it removed, so you can watch A learn
+  function renderLLMLog(upTo) {
+    const rows = [];
+    for (let r = 1; r <= upTo; r++) {
+      if (!llmMoves[r]) continue;
+      const st = sim && sim.history[r];
+      const got = st ? ` <span class="muted">→ removed ${fmt(st.seized + st.destroyed, 1)}</span>` : '';
+      rows.push(`<p class="llm-move">Round ${r}: ${llmMoveText(llmMoves[r])}${got}</p>`);
+    }
+    $('llm-out').innerHTML = rows.join('');
+  }
   function llmMoveText(m) {
     const parts = [];
     if (m.llm.a) {
       const r = m.llm.a.raw;
       const act = r.action === 'inspect' ? `Inspect ${(r.facilities || []).map((x) => `F${x}`).join(', ')}` : r.action === 'strike' ? `Strike F${r.facility}` : 'Blockade the ports';
-      parts.push(`<b>Country A:</b> ${act}${m.llm.a.valid ? '' : ' (not a legal action, so A falls back to its policy)'}. ${m.llm.a.reasoning}`);
+      parts.push(`<b>Country A:</b> ${act}${m.llm.a.valid ? '' : ' (not a legal action, so A falls back to its policy)'}. ${m.llm.a.reasoning}${m.llm.a.notes ? ` <span class="muted">Notes: ${m.llm.a.notes}</span>` : ''}`);
     }
     if (m.llm.b) parts.push(`<b>Country B:</b> ${m.llm.b.reasoning}${m.llm.b.notes.length ? ` (fixed: ${m.llm.b.notes.join('; ')})` : ''}`);
     return parts.join('\n');
