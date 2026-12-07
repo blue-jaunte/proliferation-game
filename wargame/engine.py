@@ -72,6 +72,11 @@ DEFAULTS = dict(
     deep_covert=0,
     alpha_deep=0.15,
     penalty_deep=0.05,
+    # Look-ahead B (lookahead-b branch): B prices the heat it makes by how much it will draw A's
+    # inspections and strikes next round, assuming A's attention follows heat shares
+    lookahead=0,
+    lookahead_weight=1.0,     # share of that expected loss B counts (B can still move stock first)
+    lookahead_iters=2,
 )
 HEAT_COVERT = 0.15
 NEED_MARGIN = 0.01
@@ -273,6 +278,7 @@ class RoundPlan:
     site_cap: float = 0.0                 # per-facility research cap (0 = none)
     heat_scale: Optional[list] = None     # per-facility heat per unit of research (None = all 1)
     deep: Optional[tuple] = None          # (alpha_deep, penalty_deep) when the third level is on
+    heat_extra: Optional[list] = None     # look-ahead B: extra price per unit of heat at each facility
 
 
 def _num(x: float) -> str:
@@ -292,11 +298,13 @@ def build_lp(plan: RoundPlan) -> str:
     obj, prog, bud, cons = [(1, 'Q')], [(1, 'Q')], [], []
     e = plan.exposure or [1.0] * N
     hs = plan.heat_scale or [1.0] * N
+    # price per unit of heat at each facility (look-ahead B adds its extra price)
+    hp = [plan.heat_cost * hs[i] + (plan.heat_extra[i] * hs[i] if plan.heat_extra else 0.0) for i in range(N)]
     for i in range(1, N + 1):
         r, a = plan.pi[i - 1], plan.atk[i - 1]
         keep = lambda d: max(0, 1 - e[i - 1] * (a + r * d))   # noqa: E731
-        obj += [(plan.v * keep(plan.penalty_open) - plan.heat_cost * hs[i - 1], f'o_{i}'),
-                (plan.v * keep(plan.penalty_covert) - plan.heat_cost * HEAT_COVERT * hs[i - 1], f'k_{i}'),
+        obj += [(plan.v * keep(plan.penalty_open) - hp[i - 1], f'o_{i}'),
+                (plan.v * keep(plan.penalty_covert) - hp[i - 1] * HEAT_COVERT, f'k_{i}'),
                 (plan.v * keep(plan.penalty_idle), f's_{i}')]
         for j in NEIGHBORS[i]:
             obj.append((plan.v * max(0, 1 - e[j - 1] * plan.atk[j - 1] - e[i - 1] * r * plan.penalty_idle)
@@ -325,6 +333,32 @@ def build_lp(plan: RoundPlan) -> str:
 
 
 _LP_DIR = tempfile.mkdtemp(prefix='wargame_lp_')
+
+
+def lookahead_prices(p: dict, plan: RoundPlan, h, o, k, z, flows, pi, atk, t: int) -> list:
+    """Look-ahead B's extra price per unit of heat at each facility.
+
+    B assumes that next round A spreads its attention over facilities in proportion to their heat
+    shares: facility i is inspected with probability 3 P_I h'_i / H' and struck with probability
+    P_S h'_i / H'. Then the stock B expects to lose next round is
+        Theta * sum_i e_i m'_i h'_i / H',   Theta = d_idle * sum_i pi_i + sum_i a_i,
+    and one more unit of heat at i costs about v_(t+1) * Theta * e_i * m'_i / H', holding H' and
+    the stock m'_i that B plans to have at i next round at their values in B's current plan."""
+    hs = heat_scale(p)
+    e = exposure(p)
+    h_next = [p['cooling_rate'] * h[i] + hs[i] * (o[i] + HEAT_COVERT * k[i]) for i in range(N)]
+    H = max(1.0, _sum(h_next))
+    m_next = list(plan.m)
+    for (u, w), x in flows.items():
+        m_next[u - 1] -= x
+        m_next[w - 1] += x
+    # B can ship stock out before an inspection it sees coming, but a strike lands before any
+    # convoy leaves; lookahead_dodge = 1 counts only strikes, 0 counts inspections too
+    dodge = p.get('lookahead_dodge', 0)
+    theta = (1 - dodge) * p['penalty_idle'] * _sum(pi) + _sum(atk)
+    v_next = worth(p, t + 1)
+    w = p.get('lookahead_weight', 1.0)
+    return [w * v_next * theta * e[i] * max(0.0, m_next[i]) / H for i in range(N)]
 
 
 def solve_b(plan: RoundPlan):
@@ -488,6 +522,10 @@ def step(g: Game, a_policy: Optional[APolicy] = None, b_posture=None, a_action: 
     if b_posture is not None:
         b_posture(g, plan)
     o, k, s, z, flows = solve_b_levels(plan)
+    if p.get('lookahead'):
+        for _ in range(int(p.get('lookahead_iters', 2))):
+            plan.heat_extra = lookahead_prices(p, plan, g.h, o, k, z, flows, pi, atk, g.t)
+            o, k, s, z, flows = solve_b_levels(plan)
 
     insp = [0] * N
     if choice.kind == 'inspect':

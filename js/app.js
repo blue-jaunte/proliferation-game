@@ -47,6 +47,13 @@
       ],
     },
     {
+      title: 'Look-ahead B', open: true, params: [
+        { key: 'lookahead', type: 'toggle', label: 'B looks one round ahead', help: 'B prices the heat it makes by how much it will draw A’s inspections and strikes next round (assuming A’s attention follows heat shares), instead of only the small heat-aversion cost. Off in the report' },
+        { key: 'lookahead_weight', label: 'Look-ahead weight', min: 0.05, max: 2, step: 0.05, dp: 2, help: 'Share of that expected next-round loss B counts. 1 = all of it' },
+        { key: 'lookahead_dodge', type: 'toggle', label: 'Count only strikes', help: 'B can ship stock out before an inspection it sees coming, but not before a strike. On: the look-ahead counts only strikes' },
+      ],
+    },
+    {
       title: 'Three research levels', open: true, params: [
         { key: 'deep_covert', type: 'toggle', label: 'Add zero-heat covert research', help: 'B gets three levels: open, discreet (the report’s covert research, renamed) and covert, which makes no heat at all but gives less progress. Off in the report' },
         { key: 'alpha_deep', label: 'Covert speed (level 3)', min: 0.05, max: 0.35, step: 0.05, dp: 2, help: 'Progress per unit of covert research. Discreet research gives 0.35' },
@@ -869,6 +876,11 @@
       batch += (p.a_policy === 'heat' && p.b_posture === 'baseline') ? ' (the Workshop 1 report’s setting).'
         : ` (report’s heat rule against the baseline B: ${base.breakouts}% and ${baseH.breakouts}%).`;
       if (modelChanged) batch += ' These batch numbers use the default model parameters, so they may not match the settings you have changed.';
+    }
+    if (p.lookahead) {
+      batch += ' <b>Look-ahead B</b> (lookahead-b branch, 100 seeds per type): pricing heat by the attention it draws next round makes B use zero-heat covert research (32% of its research with three levels on, vs 2%), ' +
+        'but B breaks out less, not more: 18/1 breakouts per 100 against Low/High, vs 71/54 for the one-round B. At weight 0.25 it is 51/39, and counting only strikes gives 43/40. ' +
+        'The heat rule’s inspections are already easy to dodge, so hiding from them is not worth the slower research: the report’s one-round B was close to the best a B of this kind can do.';
     }
     if (p.deep_covert) {
       batch += ' <b>Three research levels</b> (three-research-levels branch, 100 seeds per type): B hardly uses zero-heat covert research. At speed 0.15 it is 2% of B’s research and breakouts move from 66/44 to 71/54. ' +

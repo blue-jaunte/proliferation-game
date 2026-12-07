@@ -82,6 +82,12 @@
     deep_covert: 0,
     alpha_deep: 0.15,
     penalty_deep: 0.05,
+    // Look-ahead B (lookahead-b branch): B prices the heat it makes by how much it will draw A's
+    // inspections and strikes next round, assuming A's attention follows heat shares
+    lookahead: 0,
+    lookahead_weight: 1,        // share of that expected loss B counts
+    lookahead_dodge: 0,         // 1 = count only strikes (B can ship stock out before an inspection)
+    lookahead_iters: 2,
   };
   // Fictitious-play equilibrium of the doctrine game (fictitious-play branch): A commits to
   // 'always inspect' with this probability, otherwise to 'always strike'
@@ -301,17 +307,19 @@
    * stock if i is inspected: kept with probability 1 - atk_j - pi_i d_idle.
    * pi and atk are A's probabilities, already inflated by B's caution.
    */
-  function buildLP(p, m, pi, atk, { v, heatCost, need, openCap }) {
+  function buildLP(p, m, pi, atk, { v, heatCost, need, openCap, heatExtra }) {
     const obj = [[1, 'Q']];
     const prog = [[1, 'Q']];
     const bud = [];
     const cons = [];
     const e = exposure(p), hs = heatScale(p);
+    // price per unit of heat at each facility (look-ahead B adds its extra price)
+    const hp = hs.map((x, i) => heatCost * x + (heatExtra ? heatExtra[i] * x : 0));
     for (let i = 1; i <= N; i++) {
       const r = pi[i - 1], a = atk[i - 1];
       const keep = (d) => Math.max(0, 1 - e[i - 1] * (a + r * d));
-      obj.push([v * keep(p.penalty_open) - heatCost * hs[i - 1], `o_${i}`]);
-      obj.push([v * keep(p.penalty_covert) - heatCost * HEAT_COVERT * hs[i - 1], `k_${i}`]);
+      obj.push([v * keep(p.penalty_open) - hp[i - 1], `o_${i}`]);
+      obj.push([v * keep(p.penalty_covert) - hp[i - 1] * HEAT_COVERT, `k_${i}`]);
       obj.push([v * keep(p.penalty_idle), `s_${i}`]);
       NEIGHBORS[i].forEach((j) => obj.push([v * Math.max(0, 1 - e[j - 1] * atk[j - 1] - e[i - 1] * r * p.penalty_idle) - p.c_trans, fv(j, i)]));
       // Open work is lost to an inspection or a strike, covert work only to a strike
@@ -603,10 +611,26 @@
     const target = need > 0 ? need + NEED_MARGIN : 0;
     const plan = { pi: pi.map(inflate), atk: atk.map(inflate), v, heatCost, need: target, openCap: undefined };
     applyPosture(p, t, plan);
-    const result = await solveLP(buildLP(p, curr_m, plan.pi, plan.atk, plan));
+    let result = await solveLP(buildLP(p, curr_m, plan.pi, plan.atk, plan));
     if (result.Status !== 'Optimal') throw new Error(`Round ${t}: solver returned "${result.Status}"`);
     const col = (name) => (result.Columns[name] ? result.Columns[name].Primal : 0);
     const clean = (x) => (Math.abs(x) < 1e-9 ? 0 : x);
+    // Look-ahead B: one more unit of heat at i draws A's attention next round, costing about
+    // v(t+1) * Theta * e_i * m'_i / H' (A's attention assumed proportional to heat shares)
+    if (p.lookahead) {
+      const hs = heatScale(p), e = exposure(p);
+      const theta = (1 - (p.lookahead_dodge || 0)) * p.penalty_idle * sum(pi) + sum(atk);
+      const w = p.lookahead_weight === undefined ? 1 : p.lookahead_weight;
+      for (let it = 0; it < (p.lookahead_iters || 2); it++) {
+        const hNext = curr_h.map((h, i) => p.cooling_rate * h + hs[i] * (clean(col(`o_${i + 1}`)) + HEAT_COVERT * clean(col(`k_${i + 1}`))));
+        const H = Math.max(1, sum(hNext));
+        const mNext = curr_m.slice();
+        DIRECTED.forEach(([u, x]) => { const f = clean(col(fv(u, x))); mNext[u - 1] -= f; mNext[x - 1] += f; });
+        plan.heatExtra = mNext.map((m, i) => w * worth(t + 1) * theta * e[i] * Math.max(0, m) / H);
+        result = await solveLP(buildLP(p, curr_m, plan.pi, plan.atk, plan));
+        if (result.Status !== 'Optimal') throw new Error(`Round ${t}: solver returned "${result.Status}"`);
+      }
+    }
 
     const n_open = zeros(), n_covert = zeros(), s_idle = zeros(), n_deep = zeros();
     for (let i = 1; i <= N; i++) {
