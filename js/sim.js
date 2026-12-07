@@ -76,6 +76,12 @@
     // Hard-to-reach remote sites: an inspection covers 3 facilities among 1-6, or 1 of 7-10 plus
     // 1 of 1-6; 0 = any 3 facilities, as in the report
     remote_access: 0,
+    // Three research levels (three-research-levels branch): with deep_covert on, the report's
+    // covert research is called discreet, and a third level, covert, makes no heat at all but
+    // gives less progress and is seized less when inspected
+    deep_covert: 0,
+    alpha_deep: 0.15,
+    penalty_deep: 0.05,
   };
   // Fictitious-play equilibrium of the doctrine game (fictitious-play branch): A commits to
   // 'always inspect' with this probability, otherwise to 'always strike'
@@ -139,6 +145,7 @@
         posture: null,
         n_open: zeros(),
         n_covert: zeros(),
+        n_deep: zeros(),
         s_idle: m0.slice(),
         prog_open: zeros(),
         prog_covert: zeros(),
@@ -312,12 +319,19 @@
       bud.push([1, `o_${i}`], [1, `k_${i}`]);
       const use = [[1, `o_${i}`], [1, `k_${i}`], [1, `s_${i}`]];
       NEIGHBORS[i].forEach((j) => use.push([1, fv(i, j)]));
+      if (p.deep_covert) {
+        // covert (level 3): no heat, survives inspection, seized at rate penalty_deep
+        obj.push([v * keep(p.penalty_deep), `z_${i}`]);
+        prog.push([-(1 - a) * p.alpha_deep, `z_${i}`]);
+        bud.push([1, `z_${i}`]);
+        use.splice(2, 0, [1, `z_${i}`]);
+      }
       cons.push(`stock_${i}: ${terms(use)} = ${num(m[i - 1])}`);
     }
     cons.push(`budget: ${terms(bud)} <= ${num(p.budget)}`);
     cons.push(`progress: ${terms(prog)} <= 0`);
     if (p.site_cap > 0) {
-      for (let i = 1; i <= N; i++) cons.push(`scap_${i}: + 1 o_${i} + 1 k_${i} <= ${num(p.site_cap)}`);
+      for (let i = 1; i <= N; i++) cons.push(`scap_${i}: + 1 o_${i} + 1 k_${i}${p.deep_covert ? ` + 1 z_${i}` : ''} <= ${num(p.site_cap)}`);
     }
     if (openCap !== undefined) {
       cons.push(`opencap: ${terms(Array.from({ length: N }, (_, k) => [1, `o_${k + 1}`]))} <= ${num(Math.max(0, openCap))}`);
@@ -405,6 +419,7 @@
       const ei = e[i - 1];
       dual(ao + v - kappa * hs[i - 1], [[i, -ao - v * ei * dO]], [[i, -ao - v * ei]], i, true);
       dual(ak + v - kappa * HEAT_COVERT * hs[i - 1], [[i, -v * ei * dK]], [[i, -ak - v * ei]], i, true);
+      if (p.deep_covert) dual(p.alpha_deep + v, [[i, -v * ei * p.penalty_deep]], [[i, -p.alpha_deep - v * ei]], i, true);
       dual(v, [[i, -v * ei * dS]], [[i, -v * ei]], i, false);
       NEIGHBORS[i].forEach((w) => dual(v - p.c_trans, [[w, -v * e[w - 1] * dS]], [[i, -v * ei]], i, false));
       if (!p.remote_access) rows.push(`cap_${i}: + 1 pi_${i} - 1 PI <= 0`);
@@ -593,8 +608,9 @@
     const col = (name) => (result.Columns[name] ? result.Columns[name].Primal : 0);
     const clean = (x) => (Math.abs(x) < 1e-9 ? 0 : x);
 
-    const n_open = zeros(), n_covert = zeros(), s_idle = zeros();
+    const n_open = zeros(), n_covert = zeros(), s_idle = zeros(), n_deep = zeros();
     for (let i = 1; i <= N; i++) {
+      n_deep[i - 1] = clean(col(`z_${i}`));
       n_open[i - 1] = clean(col(`o_${i}`));
       n_covert[i - 1] = clean(col(`k_${i}`));
       s_idle[i - 1] = clean(col(`s_${i}`));
@@ -622,18 +638,19 @@
     if (struckId >= 0) {
       n_open[struckId] = 0;
       n_covert[struckId] = 0;
+      n_deep[struckId] = 0;
       s_idle[struckId] = 0;
     }
 
     // Open research at an inspected facility is intercepted; covert research survives.
     // Inspections seize a share of each use; arrivals are seized like idle stock.
     const prog_open = n_open.map((o, i) => (1 - insp[i]) * p.alpha_open * o);
-    const prog_covert = n_covert.map((k) => p.alpha_covert * k);
+    const prog_covert = n_covert.map((k, i) => p.alpha_covert * k + p.alpha_deep * n_deep[i]);
     const node_progress = prog_open.map((x, i) => x + prog_covert[i]);
     const e = exposure(p);
     const losses = insp.map((s, i) => s * e[i] * (
       p.penalty_open * n_open[i] + p.penalty_covert * n_covert[i] +
-      p.penalty_idle * (s_idle[i] + inflows[i])));
+      p.penalty_idle * (s_idle[i] + inflows[i]) + p.penalty_deep * n_deep[i]));
     const seized = sum(losses);
     let destroyed = 0;
     if (strike) {
@@ -663,7 +680,7 @@
         on_schedule: clamp((1 - urgency) / (1 - comfort), 0, 1),
         required_pace: need / roundsLeft, v, heat_cost: heatCost,
       },
-      n_open, n_covert, s_idle, prog_open, prog_covert, imports, losses,
+      n_open, n_covert, n_deep, s_idle, prog_open, prog_covert, imports, losses,
       inspections: insp,
       strike,
       blockade,

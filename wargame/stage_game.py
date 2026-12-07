@@ -114,6 +114,9 @@ def solve_stage(params: dict, m, t: int, need: float = math.inf, strike_cost: fl
         dual_row(ao + v - kappa * hs[i], {i: -ao - v * e[i] * do}, {i: -ao - v * e[i]}, i, True)
         # covert research at i
         dual_row(ak + v - kappa * eta * hs[i], {i: -v * e[i] * dk}, {i: -ak - v * e[i]}, i, True)
+        # deep covert research at i (third level): no heat
+        if p.get('deep_covert'):
+            dual_row(p['alpha_deep'] + v, {i: -v * e[i] * p['penalty_deep']}, {i: -p['alpha_deep'] - v * e[i]}, i, True)
         # idle storage at i
         dual_row(v, {i: -v * e[i] * ds}, {i: -v * e[i]}, i, False)
         # shipments out of i (to each neighbour w)
@@ -176,22 +179,25 @@ def b_best_response(params: dict, m, t: int, pi, atk, beta, need: float = math.i
                        c_trans=p['c_trans'],
                        exposure=E.exposure(p) if p.get('inland_hardening') else None,
                        site_cap=p.get('site_cap', 0) or 0,
-                       heat_scale=E.heat_scale(p) if p.get('remote_heat', 1.0) != 1.0 else None)
+                       heat_scale=E.heat_scale(p) if p.get('remote_heat', 1.0) != 1.0 else None,
+                       deep=(p['alpha_deep'], p['penalty_deep']) if p.get('deep_covert') else None)
     e = E.exposure(p)
     hs = E.heat_scale(p)
-    o, k, s, flows = E.solve_b(plan)
+    o, k, s, z, flows = E.solve_b_levels(plan)
     progress = sum(p['alpha_open'] * max(0, 1 - pi[i] - atk[i]) * o[i] + p['alpha_covert'] * (1 - atk[i]) * k[i]
+                   + p['alpha_deep'] * (1 - atk[i]) * z[i]
                    for i in range(N))
     progress = min(progress, need)
     kept = sum(max(0, 1 - e[i] * (atk[i] + pi[i] * p['penalty_open'])) * o[i]
                + max(0, 1 - e[i] * (atk[i] + pi[i] * p['penalty_covert'])) * k[i]
-               + max(0, 1 - e[i] * (atk[i] + pi[i] * p['penalty_idle'])) * s[i] for i in range(N))
+               + max(0, 1 - e[i] * (atk[i] + pi[i] * p['penalty_idle'])) * s[i]
+               + max(0, 1 - e[i] * (atk[i] + pi[i] * p['penalty_deep'])) * z[i] for i in range(N))
     ship = sum((v * max(0, 1 - e[u - 1] * atk[u - 1] - e[w - 1] * pi[w - 1] * p['penalty_idle'])
                 - p['c_trans']) * f
                for (u, w), f in flows.items())
     heat = kappa * sum(hs[i] * (o[i] + E.HEAT_COVERT * k[i]) for i in range(N))
     value = progress + v * kept + ship - heat + v * _imports_total(p) * (1 - beta)
-    return dict(value=value, progress=progress, alloc=(o, k, s, flows))
+    return dict(value=value, progress=progress, alloc=(o, k, s, flows), deep=z)
 
 
 def triple_probs(pi, p_inspect):

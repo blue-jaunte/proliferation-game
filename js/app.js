@@ -47,6 +47,13 @@
       ],
     },
     {
+      title: 'Three research levels', open: true, params: [
+        { key: 'deep_covert', type: 'toggle', label: 'Add zero-heat covert research', help: 'B gets three levels: open, discreet (the report’s covert research, renamed) and covert, which makes no heat at all but gives less progress. Off in the report' },
+        { key: 'alpha_deep', label: 'Covert speed (level 3)', min: 0.05, max: 0.35, step: 0.05, dp: 2, help: 'Progress per unit of covert research. Discreet research gives 0.35' },
+        { key: 'penalty_deep', label: 'Covert seizure rate (level 3)', min: 0, max: 0.3, step: 0.05, dp: 2, help: 'Share of covert research seized if A inspects the facility. Discreet research loses 0.10' },
+      ],
+    },
+    {
       title: 'Spreading B’s stock', open: true, params: [
         { key: 'spread_cap_on', type: 'toggle', label: 'Per-facility research cap', help: 'Each facility can put at most the amount below into research (open + covert) per round, so B can’t pour its whole budget into a few coastal sites. Off in the report' },
         { key: 'spread_cap_amt', label: 'Research cap per facility', min: 5, max: 60, step: 1, dp: 0, help: 'Used when the cap is on. With a cap of 20, B breaks out far more often at budget 80; a budget near 70 restores the report’s balance' },
@@ -65,6 +72,8 @@
     },
   ];
   const PARAM_DEFS = PARAM_GROUPS.flatMap((g) => g.params);
+  // With three research levels on, the report's covert research is called discreet
+  const lvl2 = () => (sim && sim.params.deep_covert ? 'Discreet' : 'Covert');
   // Page-only settings: each spread option is a toggle plus an amount; the engine sees
   // site_cap and inland_hardening (0 = off)
   const UI_DEFAULTS = { spread_cap_on: 0, spread_cap_amt: 20, spread_harden_on: 0, spread_harden_amt: 0.5, remote_on: 0, remote_amt: 0.1, remote_access: 0 };
@@ -602,7 +611,8 @@
       <dt>Posture</dt><dd>${mood} · threats weighted ×${fmt(po.gamma, 2)} · needs ${fmt(po.need, 0)} in ${po.rounds_left} round${po.rounds_left === 1 ? '' : 's'} (${fmt(po.required_pace, 0)}/round, ${fmt(po.urgency * 100, 0)}% of top pace)</dd>
       <dt>Imports</dt><dd>${listNodes(st.imports, 1, 0.05)}</dd>
       <dt>Open research</dt><dd>${listNodes(st.n_open)}</dd>
-      <dt>Covert research</dt><dd>${listNodes(st.n_covert)}</dd>
+      <dt>${lvl2()} research</dt><dd>${listNodes(st.n_covert)}</dd>${sim.params.deep_covert ? `
+      <dt>Covert research (no heat)</dt><dd>${listNodes(st.n_deep || [])}</dd>` : ''}
       <dt>Transports</dt><dd>${flows}</dd>`;
   }
 
@@ -657,7 +667,8 @@
     const rows = [
       ['Start stockpile', fmt(st.m[i], 1), ''],
       ['Open research', fmt(st.n_open[i], 1), 'blue'],
-      ['Covert research', fmt(st.n_covert[i], 1), 'blue'],
+      [`${lvl2()} research`, fmt(st.n_covert[i], 1), 'blue'],
+      ...(sim.params.deep_covert ? [['Covert research (no heat)', fmt((st.n_deep || [])[i] || 0, 1), 'blue']] : []),
       ['Idle', fmt(st.s_idle[i], 1), ''],
       ['Transport in / out', `+${fmt(st.inflows[i], 1)} / −${fmt(st.outflows[i], 1)}`, ''],
       ['Imports arriving', st.imports[i] > 0.05 ? `+${fmt(st.imports[i], 1)}` : '—', st.imports[i] > 0.05 ? 'pos' : ''],
@@ -686,7 +697,7 @@
         <td class="num">${fmt(st.m[i], 1)}</td>
         <td class="num ${st.imports[i] > 0.05 ? 'c-teal' : 'c-dim'}">${st.imports[i] > 0.05 ? '+' + fmt(st.imports[i], 1) : '—'}</td>
         <td class="num">${fmt(st.n_open[i], 1)}</td>
-        <td class="num">${fmt(st.n_covert[i], 1)}</td>
+        <td class="num">${fmt(st.n_covert[i] + ((st.n_deep || [])[i] || 0), 1)}</td>
         <td class="num">${fmt(st.s_idle[i], 1)}</td>
         <td class="num ${Math.abs(net) > 0.05 ? 'c-teal' : 'c-dim'}">${net > 0.05 ? '+' : ''}${fmt(net, 1)}</td>
         <td class="num">${fmt(st.h[i], 1)}</td>
@@ -775,7 +786,7 @@
     const openP = (st) => sum(st.prog_open);
     const covP = (st) => sum(st.prog_covert);
     renderChart('chart-progress', [openP, covP], ['var(--blue)', 'var(--blue-pale)'],
-      (st) => `Open ${fmt(openP(st), 1)}<br>Covert ${fmt(covP(st), 1)}<br>Total ${fmt(st.progress, 1)}`);
+      (st) => `Open ${fmt(openP(st), 1)}<br>${sim.params.deep_covert ? 'Discreet + covert' : 'Covert'} ${fmt(covP(st), 1)}<br>Total ${fmt(st.progress, 1)}`);
     renderChart('chart-seized', [(st) => st.seized, (st) => st.destroyed, (st) => st.blocked], ['var(--pink)', 'var(--amber)', 'var(--teal)'],
       (st) => `Seized ${fmt(st.seized, 1)}<br>Destroyed ${fmt(st.destroyed, 1)}<br>Imports blocked ${fmt(st.blocked, 1)}${st.strike ? `<br>Strike: ${strikeName(st.strike)}` : ''}`);
   }
@@ -819,7 +830,7 @@
         if (!s.inspections[i] || s.m[i] <= 1) return;
         hotInsp++;
         stockThere += s.m[i];
-        shipped += Math.max(0, s.m[i] - s.n_open[i] - s.n_covert[i] - s.s_idle[i]);
+        shipped += Math.max(0, s.m[i] - s.n_open[i] - s.n_covert[i] - (s.n_deep ? s.n_deep[i] : 0) - s.s_idle[i]);
       });
       if (hotInsp) {
         parts.push(`In the ${hotInsp} round${hotInsp === 1 ? '' : 's'} A inspected the hottest facility, B had already shipped out ` +
@@ -859,6 +870,10 @@
         : ` (report’s heat rule against the baseline B: ${base.breakouts}% and ${baseH.breakouts}%).`;
       if (modelChanged) batch += ' These batch numbers use the default model parameters, so they may not match the settings you have changed.';
     }
+    if (p.deep_covert) {
+      batch += ' <b>Three research levels</b> (three-research-levels branch, 100 seeds per type): B hardly uses zero-heat covert research. At speed 0.15 it is 2% of B’s research and breakouts move from 66/44 to 71/54. ' +
+        'B’s round LP prices heat only through heat aversion, which is small next to the progress it gives up (0.15 vs 0.35 for discreet). At speed 0.30 covert is 10% of research; covert takes over only if heat aversion is raised to 1, and then B never breaks out.';
+    }
     if (p.remote_access) {
       batch += ' <b>Hard-to-reach sites</b> (quiet-remote-sites branch): on their own they barely move B’s stock (9% at 7–10 at the end, vs 5%; breakouts 69/48), because B already dodges the heat rule’s predictable inspections. ' +
         'They matter in combination with quiet sites: with 25% heat at 7–10 and budget 65, 28% of the stock ends behind the mountain and breakouts are 60/33.';
@@ -877,6 +892,7 @@
   }
 
   function render() {
+    $('th-covert').textContent = sim.params.deep_covert ? 'Discreet + covert res' : 'Covert res';
     const st = sim.history[view];
     const R = maxRound();
     renderMap(st);

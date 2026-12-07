@@ -66,6 +66,12 @@ DEFAULTS = dict(
     # Hard-to-reach remote sites: an inspection team can cover 3 coastal-side facilities (1-6),
     # or 1 remote facility (7-10) plus 1 coastal-side one; 0 = any 3 facilities, as in the report
     remote_access=0,
+    # Three research levels (three-research-levels branch): with deep_covert on, the report's
+    # covert research is called discreet, and a third level, covert, makes no heat at all but
+    # gives less progress and is seized less when inspected
+    deep_covert=0,
+    alpha_deep=0.15,
+    penalty_deep=0.05,
 )
 HEAT_COVERT = 0.15
 NEED_MARGIN = 0.01
@@ -266,6 +272,7 @@ class RoundPlan:
     exposure: Optional[list] = None       # per-facility damage share (None = all 1)
     site_cap: float = 0.0                 # per-facility research cap (0 = none)
     heat_scale: Optional[list] = None     # per-facility heat per unit of research (None = all 1)
+    deep: Optional[tuple] = None          # (alpha_deep, penalty_deep) when the third level is on
 
 
 def _num(x: float) -> str:
@@ -297,12 +304,20 @@ def build_lp(plan: RoundPlan) -> str:
         prog += [(-max(0, 1 - r - a) * plan.alpha_open, f'o_{i}'), (-(1 - a) * plan.alpha_covert, f'k_{i}')]
         bud += [(1, f'o_{i}'), (1, f'k_{i}')]
         use = [(1, f'o_{i}'), (1, f'k_{i}'), (1, f's_{i}')] + [(1, f'f_{i}_{j}') for j in NEIGHBORS[i]]
+        if plan.deep:
+            # covert (level 3): no heat, survives inspection, seized at rate penalty_deep
+            ad, dd = plan.deep
+            obj.append((plan.v * keep(dd), f'z_{i}'))
+            prog.append((-(1 - a) * ad, f'z_{i}'))
+            bud.append((1, f'z_{i}'))
+            use.insert(2, (1, f'z_{i}'))
         cons.append(f'stock_{i}: {_terms(use)} = {_num(plan.m[i - 1])}')
     cons.append(f'budget: {_terms(bud)} <= {_num(plan.budget)}')
     cons.append(f'progress: {_terms(prog)} <= 0')
     if plan.site_cap and plan.site_cap > 0:
         for i in range(1, N + 1):
-            cons.append(f'scap_{i}: + 1 o_{i} + 1 k_{i} <= {_num(plan.site_cap)}')
+            zt = f' + 1 z_{i}' if plan.deep else ''
+            cons.append(f'scap_{i}: + 1 o_{i} + 1 k_{i}{zt} <= {_num(plan.site_cap)}')
     if plan.open_cap is not None:
         cons.append(f'opencap: {_terms([(1, f"o_{i}") for i in range(1, N + 1)])} <= {_num(max(0, plan.open_cap))}')
     return ('Maximize\n obj: ' + _terms(obj) + '\nSubject To\n ' + '\n '.join(cons)
@@ -314,6 +329,12 @@ _LP_DIR = tempfile.mkdtemp(prefix='wargame_lp_')
 
 def solve_b(plan: RoundPlan):
     """Solve B's round LP. Returns (o, k, s, flows) with flows keyed by directed arc (u, v)."""
+    o, k, s, _z, flows = solve_b_levels(plan)
+    return o, k, s, flows
+
+
+def solve_b_levels(plan: RoundPlan):
+    """Like solve_b, but also returns the third research level: (o, k, s, z, flows)."""
     path = os.path.join(_LP_DIR, f'b_{os.getpid()}.lp')
     with open(path, 'w') as fh:
         fh.write(build_lp(plan))
@@ -330,8 +351,9 @@ def solve_b(plan: RoundPlan):
     o = [clean(f'o_{i}') for i in range(1, N + 1)]
     k = [clean(f'k_{i}') for i in range(1, N + 1)]
     s = [clean(f's_{i}') for i in range(1, N + 1)]
+    z = [clean(f'z_{i}') for i in range(1, N + 1)]
     flows = {(u, w): clean(f'f_{u}_{w}') for (u, w) in DIRECTED}
-    return o, k, s, flows
+    return o, k, s, z, flows
 
 
 # ---------------------------------------------------------------- the game
@@ -404,7 +426,8 @@ def round_plan(g: Game, pi, atk) -> tuple[RoundPlan, dict]:
                      penalty_idle=p['penalty_idle'], c_trans=p['c_trans'],
                      exposure=exposure(p) if p.get('inland_hardening') else None,
                      site_cap=p.get('site_cap', 0) or 0,
-                     heat_scale=heat_scale(p) if p.get('remote_heat', 1.0) != 1.0 else None)
+                     heat_scale=heat_scale(p) if p.get('remote_heat', 1.0) != 1.0 else None,
+                     deep=(p['alpha_deep'], p['penalty_deep']) if p.get('deep_covert') else None)
     return plan, dict(gamma=gamma, urgency=urgency, need=need, rounds_left=rounds_left)
 
 
@@ -464,7 +487,7 @@ def step(g: Game, a_policy: Optional[APolicy] = None, b_posture=None, a_action: 
     plan, posture = round_plan(g, pi, atk)
     if b_posture is not None:
         b_posture(g, plan)
-    o, k, s, flows = solve_b(plan)
+    o, k, s, z, flows = solve_b_levels(plan)
 
     insp = [0] * N
     if choice.kind == 'inspect':
@@ -486,13 +509,14 @@ def step(g: Game, a_policy: Optional[APolicy] = None, b_posture=None, a_action: 
         outflows[u - 1] += x
         inflows[w - 1] += x
     if struck >= 0:
-        o[struck] = k[struck] = s[struck] = 0.0
+        o[struck] = k[struck] = s[struck] = z[struck] = 0.0
 
     prog_open = [(1 - insp[i]) * p['alpha_open'] * o[i] for i in range(N)]
-    prog_cov = [p['alpha_covert'] * k[i] for i in range(N)]
+    prog_cov = [p['alpha_covert'] * k[i] + p['alpha_deep'] * z[i] for i in range(N)]
     e = exposure(p)
     losses = [insp[i] * e[i] * (p['penalty_open'] * o[i] + p['penalty_covert'] * k[i]
-                                + p['penalty_idle'] * (s[i] + inflows[i])) for i in range(N)]
+                                + p['penalty_idle'] * (s[i] + inflows[i])
+                                + p['penalty_deep'] * z[i]) for i in range(N)]
     seized = _sum(losses)
     destroyed = 0.0
     if struck >= 0:
@@ -511,7 +535,7 @@ def step(g: Game, a_policy: Optional[APolicy] = None, b_posture=None, a_action: 
                m=list(g.m), h=list(g.h), m_hat=m_hat, pi=pi, atk=atk,
                q=q, q_next=q_next, like_low=pL[idx], like_high=pH[idx],
                mode_probs_own={k: _sum(pr for a, pr in zip(actions, own) if a.kind == k) for k in MODES},
-               n_open=o, n_covert=k, s_idle=s, losses=losses, inflows=inflows,
+               n_open=o, n_covert=k, n_deep=z, s_idle=s, losses=losses, inflows=inflows,
                progress=progress, seized=seized, destroyed=destroyed, blocked=blocked,
                cum_progress=g.cum_p, **posture)
     g.history.append(rec)
