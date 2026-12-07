@@ -180,6 +180,9 @@
       q: p.b_belief === 'known' ? (type === 'H' ? 1 : 0) : p.prior_high,
       // b_learns: B's belief that A anticipates its plan
       r_ant: p.b_ant_prior ?? 0.1,
+      // Random audits (resilient design): their own random stream, and what inspections found
+      auditRng: makeRng((p.seed * 31337 + 7) >>> 0),
+      auditObs: Array(N).fill(null),
       // Random stream for Country A's draws, seeded separately from the stockpile.
       rng: makeRng((p.seed * 7919 + 17) >>> 0),
       // doctrine_game: A draws its doctrine once per game, from its own stream
@@ -604,7 +607,7 @@
     }
     if (base.end_round || round > base.params.rounds) return null;
     const clone = () => Object.assign({}, base, {
-      curr_m: base.curr_m.slice(), curr_h: base.curr_h.slice(), history: base.history.slice(), rng: makeRng(1),
+      curr_m: base.curr_m.slice(), curr_h: base.curr_h.slice(), history: base.history.slice(), rng: makeRng(1), auditObs: base.auditObs.slice(), auditRng: makeRng(2),
     });
     const cache = {};
     const outcomes = new Map();
@@ -826,6 +829,17 @@
     return { best, bestV };
   }
 
+  // A's estimate with recent inspection findings: a facility inspected in the last 2 rounds is
+  // set to the stock found there; the rest of the known total is spread by the base estimate.
+  function auditEstimate(sim, base, t) {
+    const M = sum(sim.curr_m);
+    const fresh = sim.auditObs.map((o) => o && t - o.t <= 2);
+    const known = sum(sim.auditObs.map((o, i) => (fresh[i] ? o.m : 0)));
+    const w = base.map((x, i) => (fresh[i] ? 0 : x));
+    const W = sum(w), rest = Math.max(0, M - known), n = fresh.filter((f) => !f).length;
+    return base.map((_, i) => (fresh[i] ? sim.auditObs[i].m : W > 0 ? rest * w[i] / W : rest / Math.max(1, n)));
+  }
+
   async function rolloutScores(sim, actions, m0, ownProbs, t) {
     const p = sim.params;
     const K = Math.max(1, Math.round(p.rollout_k || 3));
@@ -843,7 +857,7 @@
       for (let k = 0; k < K; k++) {
         const c = Object.assign({}, sim, {
           params: base, curr_m: m0.slice(), curr_h: sim.curr_h.slice(), history: sim.history.slice(),
-          beliefW: sim.beliefW && sim.beliefW.slice(), rng: makeRng((p.seed * 1000003 + t * 1009 + k * 17 + idx) >>> 0),
+          beliefW: sim.beliefW && sim.beliefW.slice(), auditObs: sim.auditObs.slice(), auditRng: makeRng(3), rng: makeRng((p.seed * 1000003 + t * 1009 + k * 17 + idx) >>> 0),
         });
         await stepSim(c, { forceIdx: idx });
         while (await stepSim(c)) { /* play out with the heat rule */ }
@@ -909,7 +923,12 @@
       ownProbs = assessOn(sim, sim.type === 'H' ? p.phi_high : p.phi_low, est).actions.map((a) => a.prob);
       policyInfo = { estimate: est };
     } else if (policy === 'stage_eq') {
-      const r = await stageEquilibriumProbs(sim, actions, m_hat, t);
+      // Resilient design: A diversifies its intelligence. a_est_w blends in a second source
+      // (w x true stock); with audits on, what inspections found recently replaces the estimate.
+      let mA = m_hat;
+      if (p.a_est_w) mA = curr_m.map((m, i) => p.a_est_w * m + (1 - p.a_est_w) * m_hat[i]);
+      if (p.audit_share) mA = auditEstimate(sim, mA, t);
+      const r = await stageEquilibriumProbs(sim, actions, mA, t);
       ownProbs = r.probs;
       policyInfo = r.eq;
     } else if (policy === 'doctrine_game' || policy === 'doctrine_round') {
@@ -947,7 +966,18 @@
       ownProbs = doctrineProbs(actions, actions.map((a) => a.value), policy === 'doctrine_inspect' ? 'inspect' : 'facility');
     }
     if (opts.probsOnly) return { actions, probs: ownProbs, m_hat };
-    const choiceIdx = opts.forceIdx !== undefined ? opts.forceIdx : sample(ownProbs, sim.rng);
+    let choiceIdx = opts.forceIdx !== undefined ? opts.forceIdx : sample(ownProbs, sim.rng);
+    // Random audits: in a share of rounds A inspects 3 facilities picked uniformly at random
+    let audited = false;
+    if (p.audit_share && opts.forceIdx === undefined && !opts.probsOnly) {
+      if (sim.auditRng() < p.audit_share) {
+        const ids = [];
+        while (ids.length < 3) { const i = Math.floor(sim.auditRng() * N); if (!ids.includes(i)) ids.push(i); }
+        ids.sort((a, b) => a - b);
+        const k = actions.findIndex((a) => a.kind === 'inspect' && a.set.join(',') === ids.join(','));
+        if (k >= 0) { choiceIdx = k; audited = true; }
+      }
+    }
     const choice = actions[choiceIdx];
     // After seeing the action, B updates its belief by Bayes' rule (pre-action state likelihoods)
     let qNext = q;
@@ -978,6 +1008,8 @@
     }
     const insp = zeros();
     if (choice.kind === 'inspect') choice.set.forEach((i) => { insp[i] = 1; });
+    // With audits on, A remembers the stock each inspection finds
+    if (p.audit_share && choice.kind === 'inspect') choice.set.forEach((i) => { sim.auditObs[i] = { m: curr_m[i], t }; });
     const strike = choice.kind === 'facility' ? { kind: 'facility', id: choice.id } : null;
     const blockade = choice.kind === 'blockade';
 

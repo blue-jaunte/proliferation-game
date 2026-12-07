@@ -13,7 +13,7 @@
  * to its best policy at once. Stop when the schedule no longer changes.
  *
  *   npm install highs@1.8.0
- *   node tools/policy_iteration.js [--seeds 1-30] [--strike_cost 0] [--stages 5] [--workers 4] [--out results/pi.json]
+ *   node tools/policy_iteration.js [--seeds 1-30] [--types L,H] [--extra '{"b_belief":"known"}'] [--strike_cost 0] [--stages 5] [--workers 4] [--out results/pi.json]
  */
 'use strict';
 const path = require('path');
@@ -47,6 +47,7 @@ const strikeCost = Number(opt.strike_cost || 0);
 const nStages = Number(opt.stages || 5), rounds = 20, per = rounds / nStages;
 const nWorkers = Number(opt.workers || 4);
 const extra = opt.extra ? JSON.parse(opt.extra) : {};
+const TYPES = (opt.types || 'L,H').split(',');
 
 const workers = Array.from({ length: nWorkers }, () => new Worker(__filename));
 let nextId = 0;
@@ -64,7 +65,7 @@ async function evaluate(stagePol) {
   const key = stagePol.join(',');
   if (!cache.has(key)) {
     const schedule = Array.from({ length: rounds }, (_, r) => stagePol[Math.floor(r / per)]);
-    cache.set(key, Promise.all(seeds.flatMap((s) => ['L', 'H'].map((t) => runGame(schedule, s, t)))).then((games) => {
+    cache.set(key, Promise.all(seeds.flatMap((s) => TYPES.map((t) => runGame(schedule, s, t)))).then((games) => {
       const n = games.length, avg = (f) => games.reduce((a, g) => a + f(g), 0) / n;
       return { cost: avg((g) => g.cost), breakouts: 100 * avg((g) => g.breakout), progress: avg((g) => g.progress), strikes: avg((g) => g.strikes) };
     }));
