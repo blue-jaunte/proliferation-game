@@ -36,6 +36,8 @@
   };
   // Each port receives `import_amount` units of imports per round
   const IMPORT_NODES = [1, 2, 3];
+  // Behind the mountain: reached from the coast only through 4 -> 7
+  const REMOTE_NODES = [7, 8, 9, 10];
 
   const DEFAULTS = {
     rounds: 20,
@@ -68,6 +70,12 @@
     // Spreading B's stock (spread-materiel branch); both off by default, as in the report
     site_cap: 0,                // max research (open + covert) per facility per round; 0 = no cap
     inland_hardening: 0,        // share of losses inland (non-port) facilities avoid, 0..1
+    // Quiet remote sites (quiet-remote-sites branch): facilities 7-10 give off this share of the
+    // heat research elsewhere would; 1 = as in the report
+    remote_heat: 1,
+    // Hard-to-reach remote sites: an inspection covers 3 facilities among 1-6, or 1 of 7-10 plus
+    // 1 of 1-6; 0 = any 3 facilities, as in the report
+    remote_access: 0,
   };
   // Fictitious-play equilibrium of the doctrine game (fictitious-play branch): A commits to
   // 'always inspect' with this probability, otherwise to 'always strike'
@@ -183,6 +191,19 @@
   // All 120 ways to pick 3 of the 10 facilities (0-based)
   const TRIPLES = [];
   for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) for (let c = b + 1; c < N; c++) TRIPLES.push([a, b, c]);
+  // The sets one inspection round can cover (0-based), in the Python engine's order. With
+  // remote_access a remote facility (7-10) takes two of the three slots.
+  function inspectionSets(p) {
+    if (!p.remote_access) return TRIPLES;
+    const far = (i) => REMOTE_NODES.includes(i + 1);
+    const sets = TRIPLES.filter((S) => !S.some(far));
+    for (const b of REMOTE_NODES) for (let a = 0; a < N; a++) if (!far(a)) sets.push([a, b - 1].sort((x, y) => x - y));
+    const cmp = (S, U) => {
+      for (let k = 0; k < Math.min(S.length, U.length); k++) if (S[k] !== U[k]) return S[k] - U[k];
+      return S.length - U.length;
+    };
+    return sets.sort(cmp);
+  }
 
   // ---- Country A: logit choice over its 131 pure actions ----
   // A knows B's total stock M (initial + imports - what A removed) and estimates each facility's
@@ -204,6 +225,12 @@
     return Array.from({ length: N }, (_, i) => (IMPORT_NODES.includes(i + 1) ? 1 : 1 - h));
   }
 
+  // Heat per unit of research at each facility, relative to the report (quiet-remote-sites branch)
+  function heatScale(p) {
+    const r = p.remote_heat === undefined ? 1 : p.remote_heat;
+    return Array.from({ length: N }, (_, i) => (REMOTE_NODES.includes(i + 1) ? r : 1));
+  }
+
   function assessA(sim, phi) {
     const p = sim.params, h = sim.curr_h;
     const e = exposure(p);
@@ -211,7 +238,7 @@
     const H = sum(h);
     const m_hat = h.map((x) => (H > 1e-6 ? M * x / H : M / N));
 
-    const actions = TRIPLES.map((S) => ({ kind: 'inspect', set: S, value: phi * p.penalty_idle * sum(S.map((i) => e[i] * m_hat[i])) }));
+    const actions = inspectionSets(p).map((S) => ({ kind: 'inspect', set: S, value: phi * p.penalty_idle * sum(S.map((i) => e[i] * m_hat[i])) }));
     if (p.allow_strikes) m_hat.forEach((m, j) => actions.push({ kind: 'facility', id: j + 1, value: phi * e[j] * m }));
     actions.push({ kind: 'blockade', value: p.import_amount * IMPORT_NODES.length });
     const modes = ['inspect', 'facility', 'blockade'].filter((kind) => actions.some((a) => a.kind === kind));
@@ -272,12 +299,12 @@
     const prog = [[1, 'Q']];
     const bud = [];
     const cons = [];
-    const e = exposure(p);
+    const e = exposure(p), hs = heatScale(p);
     for (let i = 1; i <= N; i++) {
       const r = pi[i - 1], a = atk[i - 1];
       const keep = (d) => Math.max(0, 1 - e[i - 1] * (a + r * d));
-      obj.push([v * keep(p.penalty_open) - heatCost, `o_${i}`]);
-      obj.push([v * keep(p.penalty_covert) - heatCost * HEAT_COVERT, `k_${i}`]);
+      obj.push([v * keep(p.penalty_open) - heatCost * hs[i - 1], `o_${i}`]);
+      obj.push([v * keep(p.penalty_covert) - heatCost * HEAT_COVERT * hs[i - 1], `k_${i}`]);
       obj.push([v * keep(p.penalty_idle), `s_${i}`]);
       NEIGHBORS[i].forEach((j) => obj.push([v * Math.max(0, 1 - e[j - 1] * atk[j - 1] - e[i - 1] * r * p.penalty_idle) - p.c_trans, fv(j, i)]));
       // Open work is lost to an inspection or a strike, covert work only to a strike
@@ -359,7 +386,7 @@
     const v = worth(t), kappa = p.heat_aversion * worth(t + 1);
     const ao = p.alpha_open, ak = p.alpha_covert, dO = p.penalty_open, dK = p.penalty_covert, dS = p.penalty_idle;
     const I = p.import_amount * IMPORT_NODES.length;
-    const e = exposure(p), cap = p.site_cap > 0 ? p.site_cap : 0;
+    const e = exposure(p), cap = p.site_cap > 0 ? p.site_cap : 0, hs = heatScale(p);
     const obj = [[-v * I, 'beta'], [p.budget, 'mu']];
     for (let i = 1; i <= N; i++) obj.push([m[i - 1], `lam_${i}`]);
     if (cap) for (let i = 1; i <= N; i++) obj.push([cap, `nu_${i}`]);
@@ -376,16 +403,26 @@
     };
     for (let i = 1; i <= N; i++) {
       const ei = e[i - 1];
-      dual(ao + v - kappa, [[i, -ao - v * ei * dO]], [[i, -ao - v * ei]], i, true);
-      dual(ak + v - kappa * HEAT_COVERT, [[i, -v * ei * dK]], [[i, -ak - v * ei]], i, true);
+      dual(ao + v - kappa * hs[i - 1], [[i, -ao - v * ei * dO]], [[i, -ao - v * ei]], i, true);
+      dual(ak + v - kappa * HEAT_COVERT * hs[i - 1], [[i, -v * ei * dK]], [[i, -ak - v * ei]], i, true);
       dual(v, [[i, -v * ei * dS]], [[i, -v * ei]], i, false);
       NEIGHBORS[i].forEach((w) => dual(v - p.c_trans, [[w, -v * e[w - 1] * dS]], [[i, -v * ei]], i, false));
-      rows.push(`cap_${i}: + 1 pi_${i} - 1 PI <= 0`);
+      if (!p.remote_access) rows.push(`cap_${i}: + 1 pi_${i} - 1 PI <= 0`);
     }
     const piSum = [], aSum = [];
     for (let i = 1; i <= N; i++) { piSum.push([1, `pi_${i}`]); aSum.push([1, `a_${i}`]); }
     rows.push(`total: + 1 PI + 1 PS + 1 beta = 1`);
-    rows.push(`insp: ${terms(piSum)} - 3 PI = 0`);
+    if (!p.remote_access) rows.push(`insp: ${terms(piSum)} - 3 PI = 0`);
+    else {
+      // Sets of different sizes: A's mix over them is explicit, x_k for set k
+      const sets = inspectionSets(p);
+      for (let i = 0; i < N; i++) {
+        const lst = [[1, `pi_${i + 1}`]];
+        sets.forEach((S, k) => { if (S.includes(i)) lst.push([-1, `x_${k}`]); });
+        rows.push(`set_${i + 1}: ${terms(lst)} = 0`);
+      }
+      rows.push(`xsum: ${terms(sets.map((_, k) => [1, `x_${k}`]))} - 1 PI = 0`);
+    }
     rows.push(`strk: ${terms(aSum)} - 1 PS = 0`);
     const bounds = [];
     for (let i = 1; i <= N; i++) bounds.push(` lam_${i} free`);
@@ -431,7 +468,9 @@
     const PI = col('PI'), PS = col('PS'), beta = col('beta');
     const pi = Array.from({ length: N }, (_, i) => col(`pi_${i + 1}`));
     let tp = new Map();
-    if (PI > 1e-12) {
+    if (p.remote_access) {
+      inspectionSets(p).forEach((S, k) => tp.set(S.join(','), PI > 1e-12 ? col(`x_${k}`) / PI : 0));
+    } else if (PI > 1e-12) {
       const w = pi.map((x) => Math.min(1, x / PI));
       const scale = 3 / sum(w);
       tp = tripleProbs(w.map((x) => x * scale));
@@ -650,14 +689,15 @@
     sim.history.push(state);
 
     sim.curr_m = curr_m.map((m, i) => Math.max(0, m - outflows[i] + inflows[i] - losses[i]) + imports[i]);
-    sim.curr_h = curr_h.map((h, i) => p.cooling_rate * h + n_open[i] + HEAT_COVERT * n_covert[i]);
+    const hs = heatScale(p);
+    sim.curr_h = curr_h.map((h, i) => p.cooling_rate * h + hs[i] * (n_open[i] + HEAT_COVERT * n_covert[i]));
     // A struck facility is gutted, so its heat signature drops to zero instantly
     if (strike) sim.curr_h[struckId] = 0;
     return state;
   }
 
   global.BreakoutSim = {
-    N, EDGES, POSITIONS, IMPORT_NODES, DEFAULTS, exposure,
+    N, EDGES, POSITIONS, IMPORT_NODES, REMOTE_NODES, DEFAULTS, exposure, heatScale, inspectionSets,
     randomStockpile, createSim, stepSim, loadSolver, buildLP,
   };
 })(window);

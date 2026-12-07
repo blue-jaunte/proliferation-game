@@ -44,7 +44,7 @@ def test_marginals_decompose_into_actions(seed):
     assert probs[-1] == pytest.approx(sol.beta / (sol.beta + sol.p_inspect + sol.p_strike))
 
 
-@pytest.mark.parametrize('extra', [dict(site_cap=20), dict(inland_hardening=0.5),
+@pytest.mark.parametrize('extra', [dict(site_cap=20), dict(inland_hardening=0.5), dict(remote_heat=0.3),
                                    dict(site_cap=20, inland_hardening=0.5)])
 @pytest.mark.parametrize('seed', [1, 2])
 def test_duality_holds_with_spread_toggles(extra, seed):
@@ -54,3 +54,19 @@ def test_duality_holds_with_spread_toggles(extra, seed):
     sol = SG.solve_stage(params, g.m, 10)
     br = SG.b_best_response(params, g.m, 10, sol.pi, sol.atk, sol.beta)
     assert br['value'] == pytest.approx(sol.value, abs=1e-5)
+
+
+@pytest.mark.parametrize('seed', [1, 2, 3])
+def test_remote_access_equilibrium(seed):
+    """With hard-to-reach remote sites, the explicit set mix has the LP's marginals, uses only
+    allowed sets, and duality still holds."""
+    g = mid_game_state(seed)
+    params = dict(g.params, remote_access=1)
+    sol = SG.solve_stage(params, g.m, 10)
+    br = SG.b_best_response(params, g.m, 10, sol.pi, sol.atk, sol.beta)
+    assert br['value'] == pytest.approx(sol.value, abs=1e-5)
+    acts = E.action_list(True, True)
+    probs = SG.marginals_to_actions(sol, acts)
+    pi, atk = E.marginals(acts, probs)
+    assert np.allclose(pi, sol.pi, atol=1e-6)
+    assert sum(1 for i in sol.pi[6:]) and sum(sol.pi[6:]) <= sol.p_inspect + 1e-9

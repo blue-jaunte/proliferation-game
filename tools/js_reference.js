@@ -4,7 +4,7 @@
  * Used to check that the Python engine (wargame/) reproduces the site.
  *
  *   npm install highs@1.8.0          # once, in this folder or any parent
- *   node tools/js_reference.js --seeds 1-5 --types L,H [--zeta 10] [--budget 80] [--b_belief bayes] [--site_cap 20] [--inland_hardening 0.5]
+ *   node tools/js_reference.js --seeds 1-5 --types L,H [--zeta 10] [--budget 80] [--b_belief bayes] [--site_cap 20] [--inland_hardening 0.5] [--remote_heat 0.25] [--remote_access 1] [--a_policy stage_eq]
  */
 'use strict';
 const path = require('path');
@@ -27,8 +27,9 @@ const S = globalThis.BreakoutSim;
   const seeds = range(opt.seeds || '1-3');
   const types = (opt.types || 'L,H').split(',');
   const extra = {};
-  for (const k of ['zeta', 'budget', 'site_cap', 'inland_hardening']) if (opt[k] !== undefined) extra[k] = Number(opt[k]);
+  for (const k of ['zeta', 'budget', 'site_cap', 'inland_hardening', 'remote_heat', 'remote_access']) if (opt[k] !== undefined) extra[k] = Number(opt[k]);
   if (opt.b_belief) extra.b_belief = opt.b_belief;
+  if (opt.a_policy) extra.a_policy = opt.a_policy;
   for (const seed of seeds) {
     for (const a_type of types) {
       const sim = S.createSim(Object.assign({ seed, a_type }, extra), S.randomStockpile(seed));

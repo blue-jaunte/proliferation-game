@@ -54,3 +54,12 @@ def test_spread_toggles_off_leave_lp_unchanged():
     E.step(g2)
     plan2, _ = E.round_plan(g2, pi, atk)
     assert 'scap_1:' in E.build_lp(plan2)
+
+
+def test_remote_access_sets():
+    sets = E.inspection_sets(True)
+    assert len(sets) == 20 + 24
+    for S in sets:
+        far = sum(i >= 6 for i in S)
+        assert (len(S) == 3 and far == 0) or (len(S) == 2 and far == 1)
+    assert E.inspection_sets(False) == E.TRIPLES

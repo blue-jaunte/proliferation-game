@@ -31,6 +31,7 @@ for _u, _v in EDGES:
     NEIGHBORS[_u].append(_v)
     NEIGHBORS[_v].append(_u)
 IMPORT_NODES = [1, 2, 3]
+REMOTE_NODES = [7, 8, 9, 10]   # behind the mountain: reached from the coast only via 4 -> 7
 
 DEFAULTS = dict(
     rounds=20,
@@ -59,6 +60,12 @@ DEFAULTS = dict(
     # Spreading B's stock (spread-materiel branch); both off by default, as in the report
     site_cap=0,               # max research (open + covert) per facility per round; 0 = no cap
     inland_hardening=0.0,     # share of losses that inland (non-port) facilities avoid, 0..1
+    # Quiet remote sites (quiet-remote-sites branch): facilities 7-10 give off this share of
+    # the heat research elsewhere would; 1 = as in the report
+    remote_heat=1.0,
+    # Hard-to-reach remote sites: an inspection team can cover 3 coastal-side facilities (1-6),
+    # or 1 remote facility (7-10) plus 1 coastal-side one; 0 = any 3 facilities, as in the report
+    remote_access=0,
 )
 HEAT_COVERT = 0.15
 NEED_MARGIN = 0.01
@@ -114,8 +121,20 @@ class Action:
         return 'blockade'
 
 
-def action_list(allow_strikes: bool = True) -> list[Action]:
-    acts = [Action('inspect', set=S) for S in TRIPLES]
+def inspection_sets(remote_access: bool = False) -> list[tuple]:
+    """The facility sets one inspection round can cover (0-based). With remote_access, a remote
+    facility (7-10) takes two of the three slots: 3 near sites, or 1 remote plus 1 near."""
+    if not remote_access:
+        return list(TRIPLES)
+    remote = [i - 1 for i in REMOTE_NODES]
+    near = [i for i in range(N) if i not in remote]
+    sets = [S for S in TRIPLES if not any(i in remote for i in S)]
+    sets += [tuple(sorted((a, b))) for b in remote for a in near]
+    return sorted(sets)
+
+
+def action_list(allow_strikes: bool = True, remote_access: bool = False) -> list[Action]:
+    acts = [Action('inspect', set=S) for S in inspection_sets(remote_access)]
     if allow_strikes:
         acts += [Action('facility', id=j + 1) for j in range(N)]
     acts.append(Action('blockade'))
@@ -155,6 +174,14 @@ def exposure(p: dict) -> list:
     1 - inland_hardening at the inland facilities (spread-materiel branch)."""
     h = p.get('inland_hardening', 0.0) or 0.0
     return [1.0 if i + 1 in IMPORT_NODES else 1.0 - h for i in range(N)]
+
+
+def heat_scale(p: dict) -> list:
+    """Heat each facility gives off per unit of research, relative to the report: remote_heat
+    at the remote facilities 7-10 and 1 elsewhere (quiet-remote-sites branch)."""
+    r = p.get('remote_heat', 1.0)
+    r = 1.0 if r is None else r
+    return [r if i + 1 in REMOTE_NODES else 1.0 for i in range(N)]
 
 
 def action_values(p: dict, m_hat, phi: float, actions) -> list[float]:
@@ -238,6 +265,7 @@ class RoundPlan:
     open_cap: Optional[float] = None      # optional cap on total open research (postures)
     exposure: Optional[list] = None       # per-facility damage share (None = all 1)
     site_cap: float = 0.0                 # per-facility research cap (0 = none)
+    heat_scale: Optional[list] = None     # per-facility heat per unit of research (None = all 1)
 
 
 def _num(x: float) -> str:
@@ -256,11 +284,12 @@ def build_lp(plan: RoundPlan) -> str:
     """B's round LP (report eqs. 7-11) as CPLEX LP text, term for term as buildLP in js/sim.js."""
     obj, prog, bud, cons = [(1, 'Q')], [(1, 'Q')], [], []
     e = plan.exposure or [1.0] * N
+    hs = plan.heat_scale or [1.0] * N
     for i in range(1, N + 1):
         r, a = plan.pi[i - 1], plan.atk[i - 1]
         keep = lambda d: max(0, 1 - e[i - 1] * (a + r * d))   # noqa: E731
-        obj += [(plan.v * keep(plan.penalty_open) - plan.heat_cost, f'o_{i}'),
-                (plan.v * keep(plan.penalty_covert) - plan.heat_cost * HEAT_COVERT, f'k_{i}'),
+        obj += [(plan.v * keep(plan.penalty_open) - plan.heat_cost * hs[i - 1], f'o_{i}'),
+                (plan.v * keep(plan.penalty_covert) - plan.heat_cost * HEAT_COVERT * hs[i - 1], f'k_{i}'),
                 (plan.v * keep(plan.penalty_idle), f's_{i}')]
         for j in NEIGHBORS[i]:
             obj.append((plan.v * max(0, 1 - e[j - 1] * plan.atk[j - 1] - e[i - 1] * r * plan.penalty_idle)
@@ -348,7 +377,7 @@ def new_game(params: Optional[dict] = None, stock: Optional[list] = None) -> Gam
         typ = 'H' if make_rng(_js_seed(p['seed'] * 104729 + 3))() < p['prior_high'] else 'L'
     q = (1.0 if typ == 'H' else 0.0) if p['b_belief'] == 'known' else p['prior_high']
     return Game(params=p, type=typ, q=q, rng=make_rng(_js_seed(p['seed'] * 7919 + 17)),
-                m=m0, h=[0.0] * N, actions=action_list(bool(p['allow_strikes'])))
+                m=m0, h=[0.0] * N, actions=action_list(bool(p['allow_strikes']), bool(p.get('remote_access'))))
 
 
 def worth(p: dict, rnd: int) -> float:
@@ -374,7 +403,8 @@ def round_plan(g: Game, pi, atk) -> tuple[RoundPlan, dict]:
                      penalty_open=p['penalty_open'], penalty_covert=p['penalty_covert'],
                      penalty_idle=p['penalty_idle'], c_trans=p['c_trans'],
                      exposure=exposure(p) if p.get('inland_hardening') else None,
-                     site_cap=p.get('site_cap', 0) or 0)
+                     site_cap=p.get('site_cap', 0) or 0,
+                     heat_scale=heat_scale(p) if p.get('remote_heat', 1.0) != 1.0 else None)
     return plan, dict(gamma=gamma, urgency=urgency, need=need, rounds_left=rounds_left)
 
 
@@ -487,7 +517,8 @@ def step(g: Game, a_policy: Optional[APolicy] = None, b_posture=None, a_action: 
     g.history.append(rec)
 
     g.m = [max(0.0, g.m[i] - outflows[i] + inflows[i] - losses[i]) + imports[i] for i in range(N)]
-    g.h = [p['cooling_rate'] * g.h[i] + o[i] + HEAT_COVERT * k[i] for i in range(N)]
+    hs = heat_scale(p)
+    g.h = [p['cooling_rate'] * g.h[i] + hs[i] * (o[i] + HEAT_COVERT * k[i]) for i in range(N)]
     if struck >= 0:
         g.h[struck] = 0.0
     g.t += 1

@@ -47,6 +47,7 @@ class StageSolution:
     p_inspect: float
     p_strike: float
     cap_slack: bool        # True if the single-LP form is exact for this state
+    set_probs: dict = None # with remote_access: probability of each inspection set (0-based tuple)
 
 
 def round_coeffs(params: dict, t: int):
@@ -72,11 +73,16 @@ def solve_stage(params: dict, m, t: int, need: float = math.inf, strike_cost: fl
 
     e = E.exposure(p)                       # damage share per facility (hardened inland sites)
     cap = p.get('site_cap', 0) or 0         # per-facility research cap (dual nu_i)
+    hs = E.heat_scale(p)                    # quieter remote sites
 
     # Variables: pi (N), a (N), beta, P_I, P_S, lambda (N, free), mu (>= 0), nu (N, >= 0)
     PI, A, BETA, PINS, PSTR = 0, N, 2 * N, 2 * N + 1, 2 * N + 2
     LAM, MU, NU = 2 * N + 3, 3 * N + 3, 3 * N + 4
-    nv = 4 * N + 4
+    # With remote_access, inspection sets have different sizes, so A's mix over them is explicit:
+    # one variable x_S per set, and pi_i = sum of x_S over sets S containing i.
+    sets = E.inspection_sets(True) if p.get('remote_access') else None
+    XS = 4 * N + 4
+    nv = XS + (len(sets) if sets else 0)
 
     obj = np.zeros(nv)
     obj[LAM:LAM + N] = m
@@ -105,25 +111,33 @@ def solve_stage(params: dict, m, t: int, need: float = math.inf, strike_cost: fl
 
     for i in range(N):
         # open research at i
-        dual_row(ao + v - kappa, {i: -ao - v * e[i] * do}, {i: -ao - v * e[i]}, i, True)
+        dual_row(ao + v - kappa * hs[i], {i: -ao - v * e[i] * do}, {i: -ao - v * e[i]}, i, True)
         # covert research at i
-        dual_row(ak + v - kappa * eta, {i: -v * e[i] * dk}, {i: -ak - v * e[i]}, i, True)
+        dual_row(ak + v - kappa * eta * hs[i], {i: -v * e[i] * dk}, {i: -ak - v * e[i]}, i, True)
         # idle storage at i
         dual_row(v, {i: -v * e[i] * ds}, {i: -v * e[i]}, i, False)
         # shipments out of i (to each neighbour w)
         for w in E.NEIGHBORS[i + 1]:
             dual_row(v - c, {w - 1: -v * e[w - 1] * ds}, {i: -v * e[i]}, i, False)
 
-    for i in range(N):                       # pi_i <= P_I
-        row = np.zeros(nv)
-        row[PI + i] = 1
-        row[PINS] = -1
-        A_ub.append(row)
-        b_ub.append(0.0)
-
     A_eq, b_eq = [], []
+    if sets is None:
+        for i in range(N):                   # pi_i <= P_I
+            row = np.zeros(nv)
+            row[PI + i] = 1
+            row[PINS] = -1
+            A_ub.append(row)
+            b_ub.append(0.0)
+        row = np.zeros(nv); row[PI:PI + N] = 1; row[PINS] = -3; A_eq.append(row); b_eq.append(0.0)
+    else:
+        for i in range(N):                   # pi_i = sum of x_S over S containing i
+            row = np.zeros(nv); row[PI + i] = 1
+            for k, S in enumerate(sets):
+                if i in S:
+                    row[XS + k] = -1
+            A_eq.append(row); b_eq.append(0.0)
+        row = np.zeros(nv); row[PINS] = -1; row[XS:] = 1; A_eq.append(row); b_eq.append(0.0)
     row = np.zeros(nv); row[[PINS, PSTR, BETA]] = 1; A_eq.append(row); b_eq.append(1.0)
-    row = np.zeros(nv); row[PI:PI + N] = 1; row[PINS] = -3; A_eq.append(row); b_eq.append(0.0)
     row = np.zeros(nv); row[A:A + N] = 1; row[PSTR] = -1; A_eq.append(row); b_eq.append(0.0)
 
     bounds = [(0, None)] * nv
@@ -146,7 +160,8 @@ def solve_stage(params: dict, m, t: int, need: float = math.inf, strike_cost: fl
     return StageSolution(
         value=float(value), pi=clean(x[PI:PI + N]), atk=clean(x[A:A + N]),
         beta=float(max(0.0, x[BETA])), p_inspect=float(x[PINS]), p_strike=float(x[PSTR]),
-        cap_slack=need > p['alpha_open'] * p['budget'])
+        cap_slack=need > p['alpha_open'] * p['budget'],
+        set_probs=({S: float(max(0.0, x[XS + k])) for k, S in enumerate(sets)} if sets else None))
 
 
 def b_best_response(params: dict, m, t: int, pi, atk, beta, need: float = math.inf):
@@ -160,8 +175,10 @@ def b_best_response(params: dict, m, t: int, pi, atk, beta, need: float = math.i
                        penalty_covert=p['penalty_covert'], penalty_idle=p['penalty_idle'],
                        c_trans=p['c_trans'],
                        exposure=E.exposure(p) if p.get('inland_hardening') else None,
-                       site_cap=p.get('site_cap', 0) or 0)
+                       site_cap=p.get('site_cap', 0) or 0,
+                       heat_scale=E.heat_scale(p) if p.get('remote_heat', 1.0) != 1.0 else None)
     e = E.exposure(p)
+    hs = E.heat_scale(p)
     o, k, s, flows = E.solve_b(plan)
     progress = sum(p['alpha_open'] * max(0, 1 - pi[i] - atk[i]) * o[i] + p['alpha_covert'] * (1 - atk[i]) * k[i]
                    for i in range(N))
@@ -172,7 +189,7 @@ def b_best_response(params: dict, m, t: int, pi, atk, beta, need: float = math.i
     ship = sum((v * max(0, 1 - e[u - 1] * atk[u - 1] - e[w - 1] * pi[w - 1] * p['penalty_idle'])
                 - p['c_trans']) * f
                for (u, w), f in flows.items())
-    heat = kappa * sum(o[i] + E.HEAT_COVERT * k[i] for i in range(N))
+    heat = kappa * sum(hs[i] * (o[i] + E.HEAT_COVERT * k[i]) for i in range(N))
     value = progress + v * kept + ship - heat + v * _imports_total(p) * (1 - beta)
     return dict(value=value, progress=progress, alloc=(o, k, s, flows))
 
@@ -201,11 +218,14 @@ def triple_probs(pi, p_inspect):
 
 def marginals_to_actions(sol: StageSolution, actions) -> list:
     """Probabilities over the engine's action list that have the solution's marginals."""
-    tp = triple_probs(sol.pi, sol.p_inspect)
+    if sol.set_probs is not None:
+        tp, scale = sol.set_probs, 1.0
+    else:
+        tp, scale = triple_probs(sol.pi, sol.p_inspect), sol.p_inspect
     probs = []
     for a in actions:
         if a.kind == 'inspect':
-            probs.append(sol.p_inspect * tp.get(tuple(a.set), 0.0))
+            probs.append(scale * tp.get(tuple(a.set), 0.0))
         elif a.kind == 'facility':
             probs.append(float(sol.atk[a.id - 1]))
         else:

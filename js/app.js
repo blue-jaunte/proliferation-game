@@ -52,6 +52,9 @@
         { key: 'spread_cap_amt', label: 'Research cap per facility', min: 5, max: 60, step: 1, dp: 0, help: 'Used when the cap is on. With a cap of 20, B breaks out far more often at budget 80; a budget near 70 restores the report’s balance' },
         { key: 'spread_harden_on', type: 'toggle', label: 'Hardened inland sites', help: 'Inland facilities (4–10) lose only part of what an inspection or strike would take at a port, so stock is safer away from the coast. Off in the report' },
         { key: 'spread_harden_amt', label: 'Inland hardening', min: 0.1, max: 0.9, step: 0.05, dp: 2, help: 'Share of losses an inland facility avoids when hardening is on. At 0.5, a budget near 57 restores the report’s balance (60–62 with the cap on too)' },
+        { key: 'remote_on', type: 'toggle', label: 'Quiet sites behind the mountain', help: 'Facilities 7–10 give off less heat per unit of research (more discreet), so A’s heat-based estimate undercounts them and B pays less for the heat it makes there. Off in the report' },
+        { key: 'remote_amt', label: 'Heat at 7–10 (share of normal)', min: 0, max: 0.9, step: 0.05, dp: 2, help: 'Used when quiet sites are on. At 0.1, a budget near 65–70 restores the report’s balance; at 0 (A sees no heat there at all), a budget near 55' },
+        { key: 'remote_access', type: 'toggle', label: 'Hard-to-reach sites behind the mountain', help: 'Getting inspectors to 7–10 takes more time and resources: a round of inspections covers 3 of facilities 1–6, or 1 of 7–10 plus 1 of 1–6. Strikes are unchanged. Off in the report' },
       ],
     },
     {
@@ -64,7 +67,7 @@
   const PARAM_DEFS = PARAM_GROUPS.flatMap((g) => g.params);
   // Page-only settings: each spread option is a toggle plus an amount; the engine sees
   // site_cap and inland_hardening (0 = off)
-  const UI_DEFAULTS = { spread_cap_on: 0, spread_cap_amt: 20, spread_harden_on: 0, spread_harden_amt: 0.5 };
+  const UI_DEFAULTS = { spread_cap_on: 0, spread_cap_amt: 20, spread_harden_on: 0, spread_harden_amt: 0.5, remote_on: 0, remote_amt: 0.1, remote_access: 0 };
   const MODEL_DEFAULTS = Object.assign({}, S.DEFAULTS, UI_DEFAULTS);
 
   // ---------- Workshop 2 experiments ----------
@@ -233,6 +236,7 @@
     });
     params.site_cap = params.spread_cap_on ? params.spread_cap_amt : 0;
     params.inland_hardening = params.spread_harden_on ? params.spread_harden_amt : 0;
+    params.remote_heat = params.remote_on ? params.remote_amt : 1;
     const stock = [];
     for (let i = 1; i <= N; i++) stock.push(Math.max(0, parseFloat($(`stock-${i}`).value) || 0));
     return { params, stock };
@@ -824,10 +828,13 @@
       // Where is B's stock? Ports are facilities 1-3
       const mNow = view < sim.history.length - 1 ? sim.history[view + 1].m : sim.curr_m;
       const portShare = sum(S.IMPORT_NODES.map((i) => mNow[i - 1])) / Math.max(1e-9, sum(mNow));
+      const remoteShare = sum(S.REMOTE_NODES.map((i) => mNow[i - 1])) / Math.max(1e-9, sum(mNow));
       const spreadOn = [p.site_cap > 0 ? `a research cap of ${fmt(p.site_cap, 0)} per facility` : '',
-        p.inland_hardening > 0 ? `inland sites hardened by ${pctf(p.inland_hardening)}` : ''].filter(Boolean);
-      parts.push(`<b>${pctf(portShare)}</b> of B’s stock now sits at the three ports` +
-        (spreadOn.length ? ` (with ${spreadOn.join(' and ')}; in the report’s setting about 64% is there by round 10).`
+        p.inland_hardening > 0 ? `inland sites hardened by ${pctf(p.inland_hardening)}` : '',
+        p.remote_heat < 1 ? `facilities 7–10 giving off ${pctf(p.remote_heat)} of normal heat` : '',
+        p.remote_access ? 'inspections of 7–10 using two of three slots' : ''].filter(Boolean);
+      parts.push(`<b>${pctf(portShare)}</b> of B’s stock now sits at the three ports and <b>${pctf(remoteShare)}</b> behind the mountain (7–10)` +
+        (spreadOn.length ? ` (with ${spreadOn.join(' and ')}; in the report’s setting about 64% is at the ports and 10% behind the mountain by round 10).`
           : '. Ports get the imports and B’s LP feeds research from them, so stock drifts to the coast; the “Spreading B’s stock” settings counter this.'));
       if (p.b_belief === 'bayes' && p.a_policy === 'heat') {
         const truth = (q) => (sim.type === 'H' ? q : 1 - q);
@@ -851,6 +858,15 @@
       batch += (p.a_policy === 'heat' && p.b_posture === 'baseline') ? ' (the Workshop 1 report’s setting).'
         : ` (report’s heat rule against the baseline B: ${base.breakouts}% and ${baseH.breakouts}%).`;
       if (modelChanged) batch += ' These batch numbers use the default model parameters, so they may not match the settings you have changed.';
+    }
+    if (p.remote_access) {
+      batch += ' <b>Hard-to-reach sites</b> (quiet-remote-sites branch): on their own they barely move B’s stock (9% at 7–10 at the end, vs 5%; breakouts 69/48), because B already dodges the heat rule’s predictable inspections. ' +
+        'They matter in combination with quiet sites: with 25% heat at 7–10 and budget 65, 28% of the stock ends behind the mountain and breakouts are 60/33.';
+    }
+    if (p.remote_heat < 1) {
+      batch += ' <b>Quiet sites behind the mountain</b> (quiet-remote-sites branch, 100 seeds per type): in the report only 5% of B’s stock is at 7–10 when the game ends. ' +
+        'If research there gives off 10% of normal heat, that rises to 29%, and with no heat at all to 45%, because A’s heat-based estimate stops pointing there. ' +
+        'B gets stronger too (85/69 and 100/96 breakouts per 100 against Low/High at budget 80, vs 66/44); budget 65 with 10% heat gives 48/42, and budget 55 with no heat gives 62/44 while 43% of the stock ends behind the mountain.';
     }
     if (p.site_cap > 0 || p.inland_hardening > 0) {
       batch += ' <b>Spreading B’s stock</b> (spread-materiel branch, 100 seeds per type at budget 80): a cap of 20 cuts the ports’ share of stock at round 10 from 64% to 52% and hardening of 0.5 cuts it to 38%, ' +
