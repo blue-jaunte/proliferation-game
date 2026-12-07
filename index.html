@@ -244,6 +244,28 @@
         <p class="hint" id="compare-note">Replays this exact game to the start of the round on screen, asks every A strategy what it would do in that state, and scores each one against B’s plan for the round.</p>
         <div id="compare-out" aria-live="polite"></div>
       </div>
+      <div class="llm">
+        <h3 class="llm-title">LLM advisor</h3>
+        <p class="hint">Sends the rules, the history and the current state to a language model through OpenRouter and asks for the next move. Your key goes only from this browser to openrouter.ai, and is saved in this browser only if you tick Remember.</p>
+        <div class="llm-grid">
+          <label for="llm-key" class="select-label">OpenRouter API key</label>
+          <input id="llm-key" type="password" class="text-input" placeholder="sk-or-…" autocomplete="off">
+          <label class="llm-remember"><input type="checkbox" id="llm-remember"> Remember in this browser</label>
+          <label for="llm-model" class="select-label">Model</label>
+          <input id="llm-model" class="text-input" list="llm-models" placeholder="loading models…">
+          <datalist id="llm-models"></datalist>
+          <p class="hint" id="llm-model-hint"></p>
+          <label for="llm-side" class="select-label">LLM plays</label>
+          <select id="llm-side" class="select">
+            <option value="off">Nobody (advice only)</option>
+            <option value="A">Country A</option>
+            <option value="B">Country B</option>
+            <option value="both">Both</option>
+          </select>
+        </div>
+        <button type="button" class="btn" id="btn-llm-ask">Ask for advice on the next round</button>
+        <div id="llm-out" aria-live="polite"></div>
+      </div>
     </section>
 
     <!-- ===================== STATS ===================== -->

@@ -308,6 +308,7 @@
     stopPlay();
     applied = readForm();
     sim = S.createSim(applied.params, applied.stock);
+    llmMoves = {};
     view = 0;
     solveTarget = 0;
     $('scrubber').max = maxRound();
@@ -329,8 +330,14 @@
     try {
       while (solvedRound() < Math.min(solveTarget, lastRound())) {
         const current = sim;
-        $('map-overlay-text').textContent = `Solving round ${solvedRound() + 1}…`;
-        await S.stepSim(current);
+        const r = solvedRound() + 1;
+        $('map-overlay-text').textContent = `Solving round ${r}…`;
+        if (llmSide() !== 'off' && !llmMoves[r]) {
+          $('map-overlay-text').textContent = `Asking the LLM about round ${r}…`;
+          llmMoves[r] = await llmMove(current, llmSide());
+          if (current !== sim) continue;
+        }
+        await S.stepSim(current, llmMoves[r] || {});
         if (current !== sim) continue;
         updateScrubSolved();
         // Yield so the overlay paints between rounds
@@ -655,6 +662,9 @@
         `, and a certain ${fmt(sim.params.import_amount * S.IMPORT_NODES.length, 1)} from a blockade. ` +
         `Odds: inspect ${pct(kp.inspect)} · strike ${pct(kp.facility)} · blockade ${pct(kp.blockade)}; this exact pick ${pct(ev.choice_prob)}</p>`;
     }
+    if (ev && ev.llm && ev.llm.a) {
+      badges.innerHTML += `<p class="a-why"><b>LLM (Country A):</b> ${ev.llm.a.valid ? '' : 'its answer was not a legal action, so A used its own policy. '}${ev.llm.a.reasoning}</p>`;
+    }
     const flows = st.flows.length ? st.flows.map((f) => `${f.from}→${f.to} ${fmt(f.amount, 1)}`).join(' · ') : '—';
     const po = st.posture, p = sim.params;
     const mood = po.need <= 0 ? 'Broken out' : po.on_schedule >= 1 ? 'On schedule' : po.on_schedule <= 0 ? 'Desperate' : 'Pressing';
@@ -667,7 +677,9 @@
       : p.b_belief === 'known' ? `Told A is ${typeName(st.a_type)}`
       : p.b_belief === 'prior' ? `Pr(high) stays ${pct(bl.q)}`
       : `Pr(high) ${pct(bl.q)} → ${pct(bl.q_next)} after seeing A’s action (likelihood low ${pct(bl.like_low)} · high ${pct(bl.like_high)})`;
-    b.innerHTML = `
+    const llmB = ev && ev.llm && ev.llm.b;
+    b.innerHTML = `${llmB ? `
+      <dt>LLM</dt><dd>Chose <b>${llmB.raw.strategy}</b>${llmB.valid ? '' : ' (unknown, so B kept its own)'}. ${llmB.reasoning}</dd>` : ''}
       <dt>Belief</dt><dd>${beliefText}</dd>
       <dt>Posture</dt><dd>${mood} · threats weighted ×${fmt(po.gamma, 2)} · needs ${fmt(po.need, 0)} in ${po.rounds_left} round${po.rounds_left === 1 ? '' : 's'} (${fmt(po.required_pace, 0)}/round, ${fmt(po.urgency * 100, 0)}% of top pace)</dd>
       <dt>Imports</dt><dd>${listNodes(st.imports, 1, 0.05)}</dd>
@@ -972,6 +984,118 @@
     $('findings-batch').innerHTML = batch;
   }
 
+  // ---------- LLM advisor (OpenRouter) ----------
+  let llmMoves = {};            // round -> stepSim options chosen by the LLM ({forceIdx, bPosture, llm})
+  const LLM_PREFS = ['anthropic/claude-sonnet-5.5', 'anthropic/claude-sonnet-5', 'anthropic/claude-sonnet-4.5',
+    'openai/gpt-5-mini', 'google/gemini-2.5-flash'];
+  const llmSide = () => $('llm-side').value;
+  async function initLLM() {
+    const saved = localStorage.getItem('breakout_llm_key');
+    if (saved) { $('llm-key').value = saved; $('llm-remember').checked = true; }
+    $('llm-model').value = localStorage.getItem('breakout_llm_model') || '';
+    const save = () => {
+      if ($('llm-remember').checked) localStorage.setItem('breakout_llm_key', $('llm-key').value.trim());
+      else localStorage.removeItem('breakout_llm_key');
+      localStorage.setItem('breakout_llm_model', $('llm-model').value.trim());
+    };
+    ['llm-key', 'llm-remember', 'llm-model'].forEach((id) => $(id).addEventListener('change', save));
+    // A change of who the LLM controls replays the game from the start with the new controller
+    $('llm-side').addEventListener('change', () => applyForm(0));
+    $('btn-llm-ask').addEventListener('click', async () => {
+      const side = llmSide() === 'off' ? 'both' : llmSide();
+      $('llm-out').innerHTML = '<p class="llm-move">Asking…</p>';
+      try {
+        const m = await llmMove(sim, side);
+        $('llm-out').innerHTML = `<p class="llm-move">${llmMoveText(m)}</p>`;
+      } catch (err) { $('llm-out').innerHTML = `<p class="llm-move">Couldn’t ask the LLM: ${err.message}</p>`; }
+    });
+    try {
+      const res = await fetch('https://openrouter.ai/api/v1/models');
+      const list = (await res.json()).data || [];
+      const ids = new Map(list.map((m) => [m.id, m]));
+      $('llm-models').innerHTML = list.map((m) => `<option value="${m.id}">`).join('');
+      if (!$('llm-model').value) $('llm-model').value = LLM_PREFS.find((id) => ids.has(id)) || (list[0] && list[0].id) || '';
+      const m = ids.get($('llm-model').value);
+      if (m && m.pricing) $('llm-model-hint').textContent = `$${(m.pricing.prompt * 1e6).toFixed(2)} / $${(m.pricing.completion * 1e6).toFixed(2)} per million input / output tokens. One round’s question is about 3–5 thousand tokens.`;
+    } catch (err) {
+      if (!$('llm-model').value) $('llm-model').value = LLM_PREFS[0];
+      $('llm-model-hint').textContent = 'Couldn’t load the model list; type an OpenRouter model id.';
+    }
+  }
+  const GAME_RULES = `You are advising in a two-player wargame (a course project on inspection games).
+Country B secretly moves nuclear materiel around a network of 10 facilities and turns it into research progress; it breaks out if cumulative progress reaches ${'${goal}'} within ${'${rounds}'} rounds. Country A tries to stop it.
+Network arcs (materiel moves one arc per round): ${S.EDGES.map(([u, v]) => `${u}-${v}`).join(', ')}. Facilities ${S.IMPORT_NODES.join(', ')} are ports: each receives ${'${imports}'} units of imports per round unless A blockades.
+Each round B splits each facility's stock into open research (progress 1 per unit, makes heat, lost to an inspection), covert research (progress ${'${ac}'} per unit, little heat, survives inspection), idle storage and shipments to neighbours. Research is limited to a budget of ${'${budget}'} units per round in total. Research does not use up stock.
+Each round A picks ONE action: inspect any 3 facilities (seizes ${'${po}'} of open research, ${'${pk}'} of covert research and ${'${pi}'} of idle stock and arrivals there, and blocks open-research progress there), strike 1 facility (destroys all stock there before any convoy leaves), or blockade the ports (stops that round's imports).
+Heat at a facility = ${'${lam}'} x last round's heat + open research + 0.15 x covert research. A cannot see where B's stock is; it sees each facility's heat and B's total stock. B sees everything, including A's past actions, but not A's action this round.`;
+  function fillRules(p) {
+    return GAME_RULES.replace('${goal}', p.breakout_goal).replace('${rounds}', p.rounds).replace('${imports}', p.import_amount)
+      .replace('${ac}', p.alpha_covert).replace('${budget}', p.budget).replace('${po}', p.penalty_open)
+      .replace('${pk}', p.penalty_covert).replace('${pi}', p.penalty_idle).replace('${lam}', p.cooling_rate);
+  }
+  function historyText(s, side) {
+    const rows = s.history.slice(1).map((st) => {
+      const act = st.blockade ? 'blockade' : st.strike ? `strike F${st.strike.id}` : `inspect ${st.inspections.map((v, i) => (v ? `F${i + 1}` : '')).filter(Boolean).join(',')}`;
+      const heat = st.h.map((h, i) => `F${i + 1}:${fmt(h, 1)}`).join(' ');
+      const stock = side === 'B' ? ` | B's stock at start: ${st.m.map((m, i) => `F${i + 1}:${fmt(m, 0)}`).join(' ')} | B's open research: ${st.n_open.map((x, i) => (x > 0.5 ? `F${i + 1}:${fmt(x, 0)}` : '')).filter(Boolean).join(' ') || 'none'} | covert: ${st.n_covert.map((x, i) => (x > 0.5 ? `F${i + 1}:${fmt(x, 0)}` : '')).filter(Boolean).join(' ') || 'none'}` : '';
+      return `Round ${st.round}: heat at start ${heat}${stock} | A played ${act} | removed ${fmt(st.seized + st.destroyed, 1)}, imports blocked ${fmt(st.blocked, 0)} | B progress this round ${fmt(st.progress, 1)}`;
+    });
+    return rows.length ? rows.join('\n') : '(no rounds played yet)';
+  }
+  async function askLLM(system, user) {
+    const key = $('llm-key').value.trim();
+    if (!key) throw new Error('enter an OpenRouter API key first');
+    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'X-Title': 'Breakout Analysis' },
+      body: JSON.stringify({ model: $('llm-model').value.trim(), messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) throw new Error((data.error && data.error.message) || `HTTP ${res.status}`);
+    const text = data.choices[0].message.content || '';
+    const j = text.match(/\{[\s\S]*\}/);
+    if (!j) throw new Error('the model did not answer in JSON');
+    return JSON.parse(j[0]);
+  }
+  async function llmMove(s, side) {
+    const p = s.params, t = s.history.length;
+    const rules = fillRules(p);
+    const M = sum(s.curr_m);
+    const common = `Round ${t} of ${p.rounds} is next. B's cumulative progress so far: ${fmt(s.cum_p, 1)} of ${p.breakout_goal}.\nCurrent heat: ${s.curr_h.map((h, i) => `F${i + 1}:${fmt(h, 1)}`).join(' ')}. B's total stock: ${fmt(M, 0)}.`;
+    const move = { llm: {} };
+    if (side === 'A' || side === 'both') {
+      const ans = await askLLM(`${rules}\nYou advise Country A. Answer with only a JSON object: {"action": "inspect" | "strike" | "blockade", "facilities": [three facility numbers, for inspect], "facility": number (for strike), "reasoning": "two or three sentences"}.`,
+        `History:\n${historyText(s, 'A')}\n\n${common}\nWhat should A do this round?`);
+      const actions = S.listActions(s);
+      let idx = -1;
+      if (ans.action === 'inspect' && Array.isArray(ans.facilities)) {
+        const key = ans.facilities.map((x) => +x - 1).sort((a, b) => a - b).join(',');
+        idx = actions.findIndex((a) => a.kind === 'inspect' && a.set.join(',') === key);
+      } else if (ans.action === 'strike') idx = actions.findIndex((a) => a.kind === 'facility' && a.id === +ans.facility);
+      else if (ans.action === 'blockade') idx = actions.findIndex((a) => a.kind === 'blockade');
+      move.llm.a = { reasoning: ans.reasoning || '', valid: idx >= 0, raw: ans };
+      if (idx >= 0) move.forceIdx = idx;
+    }
+    if (side === 'B' || side === 'both') {
+      const ans = await askLLM(`${rules}\nYou advise Country B. Each round B's linear program plans its research and shipments under one of these strategies: baseline (weighs progress now against stock kept and heat), rush (maximizes this round's progress, ignores risk), stealth (prices heat three times as high, leans on covert research), cautious (plans as if A's inspections and strikes were twice as likely). Answer with only a JSON object: {"strategy": "baseline" | "rush" | "stealth" | "cautious", "reasoning": "two or three sentences"}.`,
+        `History:\n${historyText(s, 'B')}\n\n${common}\nB's stock now: ${s.curr_m.map((m, i) => `F${i + 1}:${fmt(m, 0)}`).join(' ')}. B needs ${fmt(Math.max(0, p.breakout_goal - s.cum_p), 0)} more progress in ${p.rounds - t + 1} rounds (at most ${p.budget} per round). Which strategy should B use this round?`);
+      const ok = ['baseline', 'rush', 'stealth', 'cautious'].includes(ans.strategy);
+      move.llm.b = { reasoning: ans.reasoning || '', valid: ok, raw: ans };
+      if (ok) move.bPosture = ans.strategy;
+    }
+    return move;
+  }
+  function llmMoveText(m) {
+    const parts = [];
+    if (m.llm.a) {
+      const r = m.llm.a.raw;
+      const act = r.action === 'inspect' ? `Inspect ${(r.facilities || []).map((x) => `F${x}`).join(', ')}` : r.action === 'strike' ? `Strike F${r.facility}` : 'Blockade the ports';
+      parts.push(`<b>Country A:</b> ${act}${m.llm.a.valid ? '' : ' (not a legal action, so A falls back to its policy)'}. ${m.llm.a.reasoning}`);
+    }
+    if (m.llm.b) parts.push(`<b>Country B:</b> ${m.llm.b.raw.strategy}${m.llm.b.valid ? '' : ' (not a known strategy, so B keeps its own)'}. ${m.llm.b.reasoning}`);
+    return parts.join('\n');
+  }
+
   // ---------- Compare A's strategies at the round on screen ----------
   const COMPARE_NAMES = {
     heat: 'Heat rule (report)', corrected: 'Corrected heat reading', stage_eq: 'One-round equilibrium',
@@ -988,7 +1112,7 @@
     out.innerHTML = '<p class="compare-sum">Solving…</p>';
     $('btn-compare').disabled = true;
     try {
-      const r = await S.compareRound(applied.params, applied.stock, round);
+      const r = await S.compareRound(applied.params, applied.stock, round, llmMoves);
       compareKey = JSON.stringify([applied, round]);
       if (!r) { out.innerHTML = '<p class="compare-sum">The game is already over at this round.</p>'; return; }
       const cur = applied.params.a_policy === 'doctrine_game' ? (sim.doctrine === 'inspect' ? 'doctrine_inspect' : 'doctrine_strike') : applied.params.a_policy;
@@ -1082,6 +1206,7 @@
     $('btn-reset').addEventListener('click', () => { stopPlay(); goTo(0); });
     $('btn-play').addEventListener('click', togglePlay);
     $('btn-compare').addEventListener('click', runCompare);
+    initLLM();
     $('scrubber').addEventListener('input', (e) => {
       stopPlay();
       goTo(parseInt(e.target.value, 10));

@@ -565,10 +565,10 @@
   // action is scored against the same B plan: units removed (seized + destroyed + imports
   // blocked) and B's progress this round. 'best action' is the single best action in hindsight.
   const COMPARE_POLICIES = ['heat', 'corrected', 'stage_eq', 'doctrine_round', 'doctrine_inspect', 'doctrine_strike', 'anticipate', 'anticipate_full'];
-  async function compareRound(params, stock, round) {
+  async function compareRound(params, stock, round, movesByRound = {}) {
     const base = createSim(params, stock);
     for (let r = 1; r < round; r++) {
-      if (!(await stepSim(base))) return null;
+      if (!(await stepSim(base, movesByRound[r] || {}))) return null;
     }
     if (base.end_round || round > base.params.rounds) return null;
     const clone = () => Object.assign({}, base, {
@@ -608,9 +608,9 @@
   }
 
   // ---- Workshop 2: Country B postures (groundwork branch, wargame/postures.py) ----
-  function applyPosture(p, t, plan) {
+  function applyPosture(p, t, plan, posture) {
     const rushIt = () => { plan.v = 0; plan.heatCost = 0; };
-    switch (p.b_posture) {
+    switch (posture || p.b_posture) {
       case 'rush': rushIt(); break;
       case 'stealth': plan.heatCost *= 3; break;
       case 'cautious':
@@ -671,7 +671,7 @@
     // progress a few millionths short, and the leftover gap is too small for B to bother closing.
     const target = need > 0 ? need + NEED_MARGIN : 0;
     const plan = { pi: pi.map(inflate), atk: atk.map(inflate), v, heatCost, need: target, openCap: undefined };
-    applyPosture(p, t, plan);
+    applyPosture(p, t, plan, opts.bPosture);
     const cached = opts.cache && opts.cache.result;
     let result = cached || await solveLP(buildLP(p, m, plan.pi, plan.atk, plan));
     if (result.Status !== 'Optimal') throw new Error(`Round ${t}: solver returned "${result.Status}"`);
@@ -894,6 +894,7 @@
         choice_prob: ownProbs[choiceIdx],
         policy: p.a_policy,
         policy_info: policyInfo,
+        llm: opts.llm || null,
         phi: sim.type === 'H' ? p.phi_high : p.phi_low,
       },
       a_type: sim.type,
@@ -918,7 +919,7 @@
   }
 
   global.BreakoutSim = {
-    N, EDGES, POSITIONS, IMPORT_NODES, REMOTE_NODES, INTEL_TYPES, DEFAULTS, exposure, heatScale, inspectionSets, compareRound,
+    N, EDGES, POSITIONS, IMPORT_NODES, REMOTE_NODES, INTEL_TYPES, listActions: (sim) => assessA(sim, sim.params.phi_low).actions, DEFAULTS, exposure, heatScale, inspectionSets, compareRound,
     randomStockpile, createSim, stepSim, loadSolver, buildLP,
   };
 })(window);
