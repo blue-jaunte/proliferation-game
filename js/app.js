@@ -43,6 +43,7 @@
         { key: 'phi_low', label: 'Low-type confidence ϕL', min: 0.05, max: 1, step: 0.05, dp: 2, help: 'How much a low-intelligence A trusts heat as a guide to B’s materiel. Inspections and strikes are discounted by this; a blockade’s haul is certain' },
         { key: 'phi_high', label: 'High-type confidence ϕH', min: 0.05, max: 1, step: 0.05, dp: 2, help: 'The same for a high-intelligence A' },
         { key: 'prior_high', label: 'Prior Pr(high type)', min: 0, max: 1, step: 0.05, dp: 2, help: 'q₁: B’s starting belief that A is the high type. Also the odds used when the type is drawn at random' },
+        { key: 'rollout_k', label: 'Rollout futures K', min: 1, max: 5, step: 1, dp: 0, help: 'With the rollout policy: how many simulated futures A plays out from each candidate action. Each game takes a few seconds per K' },
         { key: 'zeta', label: 'Mode randomness ζ', min: 0, max: 30, step: 0.5, dp: 1, help: 'A picks inspect, strike or blockade with odds ∝ exp(best score / ζ), then that mode’s best target. Larger ζ hides A’s type longer; 0 = always the best mode' },
       ],
     },
@@ -124,6 +125,16 @@
       name: 'anticipating B’s plan',
       short: 'B’s plan is a known LP solved against the heat rule, so A solves that LP itself on its heat estimate of the stock and plays the action that hurts the predicted plan most (units removed minus B’s progress).',
       long: 'Anticipating B turns B’s predictability against it: A inspects where B is about to move and research, not where the heat was. It holds B to zero breakouts in 100-seed batches against all five B strategies and removes more stock than the one-round equilibrium (481 vs 469 units per game against the baseline B).',
+    },
+    rollout: {
+      name: 'rollout',
+      short: 'Each round A takes the heat rule’s best inspection, best strike, blockade and the heat rule’s own pick, plays the rest of the game K times from each (heat rule vs B’s LP, starting from A’s heat estimate), and plays the one that leaves B worst off.',
+      long: 'Rollout is one step of policy iteration over the heat rule: same signals, but A simulates the consequences before acting.',
+    },
+    rollout_full: {
+      name: 'rollout from the true stock',
+      short: 'Rollout, but the simulations start from the true stock (a benchmark: A could not see this).',
+      long: 'With the true stock, rollout nearly eliminates breakouts.',
     },
     anticipate_full: {
       name: 'anticipating B’s plan with the true stock',
@@ -255,6 +266,8 @@
     $('p-intel_level').value = String(params.intel_level ?? 'random');
     document.querySelector(`input[name="a_type"][value="${params.a_type}"]`).checked = true;
     $('p-b_belief').value = params.b_belief;
+    $('p-network').value = params.network || 'current';
+    $('p-contested').checked = !!params.contested;
     readStockInputs(stock);
     updateStockTotal();
     updateTypeLabels();
@@ -268,6 +281,8 @@
       b_posture: $('p-b_posture').value,
       type_model: $('p-type_model').value,
       intel_level: $('p-intel_level').value === 'random' ? 'random' : +$('p-intel_level').value,
+      network: $('p-network').value,
+      contested: $('p-contested').checked ? 1 : 0,
     };
     PARAM_DEFS.forEach((p) => {
       const el = $(`p-${p.key}`);
@@ -464,7 +479,31 @@
     el._raf = requestAnimationFrame(stepFn);
   }
 
+  // Roads that differ from the report's network (painted on the map): added roads dashed,
+  // removed roads crossed out, and roads cut by last round's strike (contested) in red
+  function renderRoads(st) {
+    const layer = $('layer-roads');
+    layer.innerHTML = '';
+    const net = st.network || (sim && sim.params.network) || 'current';
+    const key = ([u, v]) => `${Math.min(u, v)}-${Math.max(u, v)}`;
+    const base = new Set(S.EDGES.map(key));
+    const now = S.NETWORKS[net] || S.EDGES;
+    const nowSet = new Set(now.map(key));
+    const line = ([u, v], cls) => {
+      const [x1, y1] = S.POSITIONS[u], [x2, y2] = S.POSITIONS[v];
+      svg('line', { class: cls, x1, y1, x2, y2 }, layer);
+      return [(x1 + x2) / 2, (y1 + y2) / 2];
+    };
+    const cross = ([mx, my], cls) => {
+      svg('path', { class: cls, d: `M${mx - 34} ${my - 34} L${mx + 34} ${my + 34} M${mx - 34} ${my + 34} L${mx + 34} ${my - 34}` }, layer);
+    };
+    now.forEach((e) => { if (!base.has(key(e))) line(e, 'road-added'); });
+    S.EDGES.forEach((e) => { if (!nowSet.has(key(e))) cross(line(e, 'road-removed'), 'road-x'); });
+    $('lg-roads').hidden = net === 'current' && !st.cut;
+    if (st.cut) now.forEach((e) => { if (e[0] === st.cut || e[1] === st.cut) cross(line(e, 'road-cut'), 'road-x'); });
+  }
   function renderMap(st) {
+    renderRoads(st);
     for (let i = 1; i <= N; i++) {
       const el = nodeEls[i];
       const m = st.m[i - 1], h = st.h[i - 1];
@@ -671,6 +710,12 @@
         (ev.best_strike ? `, ${fmt(ev.best_strike.value, 1)} from striking ${strikeName(ev.best_strike)}` : '') +
         `, and a certain ${fmt(sim.params.import_amount * S.IMPORT_NODES.length, 1)} from a blockade. ` +
         `Odds: inspect ${pct(kp.inspect)} · strike ${pct(kp.facility)} · blockade ${pct(kp.blockade)}; this exact pick ${pct(ev.choice_prob)}</p>`;
+    }
+    if (ev && ev.policy_info && ev.policy_info.rollout) {
+      const sc = ev.policy_info.rollout.slice().sort((x, y) => x.score - y.score);
+      const nm = (a) => (a.kind === 'inspect' ? `Inspect ${a.set.map((i) => `F${i + 1}`).join(', ')}` : a.kind === 'facility' ? `Strike F${a.id}` : 'Blockade');
+      badges.innerHTML += `<p class="a-why">Rollout scored each candidate by playing the rest of the game ${sim.params.rollout_k || 3} times (1000 × breakout + B’s final progress; lower is better for A): ` +
+        sc.map((x, k) => `${k === 0 ? '<b>' : ''}${nm(x.action)} ${fmt(x.score, 0)}${k === 0 ? '</b>' : ''}`).join(' · ') + '.</p>';
     }
     if (ev && ev.llm && ev.llm.a) {
       badges.innerHTML += `<p class="a-why"><b>LLM (Country A):</b> ${ev.llm.a.valid ? '' : 'its answer was not a legal action, so A used its own policy. '}${ev.llm.a.reasoning}</p>`;
@@ -1222,6 +1267,7 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
     heat: 'Heat rule (report)', corrected: 'Corrected heat reading', stage_eq: 'One-round equilibrium',
     doctrine_round: 'Doctrine mix, per round', doctrine_inspect: 'Always inspect (doctrine)',
     doctrine_strike: 'Always strike (doctrine)', anticipate: 'Anticipate B (heat estimate)',
+    rollout: 'Rollout (simulate the rest of the game)',
     anticipate_full: 'Anticipate B (true stock)', best_action: 'Best single action, in hindsight',
   };
   const actionText = (a) => (a.kind === 'inspect' ? `Inspect ${a.set.map((i) => `F${i + 1}`).join(', ')}`
@@ -1320,6 +1366,73 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
     }
   }
 
+  // ---------- Four results (the report's examples) ----------
+  function showExample(n) {
+    document.querySelectorAll('.ex-tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.ex === String(n) ? 'true' : 'false'));
+    for (let k = 1; k <= 4; k++) $(`ex-${k}`).hidden = k !== n;
+    if (n === 2 && !fpDrawn) drawFP();
+  }
+  async function loadExample(over, round, then) {
+    if (!solverReady) { showToast('The solver is still loading. Try again in a moment.'); return; }
+    stopPlay();
+    setForm(Object.assign({}, MODEL_DEFAULTS, { a_type: 'H', a_policy: 'heat', b_posture: 'baseline', network: 'current', contested: 0 }, over), S.randomStockpile(over.seed));
+    applyForm();
+    $('map-panel').scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    if (round) await goTo(round);
+    if (then) await then();
+  }
+  // Fictitious play on the doctrine menu: breakouts per 100 games (results/fp_matrix.csv)
+  const FP_A = ['Always inspect', 'Always strike', 'Always blockade', 'Heat rule (High)'];
+  const FP_B = ['Baseline', 'Rush', 'Stealth', 'Cautious', 'Stash, then surge'];
+  const FP_P = [[1.00, 0.00, 0.99, 0.98, 0.00], [0.00, 0.41, 0.00, 0.00, 0.00], [0.96, 1.00, 0.97, 0.83, 1.00], [0.44, 0.29, 0.39, 0.43, 0.00]];
+  const FP_COLORS = ['#4f6bff', '#ff3d7f', '#2fe0c2', '#ffb547', '#b9a4ff', '#9aa3c7', '#f08a5d'];
+  let fpRuns = [], fpDrawn = false;
+  function fictitiousPlay(ca, cb, iters) {
+    ca = ca.slice(); cb = cb.slice();
+    const marks = [], out = [];
+    for (let e = 0; e <= Math.log10(iters) + 1e-9; e += 0.05) marks.push(Math.round(10 ** e));
+    let mi = 0;
+    for (let t = 1; t <= iters; t++) {
+      const sa = sum(ca), sb = sum(cb);
+      const x = ca.map((c) => c / sa), y = cb.map((c) => c / sb);
+      const Ay = FP_P.map((row) => sum(row.map((v, j) => v * y[j])));
+      const xA = FP_B.map((_, j) => sum(FP_P.map((row, i) => row[j] * x[i])));
+      ca[Ay.indexOf(Math.min(...Ay))] += 1;
+      cb[xA.indexOf(Math.max(...xA))] += 1;
+      while (mi < marks.length && marks[mi] <= t) {
+        if (marks[mi] === t) out.push({ t, a: ca[1] / sum(ca), b: cb[1] / sum(cb) });
+        mi++;
+      }
+    }
+    return out;
+  }
+  function fpStart(label, rnd) {
+    const r = rnd || (() => 1);
+    const ca = FP_A.map(() => (rnd ? Math.floor(r() * 50) : 1) + 1e-3), cb = FP_B.map(() => (rnd ? Math.floor(r() * 50) : 1) + 1e-3);
+    return { label, pts: fictitiousPlay(ca, cb, 20000) };
+  }
+  function drawFP() {
+    fpDrawn = true;
+    if (!fpRuns.length) {
+      fpRuns.push(fpStart('Uniform counts'));
+      for (let k = 1; k <= 4; k++) { const g = S.makeRng ? S.makeRng(2026 + k) : Math.random; fpRuns.push(fpStart(`Random history ${k}`, g)); }
+    }
+    const W = 340, H = 190, L = 38, B = 28, T = 22;
+    const chart = (title, field, eq) => {
+      const X = (t) => L + (W - L - 8) * Math.log10(t) / Math.log10(20000);
+      const Y = (v) => T + (H - T - B) * (1 - v);
+      let g = `<svg viewBox="0 0 ${W} ${H}" class="fp-svg" role="img" aria-label="${title}"><text x="${L}" y="14" class="fp-title">${title}</text>`;
+      [0, 0.5, 1].forEach((v) => { g += `<line x1="${L}" x2="${W - 8}" y1="${Y(v)}" y2="${Y(v)}" class="fp-grid"/><text x="${L - 6}" y="${Y(v) + 4}" class="fp-ax" text-anchor="end">${v}</text>`; });
+      [1, 10, 100, 1000, 10000].forEach((t) => { g += `<text x="${X(t)}" y="${H - 8}" class="fp-ax" text-anchor="middle">${t >= 1000 ? `${t / 1000}k` : t}</text>`; });
+      g += `<line x1="${L}" x2="${W - 8}" y1="${Y(eq)}" y2="${Y(eq)}" class="fp-eq"/>`;
+      fpRuns.forEach((r, k) => { g += `<polyline fill="none" stroke="${FP_COLORS[k % FP_COLORS.length]}" stroke-width="1.6" points="${r.pts.map((p) => `${X(p.t).toFixed(1)},${Y(p[field]).toFixed(1)}`).join(' ')}"/>`; });
+      return g + '</svg>';
+    };
+    const legend = fpRuns.map((r, k) => `<span><i style="background:${FP_COLORS[k % FP_COLORS.length]}"></i>${r.label}: ${fmt(100 * r.pts[r.pts.length - 1].a, 0)}% strike, ${fmt(100 * r.pts[r.pts.length - 1].b, 0)}% rush</span>`).join('');
+    $('fp-charts').innerHTML = chart('A’s share of “always strike” (dotted: equilibrium 0.71)', 'a', 0.709) +
+      chart('B’s share of “rush” (dotted: equilibrium 0.71)', 'b', 0.709) + `<p class="fp-legend">${legend}</p><p class="hint">x axis: iteration, log scale, up to 20,000.</p>`;
+  }
+
   // ---------- simple / explore view ----------
   // Simple hides the experimental strategies, toggles and analysis tools. Switching to it
   // puts every hidden setting back to the report's value, so nothing hidden still applies.
@@ -1359,6 +1472,12 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
     $('btn-reset').addEventListener('click', () => { stopPlay(); goTo(0); });
     $('btn-play').addEventListener('click', togglePlay);
     $('btn-compare').addEventListener('click', runCompare);
+    document.querySelectorAll('.ex-tab').forEach((b) => b.addEventListener('click', () => showExample(+b.dataset.ex)));
+    $('ex1-load').addEventListener('click', () => loadExample({ seed: 40 }, 7, runCompare));
+    $('ex3-load').addEventListener('click', () => loadExample({ seed: 40, a_policy: 'rollout' }, 0));
+    $('ex3-compare').addEventListener('click', () => loadExample({ seed: 40 }, 7, runCompare));
+    $('ex2-random').addEventListener('click', () => { fpRuns.push(fpStart(`Your history ${fpRuns.length - 4}`, Math.random)); drawFP(); });
+    document.querySelectorAll('[data-net]').forEach((b) => b.addEventListener('click', () => loadExample({ seed: 40, network: b.dataset.net }, 0, () => { $('p-network').value = b.dataset.net; })));
     $('btn-tour').addEventListener('click', runTournament);
     $('btn-tour-stop').addEventListener('click', () => { tourStop = true; });
     initLLM();

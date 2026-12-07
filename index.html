@@ -76,6 +76,8 @@
             <option value="doctrine_round" data-explore>Doctrine mix, per round</option>
             <option value="anticipate">Anticipate B’s plan (heat estimate)</option>
             <option value="anticipate_full" data-explore>Anticipate B’s plan (true stock)</option>
+            <option value="rollout">Rollout: simulate the rest of the game</option>
+            <option value="rollout_full" data-explore>Rollout from the true stock</option>
             <option value="llm">LLM decides (OpenRouter)</option>
           </select>
           <p class="hint" id="a-policy-hint"></p>
@@ -89,6 +91,14 @@
             <option value="stash_surge" data-explore>Stash, then surge</option>
           </select>
           <p class="hint" id="b-posture-hint"></p>
+          <label for="p-network" class="select-label">Country B’s road network</label>
+          <select id="p-network" name="network" class="select">
+            <option value="sparse">Sparse: 9 roads, no loops</option>
+            <option value="current">Current: 11 roads (report)</option>
+            <option value="dense">Dense: 20 roads, 5 over the mountain</option>
+            <option value="complete">Complete: every pair, 45 roads</option>
+          </select>
+          <label class="check-row"><input type="checkbox" id="p-contested" name="contested"> Contested roads: a strike cuts that facility’s roads next round</label>
           <p class="hint" data-explore>Each option matches a branch of the Python testbed (<code>wargame/</code>). Rollout and Q-learning run only in Python.</p>
         </fieldset>
         <fieldset class="group">
@@ -177,6 +187,7 @@
           </defs>
           <image href="media/countryB-web.webp" x="0" y="0" width="2642" height="1600" preserveAspectRatio="none"/>
           <rect width="2642" height="1600" fill="url(#vignette)" pointer-events="none"/>
+          <g id="layer-roads"></g>
           <g id="layer-flows"></g>
           <g id="layer-nodes"></g>
           <g id="layer-labels"></g>
@@ -196,6 +207,7 @@
           <span><i class="lg lg-heat"></i>Heat signature</span>
           <span><svg class="lg-ic lg-open" aria-hidden="true"><use href="#i-open-res"/></svg>Open research</span>
           <span><svg class="lg-ic lg-covert" aria-hidden="true"><use href="#i-covert-res"/></svg><span id="lg-covert-name">Covert research</span></span>
+          <span id="lg-roads" hidden><i class="lg-road-new"></i>New road <i class="lg-road-gone"></i>Removed or cut road</span>
           <span id="lg-discreet" hidden><svg class="lg-ic lg-discreet" aria-hidden="true"><use href="#i-discreet-res"/></svg>Discreet research</span>
         </div>
       <div class="controls" role="toolbar" aria-label="Simulation playback">
@@ -240,6 +252,58 @@
       </div>
     </section>
 
+    <!-- ===================== REPORT EXAMPLES ===================== -->
+    <section class="panel examples" id="examples-panel" aria-labelledby="examples-title">
+      <div class="panel-head">
+        <h2 id="examples-title">Four results</h2>
+      </div>
+      <div class="ex-tabs" role="tablist">
+        <button type="button" role="tab" class="ex-tab" data-ex="1" aria-selected="true">1 · One round</button>
+        <button type="button" role="tab" class="ex-tab" data-ex="2" aria-selected="false">2 · Fictitious play</button>
+        <button type="button" role="tab" class="ex-tab" data-ex="3" aria-selected="false">3 · Rollout</button>
+        <button type="button" role="tab" class="ex-tab" data-ex="4" aria-selected="false">4 · Road network</button>
+      </div>
+      <div class="ex-body" id="ex-1">
+        <p><b>B empties the site A is about to inspect.</b> Seed 40, High-type A, round 7. The heat points at F2 and F7, and B’s plan knows the heat rule, so it ships all 110 units out of F2 and all 42 out of F7 this round. The heat rule inspects F2, F3 and F7 and seizes nothing. The table below asks every A strategy what it would do in exactly this state.</p>
+        <button type="button" class="btn" id="ex1-load">Load round 7 and compare A’s strategies</button>
+        <p class="ex-take"><b>Beyond the game:</b> an inspection trigger the other side can predict, such as following the strongest activity signal, becomes a schedule for moving material out of the way. Inspections should follow where material is going, not where the signal was, and inspectors should pick sites in a way the other side can’t predict. Here anticipating B’s plan expects to remove 165 units; the heat rule expects 11 and in this game removed nothing.</p>
+      </div>
+      <div class="ex-body" id="ex-2" hidden>
+        <p><b>Five different starting histories, one answer.</b> A chooses a doctrine (always inspect, always strike, always blockade, or the heat rule) and B chooses a posture. Each player repeatedly best-responds to the other’s record so far (fictitious play, over a 4 × 5 table of breakout rates from 100 games per cell). Every history converges to the same mix: <b>A inspects 29% and strikes 71%; B plays baseline 29% and rush 71%</b>, about 29 breakouts per 100. The plays themselves keep cycling, but the frequencies settle.</p>
+        <div class="fp-charts" id="fp-charts"></div>
+        <button type="button" class="btn" id="ex2-random">Add a random starting history</button>
+        <p class="ex-take"><b>Beyond the game:</b> no single doctrine is stable. Always inspecting invites the patient program to keep researching; always striking invites a sprint. What holds up against an adaptive proliferator is a mix of inspection and a credible threat that it can’t plan around, and history alone doesn’t change where that settles. (Strikes are free in this model; with a cost per strike the mix moves toward inspection.)</p>
+      </div>
+      <div class="ex-body" id="ex-3" hidden>
+        <p><b>Think before acting: one step of policy iteration.</b> Each round, rollout takes the heat rule’s best inspection, best strike, blockade and the heat rule’s own pick, plays the rest of the game K times from each using the heat rule against B’s LP, and plays the one that leaves B worst off. It uses the same heat signals as the heat rule. In the round-7 state of result 1 it strikes F7 (42 units expected, vs 11 for the heat rule): a strike lands before B’s convoys leave. It misses the 165-unit inspection that anticipating B finds, because its simulations start from the heat estimate.</p>
+        <table class="compare-table"><thead><tr><th>Real B</th><th>A policy</th><th class="num">Breakouts per 100 (Low / High)</th><th class="num">B progress</th></tr></thead><tbody>
+          <tr><td>Baseline</td><td>Heat rule (report)</td><td class="num">66 / 38</td><td class="num">938</td></tr>
+          <tr><td>Baseline</td><td>Rollout, K = 1</td><td class="num">28 / 10</td><td class="num">781</td></tr>
+          <tr><td>Baseline</td><td>Rollout, K = 3</td><td class="num">20 / 10</td><td class="num">710</td></tr>
+          <tr><td>Baseline</td><td>Rollout, K = 5</td><td class="num">20 / 6</td><td class="num">689</td></tr>
+          <tr><td>Baseline</td><td>Rollout from the true stock, K = 3</td><td class="num">2 / 0</td><td class="num">580</td></tr>
+          <tr><td>Rush</td><td>Heat rule (report)</td><td class="num">86 / 28</td><td class="num">954</td></tr>
+          <tr><td>Rush</td><td>Rollout, right model of B</td><td class="num">28 / 6</td><td class="num">728</td></tr>
+          <tr><td>Rush</td><td><b>Rollout, assumes the baseline B</b></td><td class="num">64 / 50</td><td class="num">919</td></tr>
+        </tbody></table>
+        <p class="hint">Seeds 1–50 for each type, report settings.</p>
+        <div class="ex-row"><button type="button" class="btn" id="ex3-compare">Compare at round 7 (rollout is in the table)</button><button type="button" class="btn" id="ex3-load">Play seed 40 with rollout</button></div>
+        <p class="ex-take"><b>Beyond the game:</b> simulating how the other side will respond to each option cuts breakouts by two thirds with no better sensors, and better intelligence on where the stock is cuts them to almost zero. But the simulation is only as good as the model of the adversary: when B sprints and A assumes it won’t, the High type does worse than the plain heat rule (50 vs 28). Intelligence on intent matters as much as intelligence on location.</p>
+      </div>
+      <div class="ex-body" id="ex-4" hidden>
+        <p><b>More roads made B weaker.</b> We gave B four road networks on the same 10 sites. Against the heat rule, breakouts fall as roads are added, because B’s planner uses the extra roads to pool stock at its best site, where a single strike destroys it. Cutting a struck site’s roads for a round (contested) barely matters. Forcing B to spread its research (at most 20 per site) raises breakouts to 89 / 97 on the current roads.</p>
+        <table class="compare-table"><thead><tr><th>Roads</th><th class="num">Heat rule</th><th class="num">Heat rule, contested</th><th class="num">Equilibrium</th><th class="num">Anticipate B</th><th class="num">Largest share at one site</th></tr></thead><tbody>
+          <tr><td>Sparse (9)</td><td class="num">69 / 45</td><td class="num">65 / 39</td><td class="num">0</td><td class="num">0</td><td class="num">41%</td></tr>
+          <tr><td>Current (11)</td><td class="num">66 / 44</td><td class="num">67 / 37</td><td class="num">0</td><td class="num">0</td><td class="num">42%</td></tr>
+          <tr><td>Dense (20)</td><td class="num">31 / 19</td><td class="num">30 / 25</td><td class="num">0</td><td class="num">0</td><td class="num">43%</td></tr>
+          <tr><td>Complete (45)</td><td class="num">6 / 3</td><td class="num">10 / 2</td><td class="num">0</td><td class="num">0</td><td class="num">47%</td></tr>
+        </tbody></table>
+        <p class="hint">Breakouts per 100 (Low / High), seeds 1–100 for each type, budget 80. B’s progress against the equilibrium falls from 663 to 542 as roads are added.</p>
+        <div class="ex-row"><button type="button" class="btn" data-net="sparse">Play sparse</button><button type="button" class="btn" data-net="current">Play current</button><button type="button" class="btn" data-net="dense">Play dense</button><button type="button" class="btn" data-net="complete">Play complete</button></div>
+        <p class="ex-take"><b>Beyond the game:</b> a program’s resilience comes from dispersal, not from connectivity. Infrastructure built for efficiency lets a planner centralize, and centralization creates single points of failure. For non-proliferation the hard case is the dispersed program of many small sites, so monitoring has to cover breadth. And the defender’s own strategy matters more than the other side’s network: the equilibrium and anticipating policies hold B to zero on every network.</p>
+      </div>
+    </section>
+
     <!-- ===================== FINDINGS ===================== -->
     <section class="panel findings" id="findings-panel" aria-labelledby="findings-title">
       <div class="panel-head">
@@ -247,7 +311,7 @@
       </div>
       <p class="findings-text" id="findings-game" aria-live="polite"></p>
       <p class="findings-text" id="findings-batch" data-explore></p>
-      <div class="compare" data-explore>
+      <div class="compare">
         <button type="button" class="btn" id="btn-compare">Compare A’s strategies at this round</button>
         <p class="hint" id="compare-note">Replays this exact game to the start of the round on screen, asks every A strategy what it would do in that state, and scores each one against B’s plan for the round.</p>
         <div id="compare-out" aria-live="polite"></div>

@@ -29,6 +29,28 @@
   const NEIGHBORS = Array.from({ length: N + 1 }, () => []);
   EDGES.forEach(([u, v]) => { NEIGHBORS[u].push(v); NEIGHBORS[v].push(u); });
 
+  // Resilient design: B's road network. 'current' is the report's; 'sparse' drops the two
+  // roads that close loops behind the mountain (a tree); 'dense' adds 9 roads, four of them over
+  // the mountain; 'complete' joins every pair. With contested roads on, a strike also cuts every
+  // road at the struck facility for the next round (B knows when it plans).
+  const NETWORKS = {
+    sparse: EDGES.filter(([u, v]) => !((u === 8 && v === 9) || (u === 9 && v === 10))),
+    current: EDGES,
+    dense: EDGES.concat([[1, 2], [2, 3], [1, 6], [2, 4], [5, 8], [6, 10], [6, 8], [5, 7], [7, 10]]),
+    complete: Array.from({ length: N }, (_, i) => Array.from({ length: N - i - 1 }, (_, j) => [i + 1, i + j + 2])).flat(),
+  };
+  const netCache = {};
+  function net(p) {
+    const key = `${(p && p.network) || 'current'}|${(p && p._cut) || 0}`;
+    if (!netCache[key]) {
+      const edges = (NETWORKS[(p && p.network) || 'current'] || EDGES).filter(([u, v]) => u !== (p && p._cut) && v !== (p && p._cut));
+      const nb = Array.from({ length: N + 1 }, () => []);
+      edges.forEach(([u, v]) => { nb[u].push(v); nb[v].push(u); });
+      netCache[key] = { EDGES: edges, DIRECTED: edges.concat(edges.map(([u, v]) => [v, u])), NEIGHBORS: nb };
+    }
+    return netCache[key];
+  }
+
   // Facility circle centers in countryB.jpeg pixel space (2642 x 1600).
   const POSITIONS = {
     1: [1898, 366], 2: [2043, 852], 3: [2332, 1346], 4: [1460, 1346], 5: [1313, 742],
@@ -67,6 +89,9 @@
     // Workshop 2 experiments (each matches a branch of the Python testbed, wargame/)
     a_policy: 'heat',           // 'heat' (report), 'corrected', 'stage_eq', 'doctrine_game', 'doctrine_round'
     b_posture: 'baseline',      // 'baseline' (report), 'rush', 'stealth', 'cautious', 'stash_surge'
+    rollout_k: 3,               // rollout policy: simulated futures per candidate action
+    network: 'current',         // B's roads: 'sparse', 'current' (report), 'dense', 'complete'
+    contested: 0,               // 1 = a strike cuts the struck facility's roads for the next round
     // Spreading B's stock (spread-materiel branch); both off by default, as in the report
     site_cap: 0,                // max research (open + covert) per facility per round; 0 = no cap
     inland_hardening: 0,        // share of losses inland (non-port) facilities avoid, 0..1
@@ -332,6 +357,7 @@
    * pi and atk are A's probabilities, already inflated by B's caution.
    */
   function buildLP(p, m, pi, atk, { v, heatCost, need, openCap, heatExtra }) {
+    const { NEIGHBORS, DIRECTED } = net(p);
     const obj = [[1, 'Q']];
     const prog = [[1, 'Q']];
     const bud = [];
@@ -435,6 +461,7 @@
   // stage_eq (stage-game branch): the minimax mix of one round, solved as one LP (B's round LP
   // replaced by its dual), for A's heat estimate of the stock. Assumes the progress cap is slack.
   function stageLP(p, m, t) {
+    const { NEIGHBORS, DIRECTED } = net(p);
     const T = p.rounds;
     const worth = (round) => p.v_material * Math.max(0, T - round) / Math.max(1, T - 1);
     const v = worth(t), kappa = p.heat_aversion * worth(t + 1);
@@ -564,7 +591,7 @@
   // B's plan for the round doesn't depend on A's strategy (B predicts the heat rule), so every
   // action is scored against the same B plan: units removed (seized + destroyed + imports
   // blocked) and B's progress this round. 'best action' is the single best action in hindsight.
-  const COMPARE_POLICIES = ['heat', 'corrected', 'stage_eq', 'doctrine_round', 'doctrine_inspect', 'doctrine_strike', 'anticipate', 'anticipate_full'];
+  const COMPARE_POLICIES = ['heat', 'corrected', 'stage_eq', 'doctrine_round', 'doctrine_inspect', 'doctrine_strike', 'anticipate', 'rollout', 'anticipate_full'];
   async function compareRound(params, stock, round, movesByRound = {}) {
     const base = createSim(params, stock);
     for (let r = 1; r < round; r++) {
@@ -650,6 +677,7 @@
   // m is the stock B plans with (the true stock for B; an anticipating A may pass its estimate).
   async function bRound(sim, t, pi, atk, m, opts = {}) {
     const p = sim.params;
+    const { DIRECTED } = net(p);
     // ---- Country B's round parameters ----
     const T = p.rounds;
     const need = Math.max(0, p.breakout_goal - sim.cum_p);
@@ -704,6 +732,7 @@
   // labs are not allowed; whatever is left is idle. Returns { result, notes }.
   function allocToResult(sim, alloc) {
     const p = sim.params, m = sim.curr_m;
+    const { NEIGHBORS } = net(p);
     const notes = [];
     const o = zeros(), k = zeros(), z = zeros();
     const ships = new Map();
@@ -755,6 +784,7 @@
   // Score one A action against a solved B plan, for stock m: units removed (seized + destroyed +
   // imports blocked) and B's progress, computed exactly as stepSim resolves a round.
   function scoreAction(p, m, result, a) {
+    const { NEIGHBORS, DIRECTED } = net(p);
     const col = (name) => (result.Columns[name] ? result.Columns[name].Primal : 0);
     const clean = (x) => (Math.abs(x) < 1e-9 ? 0 : x);
     const o = [], k = [], s = [], z = [];
@@ -778,10 +808,45 @@
     return { removed: seized + destroyed + blocked, progress };
   }
 
+  async function rolloutScores(sim, actions, m0, ownProbs, t) {
+    const p = sim.params;
+    const K = Math.max(1, Math.round(p.rollout_k || 3));
+    const cands = new Set();
+    ['inspect', 'facility', 'blockade'].forEach((kind) => {
+      let best = -1;
+      actions.forEach((a, k) => { if (a.kind === kind && (best < 0 || a.value > actions[best].value)) best = k; });
+      if (best >= 0) cands.add(best);
+    });
+    cands.add(sample(ownProbs, makeRng((p.seed * 7 + t * 131 + 5) >>> 0)));
+    const base = Object.assign({}, p, { a_policy: 'heat', b_posture: p.rollout_model_b || (p.b_posture === 'llm' ? 'baseline' : p.b_posture) });
+    const scores = [];
+    for (const idx of [...cands].sort((x, y) => x - y)) {
+      let tot = 0;
+      for (let k = 0; k < K; k++) {
+        const c = Object.assign({}, sim, {
+          params: base, curr_m: m0.slice(), curr_h: sim.curr_h.slice(), history: sim.history.slice(),
+          beliefW: sim.beliefW && sim.beliefW.slice(), rng: makeRng((p.seed * 1000003 + t * 1009 + k * 17 + idx) >>> 0),
+        });
+        await stepSim(c, { forceIdx: idx });
+        while (await stepSim(c)) { /* play out with the heat rule */ }
+        tot += 1000 * (c.cum_p >= p.breakout_goal ? 1 : 0) + c.cum_p;
+      }
+      scores.push({ idx, action: actions[idx], score: tot / K });
+    }
+    const best = scores.reduce((b, x) => (x.score < b.score - 1e-9 ? x : b)).idx;
+    return { best, scores };
+  }
+
   // opts (used by compareRound): policy overrides p.a_policy; probsOnly returns A's action
   // probabilities without playing; forceIdx plays that action; cache reuses B's LP solution.
   async function stepSim(sim, opts = {}) {
+    // Contested roads: last round's strike cuts the struck facility's roads this round
+    if (sim.params.contested || sim.params._cut) {
+      const cut = sim.params.contested ? (sim.cut || 0) : 0;
+      if ((sim.params._cut || 0) !== cut) sim.params = Object.assign({}, sim.params, { _cut: cut });
+    }
     const p = sim.params;
+    const { DIRECTED } = net(p);
     const policy = opts.forceIdx !== undefined ? 'heat' : (opts.policy || p.a_policy);
     const t = sim.history.length;
     if (t > p.rounds || sim.end_round) return null;
@@ -830,6 +895,13 @@
       });
       ownProbs = actions.map((_, k) => (k === best ? 1 : 0));
       policyInfo = { predicted_value: bestV };
+    } else if (policy === 'rollout' || policy === 'rollout_full') {
+      // Rollout (one step of policy iteration): score each mode's best target, and the heat
+      // rule's own draw, by playing the rest of the game K times with the heat rule against
+      // B's LP; play the candidate with the lowest average score (1000 x breakout + progress).
+      const r = await rolloutScores(sim, actions, policy === 'rollout_full' ? curr_m : m_hat, ownProbs, t);
+      ownProbs = actions.map((_, k) => (k === r.best ? 1 : 0));
+      policyInfo = { rollout: r.scores, full: policy === 'rollout_full' };
     } else if (policy === 'doctrine_inspect' || policy === 'doctrine_strike') {
       ownProbs = doctrineProbs(actions, actions.map((a) => a.value), policy === 'doctrine_inspect' ? 'inspect' : 'facility');
     }
@@ -953,6 +1025,8 @@
         phi: sim.type === 'H' ? p.phi_high : p.phi_low,
       },
       a_type: sim.type,
+      network: p.network || 'current',
+      cut: p._cut || 0,
       intel: probsW ? { k: sim.intelK, w: INTEL_TYPES[sim.intelK], belief: beliefW } : null,
       belief: { q, q_next: qNext, like_low: pL[choiceIdx], like_high: pH[choiceIdx] },
       destroyed,
@@ -970,11 +1044,13 @@
     sim.curr_h = curr_h.map((h, i) => p.cooling_rate * h + hs[i] * (n_open[i] + HEAT_COVERT * n_covert[i]));
     // A struck facility is gutted, so its heat signature drops to zero instantly
     if (strike) sim.curr_h[struckId] = 0;
+    // Contested roads: the struck facility's roads are cut next round
+    sim.cut = p.contested && strike ? strike.id : 0;
     return state;
   }
 
   global.BreakoutSim = {
-    N, EDGES, POSITIONS, IMPORT_NODES, REMOTE_NODES, INTEL_TYPES, NEIGHBORS, allocToResult, listActions: (sim) => assessA(sim, sim.params.phi_low).actions, DEFAULTS, exposure, heatScale, inspectionSets, compareRound,
+    N, EDGES, NETWORKS, net, makeRng, POSITIONS, IMPORT_NODES, REMOTE_NODES, INTEL_TYPES, NEIGHBORS, allocToResult, listActions: (sim) => assessA(sim, sim.params.phi_low).actions, DEFAULTS, exposure, heatScale, inspectionSets, compareRound,
     randomStockpile, createSim, stepSim, loadSolver, buildLP,
   };
 })(window);
