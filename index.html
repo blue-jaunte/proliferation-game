@@ -78,6 +78,7 @@
             <option value="anticipate_full" data-explore>Anticipate B’s plan (true stock)</option>
             <option value="rollout">Rollout: simulate the rest of the game</option>
             <option value="rollout_full" data-explore>Rollout from the true stock</option>
+            <option value="schedule">Policy-iteration schedule (one policy per stage)</option>
             <option value="llm">LLM decides (OpenRouter)</option>
           </select>
           <p class="hint" id="a-policy-hint"></p>
@@ -260,7 +261,7 @@
       <div class="ex-tabs" role="tablist">
         <button type="button" role="tab" class="ex-tab" data-ex="1" aria-selected="true">1 · One round</button>
         <button type="button" role="tab" class="ex-tab" data-ex="2" aria-selected="false">2 · Fictitious play</button>
-        <button type="button" role="tab" class="ex-tab" data-ex="3" aria-selected="false">3 · Rollout</button>
+        <button type="button" role="tab" class="ex-tab" data-ex="3" aria-selected="false">3 · Policy iteration</button>
         <button type="button" role="tab" class="ex-tab" data-ex="4" aria-selected="false">4 · Road network</button>
       </div>
       <div class="ex-body" id="ex-1">
@@ -275,7 +276,17 @@
         <p class="ex-take"><b>Beyond the game:</b> no single doctrine is stable. Always inspecting invites the patient program to keep researching; always striking invites a sprint. What holds up against an adaptive proliferator is a mix of inspection and a credible threat that it can’t plan around, and history alone doesn’t change where that settles. (Strikes are free in this model; with a cost per strike the mix moves toward inspection.)</p>
       </div>
       <div class="ex-body" id="ex-3" hidden>
-        <p><b>Think before acting: one step of policy iteration.</b> Each round, rollout takes the heat rule’s best inspection, best strike, blockade and the heat rule’s own pick, plays the rest of the game K times from each using the heat rule against B’s LP, and plays the one that leaves B worst off. It uses the same heat signals as the heat rule. In the round-7 state of result 1 it strikes F7 (42 units expected, vs 11 for the heat rule): a strike lands before B’s convoys leave. It misses the 165-unit inspection that anticipating B finds, because its simulations start from the heat estimate.</p>
+        <p><b>Which policy should A use at each stage of the game?</b> We split the 20 rounds into 5 stages of 4 rounds and let A pick one policy per stage from a menu. Policy iteration starts from the heat rule everywhere, evaluates the schedule over 100 games (seeds 1–50, Low and High A), then tries every policy in each stage with the rest fixed, and keeps a switch only if it lowers A’s cost (1000 × breakout + B’s final progress + the strike cost). It repeats until nothing changes. Switching one stage at a time guarantees the cost only falls, but it can stop at a schedule that no single switch improves rather than the best one overall.</p>
+        <label for="pi-variant" class="select-label">Menu and strike cost</label>
+        <select id="pi-variant" class="select pi-select"></select>
+        <p class="hint" id="pi-desc"></p>
+        <div class="pi-strip" id="pi-strip"></div>
+        <p id="pi-sum"></p>
+        <div id="pi-q"></div>
+        <div class="ex-row"><button type="button" class="btn" id="ex3-schedule">Play seed 40 with this schedule</button></div>
+        <p class="ex-take"><b>Beyond the game:</b> the right tool changes with the program’s phase. Early on, keep the other side guessing (the equilibrium mix). In the middle, when stock is piling up, hitting capacity pays most, if strikes are cheap. In the final rounds, always inspect (three of the four menus pick it; with anticipating B on the menu and free strikes, anticipation wins everywhere): stock is nearly worthless to B by then, so destroying it buys little, while inspections block the last sprint of open research. When strikes cost something, the schedule replaces them with the equilibrium mix and still allows no breakouts. A response plan should be staged to the program’s timeline, not a single standing doctrine.</p>
+        <h3 class="llm-title">One step of policy iteration: rollout</h3>
+        <p><b>Think before acting.</b> Each round, rollout takes the heat rule’s best inspection, best strike, blockade and the heat rule’s own pick, plays the rest of the game K times from each using the heat rule against B’s LP, and plays the one that leaves B worst off. It uses the same heat signals as the heat rule. In the round-7 state of result 1 it strikes F7 (42 units expected, vs 11 for the heat rule): a strike lands before B’s convoys leave. It misses the 165-unit inspection that anticipating B finds, because its simulations start from the heat estimate.</p>
         <table class="compare-table"><thead><tr><th>Real B</th><th>A policy</th><th class="num">Breakouts per 100 (Low / High)</th><th class="num">B progress</th></tr></thead><tbody>
           <tr><td>Baseline</td><td>Heat rule (report)</td><td class="num">66 / 38</td><td class="num">938</td></tr>
           <tr><td>Baseline</td><td>Rollout, K = 1</td><td class="num">28 / 10</td><td class="num">781</td></tr>
@@ -288,7 +299,7 @@
         </tbody></table>
         <p class="hint">Seeds 1–50 for each type, report settings.</p>
         <div class="ex-row"><button type="button" class="btn" id="ex3-compare">Compare at round 7 (rollout is in the table)</button><button type="button" class="btn" id="ex3-load">Play seed 40 with rollout</button></div>
-        <p class="ex-take"><b>Beyond the game:</b> simulating how the other side will respond to each option cuts breakouts by two thirds with no better sensors, and better intelligence on where the stock is cuts them to almost zero. But the simulation is only as good as the model of the adversary: when B sprints and A assumes it won’t, the High type does worse than the plain heat rule (50 vs 28). Intelligence on intent matters as much as intelligence on location.</p>
+        <p class="ex-take"><b>Beyond the game (rollout):</b> simulating how the other side will respond to each option cuts breakouts by two thirds with no better sensors, and better intelligence on where the stock is cuts them to almost zero. But the simulation is only as good as the model of the adversary: when B sprints and A assumes it won’t, the High type does worse than the plain heat rule (50 vs 28). Intelligence on intent matters as much as intelligence on location.</p>
       </div>
       <div class="ex-body" id="ex-4" hidden>
         <p><b>More roads made B weaker.</b> We gave B four road networks on the same 10 sites. Against the heat rule, breakouts fall as roads are added, because B’s planner uses the extra roads to pool stock at its best site, where a single strike destroys it. Cutting a struck site’s roads for a round (contested) barely matters. Forcing B to spread its research (at most 20 per site) raises breakouts to 89 / 97 on the current roads.</p>
@@ -444,6 +455,7 @@
   <script src="https://cdn.jsdelivr.net/npm/highs@1.8.0/build/highs.js"></script>
   <script src="js/sim.js"></script>
   <script src="js/findings-data.js"></script>
+  <script src="js/pi-data.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

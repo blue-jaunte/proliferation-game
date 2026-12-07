@@ -131,6 +131,21 @@
       short: 'Each round A takes the heat rule’s best inspection, best strike, blockade and the heat rule’s own pick, plays the rest of the game K times from each (heat rule vs B’s LP, starting from A’s heat estimate), and plays the one that leaves B worst off.',
       long: 'Rollout is one step of policy iteration over the heat rule: same signals, but A simulates the consequences before acting.',
     },
+    doctrine_inspect: {
+      name: 'always inspect',
+      short: 'Every round A inspects the three facilities with the best inspection score under its heat estimate.',
+      long: 'A single-mode doctrine.',
+    },
+    doctrine_strike: {
+      name: 'always strike',
+      short: 'Every round A strikes the facility with the best strike score under its heat estimate.',
+      long: 'A single-mode doctrine.',
+    },
+    schedule: {
+      name: 'the policy-iteration schedule',
+      short: 'A switches policy by stage of the game, following the schedule that policy iteration learned (see “Four results” › Policy iteration, where you can pick the menu and strike cost).',
+      long: 'The schedule is the end point of policy iteration over one policy per 4-round stage.',
+    },
     rollout_full: {
       name: 'rollout from the true stock',
       short: 'Rollout, but the simulations start from the true stock (a benchmark: A could not see this).',
@@ -282,6 +297,7 @@
       type_model: $('p-type_model').value,
       intel_level: $('p-intel_level').value === 'random' ? 'random' : +$('p-intel_level').value,
       network: $('p-network').value,
+      a_schedule: $('p-a_policy').value === 'schedule' ? piSchedule() : undefined,
       contested: $('p-contested').checked ? 1 : 0,
     };
     PARAM_DEFS.forEach((p) => {
@@ -698,7 +714,8 @@
       const kp = ev.kind_probs, pct = (x) => `${fmt(x * 100, 0)}%`;
       const extra = ev.policy === 'doctrine_game' && ev.policy_info
         ? ` This game A committed to <b>always ${ev.policy_info.doctrine === 'inspect' ? 'inspecting' : 'striking'}</b>.` : '';
-      badges.innerHTML += `<p class="a-why">A plays <b>${POLICY_TEXT[ev.policy].name}</b>.${extra} ` +
+      const sched = ev.scheduled ? ` (this stage of the policy-iteration schedule)` : '';
+      badges.innerHTML += `<p class="a-why">A plays <b>${(POLICY_TEXT[ev.policy] || POLICY_TEXT.heat).name}</b>${sched}.${extra} ` +
         `Odds: inspect ${pct(kp.inspect)} · strike ${pct(kp.facility)} · blockade ${pct(kp.blockade)}; this exact pick ${pct(ev.choice_prob)}. ` +
         `B still predicts A with the report’s heat rule.</p>`;
     } else if (ev) {
@@ -1433,6 +1450,34 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
       chart('B’s share of “rush” (dotted: equilibrium 0.71)', 'b', 0.709) + `<p class="fp-legend">${legend}</p><p class="hint">x axis: iteration, log scale, up to 20,000.</p>`;
   }
 
+  // Policy iteration (results/pi_*.json, made by tools/policy_iteration.js)
+  const PI = window.PI_DATA || [];
+  let piIdx = 0;
+  const PI_NAMES = { heat: 'Heat rule', corrected: 'Corrected heat', stage_eq: 'One-round equilibrium', anticipate: 'Anticipate B', doctrine_inspect: 'Always inspect', doctrine_strike: 'Always strike' };
+  const PI_COLORS = { heat: '#9aa3c7', corrected: '#ffb547', stage_eq: '#4f6bff', anticipate: '#2fe0c2', doctrine_inspect: '#b9a4ff', doctrine_strike: '#ff3d7f' };
+  function piSchedule() {
+    const v = PI[piIdx];
+    if (!v) return undefined;
+    const R = sim ? sim.params.rounds : 20, n = v.schedule.length;
+    const rounds = parseInt($('p-rounds') ? $('p-rounds').value : R, 10) || 20;
+    return Array.from({ length: rounds }, (_, r) => v.schedule[Math.min(n - 1, Math.floor(r * n / rounds))]);
+  }
+  function renderPI() {
+    const v = PI[piIdx];
+    if (!v) return;
+    $('pi-desc').textContent = v.desc;
+    $('pi-strip').innerHTML = v.schedule.map((p, s) => `<div class="pi-cell" style="--c:${PI_COLORS[p]}"><small>Rounds ${4 * s + 1}–${4 * s + 4}</small><b>${PI_NAMES[p]}</b></div>`).join('');
+    $('pi-sum').innerHTML = `From the heat rule everywhere to this schedule in ${v.sweeps.length} sweeps: A’s cost ${fmt(v.start.cost, 0)} → <b>${fmt(v.final.cost, 0)}</b>, breakouts per 100 ${fmt(v.start.breakouts, 0)} → <b>${fmt(v.final.breakouts, 0)}</b>, B’s progress ${fmt(v.start.progress, 0)} → <b>${fmt(v.final.progress, 0)}</b>, strikes per game ${fmt(v.start.strikes, 1)} → ${fmt(v.final.strikes, 1)}.`;
+    const head = v.menu.map((m) => `<th class="num">${PI_NAMES[m]}</th>`).join('');
+    const rows = v.Q.map((row, s) => {
+      const best = row.reduce((b, q, a) => (q.cost < row[b].cost ? a : b), 0);
+      const lo = row[best].cost, hi = Math.max(...row.map((q) => q.cost));
+      return `<tr><td>Rounds ${4 * s + 1}–${4 * s + 4}</td>${row.map((q, a) => `<td class="num pi-q${a === best ? ' pi-best' : ''}" style="--k:${hi > lo ? ((q.cost - lo) / (hi - lo)).toFixed(2) : 0}" title="${fmt(q.breakouts, 0)} breakouts per 100, progress ${fmt(q.progress, 0)}, ${fmt(q.strikes, 1)} strikes">${fmt(q.cost, 0)}</td>`).join('')}</tr>`;
+    }).join('');
+    $('pi-q').innerHTML = `<table class="compare-table pi-table"><thead><tr><th>Stage</th>${head}</tr></thead><tbody>${rows}</tbody></table>
+      <p class="hint">Each cell: A’s average cost if that stage switches to that policy and every other stage keeps the learned schedule (lower is better; bold is the pick). Hover for breakouts, progress and strikes.</p>`;
+  }
+
   // ---------- simple / explore view ----------
   // Simple hides the experimental strategies, toggles and analysis tools. Switching to it
   // puts every hidden setting back to the report's value, so nothing hidden still applies.
@@ -1473,6 +1518,10 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
     $('btn-play').addEventListener('click', togglePlay);
     $('btn-compare').addEventListener('click', runCompare);
     document.querySelectorAll('.ex-tab').forEach((b) => b.addEventListener('click', () => showExample(+b.dataset.ex)));
+    $('pi-variant').innerHTML = PI.map((v, k) => `<option value="${k}">${v.label}</option>`).join('');
+    $('pi-variant').addEventListener('change', () => { piIdx = +$('pi-variant').value; renderPI(); if ($('p-a_policy').value === 'schedule') scheduleApply(); });
+    renderPI();
+    $('ex3-schedule').addEventListener('click', () => loadExample({ seed: 40, a_policy: 'schedule' }, 0));
     $('ex1-load').addEventListener('click', () => loadExample({ seed: 40 }, 7, runCompare));
     $('ex3-load').addEventListener('click', () => loadExample({ seed: 40, a_policy: 'rollout' }, 0));
     $('ex3-compare').addEventListener('click', () => loadExample({ seed: 40 }, 7, runCompare));

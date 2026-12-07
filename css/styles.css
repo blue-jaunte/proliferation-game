@@ -633,3 +633,11 @@ body.simple [data-explore] { display: none !important; }
 .road-removed { stroke: #ff3d7f; stroke-width: 7; stroke-dasharray: 10 14; opacity: .7; }
 .road-cut { stroke: #ff3d7f; stroke-width: 11; opacity: .75; }
 .road-x { stroke: #ff3d7f; stroke-width: 10; stroke-linecap: round; fill: none; }
+
+.pi-select { max-width: 360px; }
+.pi-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
+.pi-cell { border-radius: 8px; padding: 8px 10px; border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 18%, transparent); display: flex; flex-direction: column; gap: 2px; }
+.pi-cell small { color: var(--text-2); font-size: 11px; font-family: var(--font-mono); }
+.pi-cell b { font-size: 13px; }
+.pi-q { background: rgba(255,61,127, calc(var(--k) * 0.22)); }
+.pi-best { font-weight: 700; color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }

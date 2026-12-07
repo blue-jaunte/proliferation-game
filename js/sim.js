@@ -847,8 +847,10 @@
     }
     const p = sim.params;
     const { DIRECTED } = net(p);
-    const policy = opts.forceIdx !== undefined ? 'heat' : (opts.policy || p.a_policy);
     const t = sim.history.length;
+    let policy = opts.forceIdx !== undefined ? 'heat' : (opts.policy || p.a_policy);
+    // A schedule: a different A policy for each round (policy iteration's output)
+    if (policy === 'schedule') policy = (p.a_schedule && p.a_schedule[t - 1]) || 'heat';
     if (t > p.rounds || sim.end_round) return null;
     const { curr_m, curr_h } = sim;
 
@@ -1019,7 +1021,8 @@
         inspect: bestBy('inspect').value, best_strike: bestBy('facility'), m_hat,
         kind_probs: { inspect: kindProb('inspect'), facility: kindProb('facility'), blockade: kindProb('blockade') },
         choice_prob: ownProbs[choiceIdx],
-        policy: p.a_policy,
+        policy: opts.forceIdx !== undefined ? p.a_policy : policy,
+        scheduled: p.a_policy === 'schedule',
         policy_info: policyInfo,
         llm: opts.llm || null,
         phi: sim.type === 'H' ? p.phi_high : p.phi_low,
