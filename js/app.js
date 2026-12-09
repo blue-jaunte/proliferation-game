@@ -41,11 +41,11 @@
       title: 'Country A strategy', open: true, params: [
         { key: 'allow_strikes', type: 'toggle', label: 'Allow strikes', help: 'A may forfeit all inspections to destroy everything at one facility' },
         { key: 'phi_low', explore: true, label: 'Low-type confidence ϕL', min: 0.05, max: 1, step: 0.05, dp: 2, help: 'How much a low-intelligence A trusts heat as a guide to B’s materiel. Inspections and strikes are discounted by this; a blockade’s haul is certain' },
-        { key: 'phi_high', label: 'Confidence in heat ϕ (High type)', min: 0.05, max: 1, step: 0.05, dp: 2, help: 'The same for a high-intelligence A' },
+        { key: 'phi_high', label: 'A’s confidence in heat ϕ', min: 0.05, max: 1, step: 0.05, dp: 2, help: 'How much A trusts heat as a guide to B’s materiel; inspections and strikes are discounted by it.' },
         { key: 'prior_high', explore: true, label: 'Prior Pr(high type)', min: 0, max: 1, step: 0.05, dp: 2, help: 'q₁: B’s starting belief that A is the high type. Also the odds used when the type is drawn at random' },
         { key: 'rollout_k', label: 'Rollout futures K', min: 1, max: 5, step: 1, dp: 0, help: 'With the rollout policy: how many simulated futures A plays out from each candidate action. Each game takes a few seconds per K' },
         { key: 'ant_mix', label: 'Share of rounds A anticipates', min: 0, max: 1, step: 0.05, dp: 2, help: 'With “Anticipate B some of the time”: probability A plays the anticipating action instead of the heat rule' },
-        { key: 'zeta', label: 'Mode randomness ζ', min: 0, max: 30, step: 0.5, dp: 1, help: 'A picks inspect, strike or blockade with odds ∝ exp(best score / ζ), then that mode’s best target. Larger ζ hides A’s type longer; 0 = always the best mode' },
+        { key: 'zeta', label: 'Mode randomness ζ', min: 0, max: 30, step: 0.5, dp: 1, help: 'A picks inspect, strike or blockade with odds ∝ exp(best score / ζ), then that mode’s best target. Larger ζ makes A less predictable; 0 = always the best mode' },
       ],
     },
     {
@@ -681,6 +681,8 @@
   }
 
   const typeName = (t) => (t === 'H' ? 'high' : 'low');
+  // Deployment has a single A (no types): ϕ = phi_high, known to B
+  const singleA = () => document.body.classList.contains('deploy');
 
   function isStruck(st, i) {
     return !!st.strike && st.strike.kind === 'facility' && st.strike.id === i;
@@ -743,7 +745,7 @@
       if (st.intel) {
         badges.innerHTML += `<p class="a-why">A has intelligence <b>${fmt(st.intel.w, 2)}</b>: its estimate is ${fmt(st.intel.w * 100, 0)}% the true stock and ${fmt(100 - st.intel.w * 100, 0)}% its heat estimate. ` +
           `Odds: inspect ${pct(kp.inspect)} · strike ${pct(kp.facility)} · blockade ${pct(kp.blockade)}; this exact pick ${pct(ev.choice_prob)}</p>`;
-      } else badges.innerHTML += `<p class="a-why">A is the <b>${typeName(st.a_type)}</b> type (ϕ ${fmt(ev.phi, 2)}). Confidence-weighted, A expected ${fmt(ev.inspect, 1)} from its best inspection` +
+      } else badges.innerHTML += `<p class="a-why">${singleA() ? `A trusts heat with confidence ϕ ${fmt(ev.phi, 2)}.` : `A is the <b>${typeName(st.a_type)}</b> type (ϕ ${fmt(ev.phi, 2)}).`} Confidence-weighted, A expected ${fmt(ev.inspect, 1)} from its best inspection` +
         (ev.best_strike ? `, ${fmt(ev.best_strike.value, 1)} from striking ${strikeName(ev.best_strike)}` : '') +
         `, and a certain ${fmt(sim.params.import_amount * S.IMPORT_NODES.length, 1)} from a blockade. ` +
         `Odds: inspect ${pct(kp.inspect)} · strike ${pct(kp.facility)} · blockade ${pct(kp.blockade)}; this exact pick ${pct(ev.choice_prob)}</p>`;
@@ -766,7 +768,7 @@
     const beliefText = iw ? (p.b_belief === 'known' ? `Told A’s intelligence is ${fmt(st.intel.w, 2)}`
       : p.b_belief === 'prior' ? `Stays at the prior (${wTxt(iw.before)})`
       : `Pr(level) ${wTxt(iw.before)} → ${wTxt(iw.after)}`)
-      : p.b_belief === 'known' ? `Told A is ${typeName(st.a_type)}`
+      : p.b_belief === 'known' ? (singleA() ? 'Knows A’s policy (one A, no types)' : `Told A is ${typeName(st.a_type)}`)
       : p.b_belief === 'prior' ? `Pr(high) stays ${pct(bl.q)}`
       : `Pr(high) ${pct(bl.q)} → ${pct(bl.q_next)} after seeing A’s action (likelihood low ${pct(bl.like_low)} · high ${pct(bl.like_high)})`;
     const llmB = ev && ev.llm && ev.llm.b;
@@ -1330,7 +1332,7 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
       const top = pols.reduce((b, x) => (x.removed - x.progress > b.removed - b.progress ? x : b));
       const best = r.rows[r.rows.length - 1];
       const st = sim.history[round];
-      out.innerHTML = `<table class="compare-table"><thead><tr><th>A strategy (${r.intelK !== null && r.intelK !== undefined ? `intelligence ${fmt(S.INTEL_TYPES[r.intelK], 2)}` : `${typeName(r.type)}-type`} A)</th><th>Most likely action</th>
+      out.innerHTML = `<table class="compare-table"><thead><tr><th>A strategy${singleA() ? '' : ` (${r.intelK !== null && r.intelK !== undefined ? `intelligence ${fmt(S.INTEL_TYPES[r.intelK], 2)}` : `${typeName(r.type)}-type`} A)`}</th><th>Most likely action</th>
         <th class="num">Units removed</th><th class="num">B progress</th></tr></thead><tbody>${rows}</tbody></table>
         <p class="compare-sum">Round ${round}: expected values against B’s plan for this round. B plans against the heat rule whatever A plays. ` +
         `Among the strategies, <b>${COMPARE_NAMES[top.policy]}</b> does best here (${fmt(top.removed, 1)} removed, B progress ${fmt(top.progress, 1)}). ` +
@@ -1345,7 +1347,7 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
 
   // A's type, in words, for either type model
   const typeLabel = (s) => (s.intelK !== null && s.intelK !== undefined
-    ? `intelligence ${fmt(S.INTEL_TYPES[s.intelK], 2)}` : `${typeName(s.type)}-type`);
+    ? `intelligence ${fmt(S.INTEL_TYPES[s.intelK], 2)}` : singleA() ? 'single' : `${typeName(s.type)}-type`);
 
   function render() {
     if (compareKey && compareKey !== JSON.stringify([applied, Math.max(1, view)])) { $('compare-out').innerHTML = ''; compareKey = null; }
