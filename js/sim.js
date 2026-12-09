@@ -840,7 +840,7 @@
     return base.map((_, i) => (fresh[i] ? sim.auditObs[i].m : W > 0 ? rest * w[i] / W : rest / Math.max(1, n)));
   }
 
-  async function rolloutScores(sim, actions, m0, ownProbs, t) {
+  async function rolloutScores(sim, actions, m0, ownProbs, t, trace) {
     const p = sim.params;
     const K = Math.max(1, Math.round(p.rollout_k || 3));
     const cands = new Set();
@@ -852,8 +852,10 @@
     cands.add(sample(ownProbs, makeRng((p.seed * 7 + t * 131 + 5) >>> 0)));
     const base = Object.assign({}, p, { a_policy: 'heat', b_posture: p.rollout_model_b || (p.b_posture === 'llm' ? 'baseline' : p.b_posture) });
     const scores = [];
+    const drawIdx = sample(ownProbs, makeRng((p.seed * 7 + t * 131 + 5) >>> 0));
     for (const idx of [...cands].sort((x, y) => x - y)) {
       let tot = 0;
+      const futures = [];
       for (let k = 0; k < K; k++) {
         const c = Object.assign({}, sim, {
           params: base, curr_m: m0.slice(), curr_h: sim.curr_h.slice(), history: sim.history.slice(),
@@ -861,12 +863,46 @@
         });
         await stepSim(c, { forceIdx: idx });
         while (await stepSim(c)) { /* play out with the heat rule */ }
-        tot += 1000 * (c.cum_p >= p.breakout_goal ? 1 : 0) + c.cum_p;
+        const cost = 1000 * (c.cum_p >= p.breakout_goal ? 1 : 0) + c.cum_p;
+        tot += cost;
+        if (trace) {
+          const first = c.history[t];
+          futures.push({
+            cost, breakout: c.cum_p >= p.breakout_goal, progress: c.cum_p, end_round: c.history.length,
+            path: c.history.slice(t - 1).map((s) => s.cum_progress || 0),
+            first: { removed: first.seized + first.destroyed + first.blocked, progress: first.progress },
+            modes: c.history.slice(t).map((s) => (s.strike ? 'strike' : s.blockade ? 'blockade' : 'inspect')),
+          });
+        }
       }
-      scores.push({ idx, action: actions[idx], score: tot / K });
+      scores.push(trace ? { idx, action: actions[idx], score: tot / K, futures, draw: idx === drawIdx } : { idx, action: actions[idx], score: tot / K });
     }
     const best = scores.reduce((b, x) => (x.score < b.score - 1e-9 ? x : b)).idx;
     return { best, scores };
+  }
+
+  // Policy Rollout walkthrough: replay the game to the start of `round`, then show every piece
+  // of A's rollout decision there: the state, A's heat estimate, the heat rule's probabilities,
+  // the candidate actions and each candidate's K simulated futures (progress path and cost).
+  async function rolloutExplain(params, stock, round, K) {
+    const base = createSim(params, stock);
+    for (let r = 1; r < round; r++) {
+      if (!(await stepSim(base))) return null;
+    }
+    if (base.end_round || round > base.params.rounds) return null;
+    const sim = Object.assign({}, base, { params: Object.assign({}, base.params, { rollout_k: K || base.params.rollout_k }) });
+    const t = round;
+    const est = assessA(sim, sim.type === 'H' ? sim.params.phi_high : sim.params.phi_low);
+    const { m_hat, actions } = est;
+    const probs = actions.map((a) => a.prob);
+    const r = await rolloutScores(sim, actions, m_hat, probs, t, true);
+    const kinds = ['inspect', 'facility', 'blockade'];
+    const kindProb = Object.fromEntries(kinds.map((k) => [k, sum(actions.map((a, i) => (a.kind === k ? probs[i] : 0)))]));
+    return {
+      round, m: base.curr_m.slice(), h: base.curr_h.slice(), m_hat, total: sum(base.curr_m), progress: base.cum_p,
+      history: base.history.map((s) => s.cum_progress || 0), kindProb, actions, probs, best: r.best, scores: r.scores,
+      K: Math.max(1, Math.round(sim.params.rollout_k || 3)), goal: base.params.breakout_goal, rounds: base.params.rounds,
+    };
   }
 
   // opts (used by compareRound): policy overrides p.a_policy; probsOnly returns A's action
@@ -1133,7 +1169,7 @@
   }
 
   global.BreakoutSim = {
-    N, EDGES, NETWORKS, net, makeRng, POSITIONS, IMPORT_NODES, REMOTE_NODES, INTEL_TYPES, NEIGHBORS, allocToResult, listActions: (sim) => assessA(sim, sim.params.phi_low).actions, DEFAULTS, exposure, heatScale, inspectionSets, compareRound,
+    N, EDGES, NETWORKS, net, makeRng, POSITIONS, IMPORT_NODES, REMOTE_NODES, INTEL_TYPES, NEIGHBORS, allocToResult, listActions: (sim) => assessA(sim, sim.params.phi_low).actions, DEFAULTS, exposure, heatScale, inspectionSets, compareRound, rolloutExplain,
     randomStockpile, createSim, stepSim, loadSolver, buildLP,
   };
 })(window);

@@ -40,9 +40,9 @@
     {
       title: 'Country A strategy', open: true, params: [
         { key: 'allow_strikes', type: 'toggle', label: 'Allow strikes', help: 'A may forfeit all inspections to destroy everything at one facility' },
-        { key: 'phi_low', label: 'Low-type confidence ϕL', min: 0.05, max: 1, step: 0.05, dp: 2, help: 'How much a low-intelligence A trusts heat as a guide to B’s materiel. Inspections and strikes are discounted by this; a blockade’s haul is certain' },
-        { key: 'phi_high', label: 'High-type confidence ϕH', min: 0.05, max: 1, step: 0.05, dp: 2, help: 'The same for a high-intelligence A' },
-        { key: 'prior_high', label: 'Prior Pr(high type)', min: 0, max: 1, step: 0.05, dp: 2, help: 'q₁: B’s starting belief that A is the high type. Also the odds used when the type is drawn at random' },
+        { key: 'phi_low', explore: true, label: 'Low-type confidence ϕL', min: 0.05, max: 1, step: 0.05, dp: 2, help: 'How much a low-intelligence A trusts heat as a guide to B’s materiel. Inspections and strikes are discounted by this; a blockade’s haul is certain' },
+        { key: 'phi_high', label: 'Confidence in heat ϕ (High type)', min: 0.05, max: 1, step: 0.05, dp: 2, help: 'The same for a high-intelligence A' },
+        { key: 'prior_high', explore: true, label: 'Prior Pr(high type)', min: 0, max: 1, step: 0.05, dp: 2, help: 'q₁: B’s starting belief that A is the high type. Also the odds used when the type is drawn at random' },
         { key: 'rollout_k', label: 'Rollout futures K', min: 1, max: 5, step: 1, dp: 0, help: 'With the rollout policy: how many simulated futures A plays out from each candidate action. Each game takes a few seconds per K' },
         { key: 'ant_mix', label: 'Share of rounds A anticipates', min: 0, max: 1, step: 0.05, dp: 2, help: 'With “Anticipate B some of the time”: probability A plays the anticipating action instead of the heat rule' },
         { key: 'zeta', label: 'Mode randomness ζ', min: 0, max: 30, step: 0.5, dp: 1, help: 'A picks inspect, strike or blockade with odds ∝ exp(best score / ζ), then that mode’s best target. Larger ζ hides A’s type longer; 0 = always the best mode' },
@@ -70,9 +70,15 @@
         { key: 'spread_cap_amt', label: 'Research cap per facility', min: 5, max: 60, step: 1, dp: 0, help: 'Used when the cap is on. With a cap of 20, B breaks out far more often at budget 80; a budget near 70 restores the report’s balance' },
         { key: 'spread_harden_on', type: 'toggle', label: 'Hardened inland sites', help: 'Inland facilities (4–10) lose only part of what an inspection or strike would take at a port, so stock is safer away from the coast. Off in the report' },
         { key: 'spread_harden_amt', label: 'Inland hardening', min: 0.1, max: 0.9, step: 0.05, dp: 2, help: 'Share of losses an inland facility avoids when hardening is on. At 0.5, a budget near 57 restores the report’s balance (60–62 with the cap on too)' },
-        { key: 'remote_on', type: 'toggle', label: 'Quiet sites behind the mountain', help: 'Facilities 7–10 give off less heat per unit of research (more discreet), so A’s heat-based estimate undercounts them and B pays less for the heat it makes there. Off in the report' },
-        { key: 'remote_amt', label: 'Heat at 7–10 (share of normal)', min: 0, max: 0.9, step: 0.05, dp: 2, help: 'Used when quiet sites are on. At 0.1, a budget near 65–70 restores the report’s balance; at 0 (A sees no heat there at all), a budget near 55' },
         { key: 'remote_access', type: 'toggle', label: 'Hard-to-reach sites behind the mountain', help: 'Getting inspectors to 7–10 takes more time and resources: a round of inspections covers 3 of facilities 1–6, or 1 of 7–10 plus 1 of 1–6. Strikes are unchanged. Off in the report' },
+      ],
+    },
+    {
+      title: 'Resilient design', open: true, params: [
+        { key: 'remote_on', type: 'toggle', label: 'Quiet sites behind the mountain', help: 'Facilities 7–10 give off less heat per unit of research (more discreet), so A’s heat-based estimate undercounts them and B pays less for the heat it makes there. This is the attack on A’s intelligence in the report’s resilient-design result; off in the nominal game' },
+        { key: 'remote_amt', label: 'Heat at 7–10 (share of normal)', min: 0, max: 0.9, step: 0.05, dp: 2, help: 'Used when quiet sites are on. At 0.1, a budget near 65–70 restores the report’s balance; at 0 (A sees no heat there at all), a budget near 55' },
+        { key: 'a_est_w', label: 'Second intelligence source w', min: 0, max: 1, step: 0.05, dp: 2, help: 'With the one-round equilibrium: A solves it on w × the true stock + (1 − w) × its heat estimate, as if an audit or insider channel reported part of the truth. 0 in the report’s nominal game' },
+        { key: 'audit_share', label: 'Random audits (share of rounds)', min: 0, max: 0.5, step: 0.05, dp: 2, help: 'With the one-round equilibrium: in this share of rounds A inspects 3 facilities picked at random. What any inspection finds replaces the estimate at that facility for 2 rounds. 0 in the report’s nominal game' },
       ],
     },
     {
@@ -87,7 +93,7 @@
   const lvl2 = () => (sim && sim.params.deep_covert ? 'Discreet' : 'Covert');
   // Page-only settings: each spread option is a toggle plus an amount; the engine sees
   // site_cap and inland_hardening (0 = off)
-  const UI_DEFAULTS = { spread_cap_on: 0, spread_cap_amt: 20, spread_harden_on: 0, spread_harden_amt: 0.5, remote_on: 0, remote_amt: 0.1, remote_access: 0 };
+  const UI_DEFAULTS = { a_est_w: 0, audit_share: 0, spread_cap_on: 0, spread_cap_amt: 20, spread_harden_on: 0, spread_harden_amt: 0.5, remote_on: 0, remote_amt: 0.1, remote_access: 0 };
   const MODEL_DEFAULTS = Object.assign({}, S.DEFAULTS, UI_DEFAULTS);
 
   // ---------- Workshop 2 experiments ----------
@@ -222,6 +228,7 @@
       g.params.forEach((p) => {
         const row = document.createElement('div');
         row.className = 'param';
+        if (p.explore) row.dataset.explore = '';
         const helpId = p.help ? `help-${p.key}` : '';
         if (p.type === 'toggle') {
           row.classList.add('param-toggle');
@@ -1312,6 +1319,8 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
       const r = await S.compareRound(applied.params, applied.stock, round, llmMoves);
       compareKey = JSON.stringify([applied, round]);
       if (!r) { out.innerHTML = '<p class="compare-sum">The game is already over at this round.</p>'; return; }
+      // Deployment lists only the policies the report discusses
+      if (document.body.classList.contains('deploy')) r.rows = r.rows.filter((x) => x.policy !== 'doctrine_round');
       const cur = applied.params.a_policy === 'doctrine_game' ? (sim.doctrine === 'inspect' ? 'doctrine_inspect' : 'doctrine_strike') : applied.params.a_policy;
       const rows = r.rows.map((x) => `<tr class="${x.policy === cur ? 'current' : ''}${x.policy === 'best_action' ? 'best' : ''}">
         <td>${COMPARE_NAMES[x.policy]}${x.policy === cur ? ' (playing)' : ''}</td>
@@ -1405,16 +1414,16 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
   async function loadExample(over, round, then) {
     if (!solverReady) { showToast('The solver is still loading. Try again in a moment.'); return; }
     stopPlay();
-    setForm(Object.assign({}, MODEL_DEFAULTS, { a_type: 'H', a_policy: 'heat', b_posture: 'baseline', network: 'current', contested: 0 }, over), S.randomStockpile(over.seed));
+    setForm(Object.assign({}, MODEL_DEFAULTS, { a_type: 'H', b_belief: 'known', a_policy: 'heat', b_posture: 'baseline', network: 'current', contested: 0, b_learns: 0 }, over), S.randomStockpile(over.seed));
     applyForm();
     $('map-panel').scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
     if (round) await goTo(round);
     if (then) await then();
   }
-  // Fictitious play on the doctrine menu: breakouts per 100 games (results/fp_matrix.csv)
-  const FP_A = ['Always inspect', 'Always strike', 'Always blockade', 'Heat rule (High)'];
+  // Fictitious play on the doctrine menu: breakouts per 100 games, single A (results/fp_doctrine_single.csv)
+  const FP_A = ['Always inspect', 'Always strike', 'Always blockade', 'Heat rule'];
   const FP_B = ['Baseline', 'Rush', 'Stealth', 'Cautious', 'Stash, then surge'];
-  const FP_P = [[1.00, 0.00, 0.99, 0.98, 0.00], [0.00, 0.41, 0.00, 0.00, 0.00], [0.96, 1.00, 0.97, 0.83, 1.00], [0.44, 0.29, 0.39, 0.43, 0.00]];
+  const FP_P = [[1.00, 0.00, 1.00, 0.99, 0.00], [0.00, 0.33, 0.00, 0.00, 0.00], [0.99, 1.00, 0.96, 0.92, 0.84], [0.49, 0.34, 0.42, 0.42, 0.00]];
   const FP_COLORS = ['#4f6bff', '#ff3d7f', '#2fe0c2', '#ffb547', '#b9a4ff', '#9aa3c7', '#f08a5d'];
   let fpRuns = [], fpDrawn = false;
   function fictitiousPlay(ca, cb, iters) {
@@ -1459,17 +1468,17 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
       return g + '</svg>';
     };
     const legend = fpRuns.map((r, k) => `<span><i style="background:${FP_COLORS[k % FP_COLORS.length]}"></i>${r.label}: ${fmt(100 * r.pts[r.pts.length - 1].a, 0)}% strike, ${fmt(100 * r.pts[r.pts.length - 1].b, 0)}% rush</span>`).join('');
-    $('fp-charts').innerHTML = chart('A’s share of “always strike” (dotted: equilibrium 0.71)', 'a', 0.709) +
-      chart('B’s share of “rush” (dotted: equilibrium 0.71)', 'b', 0.709) + `<p class="fp-legend">${legend}</p><p class="hint">x axis: iteration, log scale, up to 20,000.</p>`;
+    $('fp-charts').innerHTML = chart('A’s share of “always strike” (dotted: equilibrium 0.75)', 'a', 0.75) +
+      chart('B’s share of “rush” (dotted: equilibrium 0.75)', 'b', 0.75) + `<p class="fp-legend">${legend}</p><p class="hint">x axis: iteration, log scale, up to 20,000.</p>`;
   }
 
-  // Breakouts vs how often A anticipates, against a learning and a naive B (seeds 1-100 per type)
-  const MIX_LEARN = [[0, 56.0], [0.1, 33.0], [0.25, 13.0], [0.4, 13.0], [0.5, 17.0], [0.75, 32.5], [0.9, 47.5], [1, 61.0]];
-  const MIX_NAIVE = [[0, 55.0], [0.1, 32.5], [0.25, 11.5], [0.4, 1.5], [0.5, 1.0], [0.75, 0.0], [0.9, 0.0], [1, 0.0]];
+  // Breakouts vs how often A anticipates, against a learning and a naive B (single A, seeds 1-100)
+  const MIX_LEARN = [[0, 51], [0.1, 22], [0.25, 7], [0.4, 1], [0.5, 7], [0.75, 18], [0.9, 42], [1, 65]];
+  const MIX_NAIVE = [[0, 49], [0.1, 38], [0.25, 7], [0.4, 4], [0.5, 0], [0.75, 0], [0.9, 0], [1, 0]];
   function drawMix() {
     const W = 340, H = 200, L = 36, B = 30, T = 22;
     const X = (l) => L + (W - L - 10) * l, Y = (v) => T + (H - T - B) * (1 - v / 70);
-    let g = `<svg viewBox="0 0 ${W} ${H}" class="fp-svg" role="img" aria-label="Breakouts against how often A anticipates"><text x="${L}" y="14" class="fp-title">Breakouts per 100 (avg of Low, High)</text>`;
+    let g = `<svg viewBox="0 0 ${W} ${H}" class="fp-svg" role="img" aria-label="Breakouts against how often A anticipates"><text x="${L}" y="14" class="fp-title">Breakouts per 100</text>`;
     [0, 35, 70].forEach((v) => { g += `<line x1="${L}" x2="${W - 10}" y1="${Y(v)}" y2="${Y(v)}" class="fp-grid"/><text x="${L - 6}" y="${Y(v) + 4}" class="fp-ax" text-anchor="end">${v}</text>`; });
     [0, 0.25, 0.5, 0.75, 1].forEach((l) => { g += `<text x="${X(l)}" y="${H - 14}" class="fp-ax" text-anchor="middle">${l * 100}%</text>`; });
     g += `<text x="${(L + W) / 2}" y="${H - 2}" class="fp-ax" text-anchor="middle">share of rounds A anticipates</text>`;
@@ -1493,6 +1502,15 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
     const rounds = parseInt($('p-rounds') ? $('p-rounds').value : R, 10) || 20;
     return Array.from({ length: rounds }, (_, r) => v.schedule[Math.min(n - 1, Math.floor(r * n / rounds))]);
   }
+  function renderPIOptions() {
+    const sel = $('pi-variant');
+    const deploy = document.body.classList.contains('deploy');
+    const list = PI.map((v, k) => ({ v, k })).filter(({ v }) => !deploy || v.report);
+    sel.innerHTML = list.map(({ v, k }) => `<option value="${k}">${v.label}</option>`).join('');
+    if (!list.some(({ k }) => k === piIdx)) piIdx = list.length ? list[0].k : 0;
+    sel.value = String(piIdx);
+    renderPI();
+  }
   function renderPI() {
     const v = PI[piIdx];
     if (!v) return;
@@ -1509,16 +1527,28 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
       <p class="hint">Each cell: A’s average cost if that stage switches to that policy and every other stage keeps the learned schedule (lower is better; bold is the pick). Hover for breakouts, progress and strikes.</p>`;
   }
 
-  // ---------- simple / explore view ----------
-  // Simple hides the experimental strategies, toggles and analysis tools. Switching to it
-  // puts every hidden setting back to the report's value, so nothing hidden still applies.
+  // ---------- Deployment / Dev / Policy Rollout views ----------
+  // Deployment shows only what the report covers: the single A (High type, which B knows), the
+  // report's A policies and B postures, and its four results. Switching to it puts every hidden
+  // setting back to the report's value, so nothing hidden still applies. Dev shows everything.
+  // Policy Rollout replaces the page with the step-by-step rollout walkthrough.
+  const QUIET_SEED = 4;
+  const VIEW_ALIASES = { simple: 'deploy', explore: 'dev' };
   function setViewMode(mode, user) {
-    const simple = mode === 'simple';
-    document.body.classList.toggle('simple', simple);
+    mode = VIEW_ALIASES[mode] || mode;
+    if (!['deploy', 'dev', 'rollout'].includes(mode)) mode = 'deploy';
+    const rollout = mode === 'rollout';
+    const deploy = mode !== 'dev';
+    document.body.classList.toggle('deploy', deploy);
+    document.body.classList.toggle('rollout-mode', rollout);
+    $('rollout-view').hidden = !rollout;
+    document.querySelector('main.layout').hidden = rollout;
     document.querySelectorAll('input[name="view_mode"]').forEach((r) => { r.checked = r.value === mode; });
-    document.querySelectorAll('option[data-explore]').forEach((o) => { o.hidden = simple; o.disabled = simple; });
+    document.querySelectorAll('option[data-explore]').forEach((o) => { o.hidden = deploy; o.disabled = deploy; });
     try { localStorage.setItem('breakout_view', mode); } catch (e) { /* private mode */ }
-    if (!simple) return;
+    renderPIOptions();
+    if (rollout) { stopPlay(); rvInit(); }
+    if (!deploy) return;
     let changed = false;
     const reset = (id, v) => { const el = $(id); if (el.value !== v) { el.value = v; changed = true; } };
     ['p-a_policy', 'p-b_posture'].forEach((id) => {
@@ -1526,7 +1556,11 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
       if (el.selectedOptions[0] && el.selectedOptions[0].hasAttribute('data-explore')) reset(id, MODEL_DEFAULTS[el.name]);
     });
     reset('p-type_model', 'phi');
-    PARAM_GROUPS.filter((g) => g.explore).forEach((g) => g.params.forEach((p) => {
+    reset('p-b_belief', 'known');
+    const hi = document.querySelector('input[name="a_type"][value="H"]');
+    if (!hi.checked) { hi.checked = true; changed = true; }
+    PARAM_GROUPS.forEach((g) => g.params.forEach((p) => {
+      if (!g.explore && !p.explore) return;
       const el = $(`p-${p.key}`);
       if (p.type === 'toggle') {
         if (el.checked !== !!MODEL_DEFAULTS[p.key]) { el.checked = !!MODEL_DEFAULTS[p.key]; changed = true; }
@@ -1540,6 +1574,256 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
     }
   }
 
+  // ---------- Policy Rollout walkthrough ----------
+  const RV_STEPS = ['What A sees', 'Base policy π₀', 'Candidates', 'Simulate futures', 'Score them', 'Improve', 'Policy iteration'];
+  const RV_COLORS = ['#4f6bff', '#ff3d7f', '#2fe0c2', '#ffb547'];
+  let rvStep = 0, rvData = null, rvBusy = false, rvStarted = false, rvPiIdx = 0, rvPiStep = -1;
+  const actName = (a) => (a.kind === 'inspect' ? `Inspect F${a.set.map((i) => i + 1).join(', F')}` : a.kind === 'facility' ? `Strike F${a.id}` : 'Blockade the ports');
+  const modeName = { inspect: 'Inspect', facility: 'Strike', blockade: 'Blockade' };
+  function rvParams(seed) {
+    return Object.assign({}, S.DEFAULTS, { seed, a_type: 'H', b_belief: 'known', a_policy: 'heat', b_posture: 'baseline' });
+  }
+  function rvInit() {
+    if (!$('rv-steps').childElementCount) {
+      $('rv-steps').innerHTML = RV_STEPS.map((t, k) => `<button type="button" class="rv-step" data-k="${k}"><span>${k + 1}</span>${t}</button>`).join('');
+      $('rv-steps').addEventListener('click', (e) => { const b = e.target.closest('.rv-step'); if (b) rvGo(+b.dataset.k); });
+      $('rv-prev').addEventListener('click', () => rvGo(rvStep - 1));
+      $('rv-next').addEventListener('click', () => rvGo(rvStep + 1));
+      $('rv-form').addEventListener('submit', (e) => { e.preventDefault(); rvRun(); });
+    }
+    if (!rvStarted) { rvStarted = true; rvRun(); } else rvRender();
+  }
+  async function rvRun() {
+    if (rvBusy) return;
+    rvBusy = true;
+    const seed = Math.max(1, parseInt($('rv-seed').value, 10) || 1);
+    const round = Math.min(20, Math.max(1, parseInt($('rv-round').value, 10) || 1));
+    const K = parseInt($('rv-k').value, 10) || 5;
+    $('rv-run').disabled = true;
+    $('rv-status').textContent = `Replaying seed ${seed} to round ${round} and simulating ${4 * K} futures…`;
+    try {
+      await S.loadSolver();
+      const d = await S.rolloutExplain(rvParams(seed), S.randomStockpile(seed), round, K);
+      if (!d) { $('rv-status').textContent = `B already broke out before round ${round} in seed ${seed}. Pick an earlier round.`; return; }
+      rvData = Object.assign(d, { seed });
+      $('rv-status').textContent = `Seed ${seed}, start of round ${round}: done.`;
+      rvRender();
+    } catch (err) {
+      console.error(err);
+      $('rv-status').textContent = 'The solver could not run. Check your connection and reload.';
+    } finally { rvBusy = false; $('rv-run').disabled = false; }
+  }
+  function rvGo(k) {
+    rvStep = Math.max(0, Math.min(RV_STEPS.length - 1, k));
+    rvRender();
+    $('rv-steps').scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'nearest' });
+  }
+  function rvRender() {
+    document.querySelectorAll('.rv-step').forEach((b) => {
+      const k = +b.dataset.k;
+      b.classList.toggle('done', k < rvStep);
+      b.setAttribute('aria-current', k === rvStep ? 'step' : 'false');
+    });
+    $('rv-prev').disabled = rvStep === 0;
+    $('rv-next').disabled = rvStep === RV_STEPS.length - 1;
+    $('rv-next').innerHTML = rvStep === RV_STEPS.length - 1 ? 'Done' : `Next: ${RV_STEPS[rvStep + 1]}<svg class="ic" aria-hidden="true"><use href="#i-next"/></svg>`;
+    if (!rvData && rvStep < 6) { $('rv-card').innerHTML = '<p class="hint">Simulating…</p>'; return; }
+    $('rv-card').innerHTML = [rvState, rvBase, rvCands, rvFutures, rvScore, rvImprove, rvPI][rvStep]();
+    if (rvStep === 5) $('rv-play').addEventListener('click', () => {
+      const K = rvData.K;
+      setViewMode('deploy', true);
+      loadExample({ seed: rvData.seed, a_policy: 'rollout', rollout_k: K }, rvData.round);
+    });
+    if (rvStep === 6) rvPIWire();
+  }
+  const rvMath = (s) => `<div class="rv-math">${s}</div>`;
+  const rvCandList = () => rvData.scores.map((s, c) => ({ s, c, color: RV_COLORS[c % RV_COLORS.length] }));
+  const rvTop = () => rvData.probs.indexOf(Math.max(...rvData.probs));
+
+  // Step 1: the state and A's heat estimate
+  function rvState() {
+    const d = rvData, max = Math.max(...d.m, ...d.m_hat, 1);
+    const W = 560, H = 210, L = 34, B = 26, bw = (W - L - 10) / N;
+    const Y = (v) => 14 + (H - 14 - B) * (1 - v / max);
+    let g = `<svg viewBox="0 0 ${W} ${H}" class="rv-svg" role="img" aria-label="True stock and A's estimate by facility">`;
+    [0, max / 2, max].forEach((v) => { g += `<line x1="${L}" x2="${W - 10}" y1="${Y(v)}" y2="${Y(v)}" class="fp-grid"/><text x="${L - 5}" y="${Y(v) + 4}" class="fp-ax" text-anchor="end">${fmt(v, 0)}</text>`; });
+    for (let i = 0; i < N; i++) {
+      const x = L + i * bw;
+      g += `<rect x="${x + 4}" y="${Y(d.m[i])}" width="${bw / 2 - 5}" height="${Y(0) - Y(d.m[i])}" class="rv-true"><title>F${i + 1} true stock ${fmt(d.m[i], 0)}</title></rect>`;
+      g += `<rect x="${x + bw / 2}" y="${Y(d.m_hat[i])}" width="${bw / 2 - 5}" height="${Y(0) - Y(d.m_hat[i])}" class="rv-est"><title>F${i + 1} A's estimate ${fmt(d.m_hat[i], 0)}</title></rect>`;
+      g += `<text x="${x + bw / 2}" y="${H - 8}" class="fp-ax" text-anchor="middle">F${i + 1}</text>`;
+    }
+    g += '</svg>';
+    return `<h3>Step 1 · What A sees at the start of round ${d.round}</h3>
+      <p>B has made <b>${fmt(d.progress, 0)}</b> of the ${fmt(d.goal, 0)} progress it needs, with <b>${d.rounds - d.round + 1}</b> rounds left, and holds <b>${fmt(d.total, 0)}</b> units of stock. A knows the total (what it started with, plus imports, minus what A removed) but not where it is. It spreads the total by each facility’s share of the heat signature:</p>
+      ${rvMath('m̂<sub>i</sub> = M · h<sub>i</sub> / Σ<sub>j</sub> h<sub>j</sub>')}
+      ${g}
+      <p class="rv-key"><span><i class="rv-k-true"></i>True stock (hidden from A)</span><span><i class="rv-k-est"></i>A’s heat estimate m̂</span></p>
+      <p>Heat reflects where B <i>did</i> research, so the estimate is out of date: B moves stock every round. Rollout never looks at the hidden bars. Everything A simulates starts from m̂.</p>`;
+  }
+  // Step 2: the heat rule as a policy
+  function rvBase() {
+    const d = rvData, p = S.DEFAULTS;
+    const rows = ['inspect', 'facility', 'blockade'].map((k) => {
+      const best = d.actions.reduce((b, a, i) => (a.kind === k && (b < 0 || a.value > d.actions[b].value) ? i : b), -1);
+      return best < 0 ? '' : `<tr><td>${modeName[k]}</td><td>${actName(d.actions[best])}</td><td class="num">${fmt(d.actions[best].value, 1)}</td><td class="num"><span class="rv-bar" style="--w:${(100 * d.kindProb[k]).toFixed(1)}"></span>${fmt(100 * d.kindProb[k], 1)}%</td></tr>`;
+    }).join('');
+    return `<h3>Step 2 · The base policy π₀: the heat rule</h3>
+      <p>Rollout improves an existing policy, so it needs one to start from. Ours is the report’s heat rule. A scores every one of its 131 actions on its estimate, discounting the heat-based ones by its confidence ϕ = ${p.phi_high}:</p>
+      ${rvMath(`inspect S: ϕ · δ<sub>idle</sub> · Σ<sub>i∈S</sub> m̂<sub>i</sub> &nbsp;&nbsp;·&nbsp;&nbsp; strike j: ϕ · m̂<sub>j</sub> &nbsp;&nbsp;·&nbsp;&nbsp; blockade: imports stopped (${fmt(p.import_amount * 3, 0)})`)}
+      <p>It picks a mode with probability proportional to exp(best score in that mode / ζ), with ζ = ${p.zeta}, then that mode’s best target:</p>
+      ${rvMath('π₀(mode) = exp(U<sub>mode</sub> / ζ) / Σ<sub>r</sub> exp(U<sub>r</sub> / ζ)')}
+      <table class="compare-table"><thead><tr><th>Mode</th><th>Best target</th><th class="num">Score U</th><th class="num">π₀ probability</th></tr></thead><tbody>${rows}</tbody></table>
+      <p>B’s LP knows this rule. That is the weakness rollout will expose: the heat rule only asks what is visible <i>now</i>, not what B will do about it.</p>`;
+  }
+  // Step 3: candidate actions
+  function rvCands() {
+    const d = rvData, top = rvTop();
+    const cards = rvCandList().map(({ s, color }) => {
+      const why = [];
+      if (s.action.kind === 'inspect') why.push('best inspection');
+      if (s.action.kind === 'facility') why.push('best strike');
+      if (s.action.kind === 'blockade') why.push('blockade');
+      if (s.draw) why.push('π₀’s own draw this round');
+      return `<div class="rv-cand" style="--c:${color}"><b>${actName(s.action)}</b><small>${why.join(' · ')}</small><small>π₀ plays it with probability ${fmt(100 * d.probs[s.idx], 1)}%${s.idx === top ? ' (its most likely action)' : ''}</small></div>`;
+    }).join('');
+    return `<h3>Step 3 · Pick the candidate actions</h3>
+      <p>Simulating all 131 actions would be slow, so A keeps a short list: the heat rule’s best target in each mode, plus the action π₀ itself drew this round.</p>
+      ${rvMath('C = { best inspection, best strike, blockade, a ~ π₀ }')}
+      <div class="rv-cands">${cards}</div>
+      <p>Including π₀’s own action matters: if the simulations were exact, the action rollout picks could never do worse than the one π₀ would have played. That is the policy improvement guarantee, and it is why rollout is never worse than the heat rule on average.</p>`;
+  }
+  // Step 4: simulated futures, one line per future
+  function rvFutures() {
+    const d = rvData;
+    const W = 330, H = 210, L = 40, B = 28, T = 26, R = 10;
+    const r0 = d.round - 1, r1 = d.rounds, rs = Math.max(0, r0 - 3);
+    const ymax = Math.max(d.goal * 1.05, ...d.scores.flatMap((s) => s.futures.map((f) => f.progress)));
+    const ymin = Math.floor(d.history[rs] / 100) * 100;
+    const X = (r) => L + (W - L - R) * (r - rs) / (r1 - rs);
+    const Y = (v) => T + (H - T - B) * (1 - (v - ymin) / (ymax - ymin));
+    const panel = ({ s, color }) => {
+      const nb = s.futures.filter((f) => f.breakout).length;
+      let g = `<svg viewBox="0 0 ${W} ${H}" class="rv-svg rv-small" role="img" aria-label="Simulated futures after ${actName(s.action)}">`;
+      g += `<text x="${L}" y="14" class="fp-title" style="fill:${color}">${actName(s.action)}</text><text x="${W - R}" y="14" class="fp-ax" text-anchor="end">${nb} of ${s.futures.length} break out</text>`;
+      [ymin, ymax].forEach((v) => { g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="fp-grid"/><text x="${L - 5}" y="${Y(v) + 4}" class="fp-ax" text-anchor="end">${fmt(v, 0)}</text>`; });
+      for (let r = rs; r <= r1; r += 2) g += `<text x="${X(r)}" y="${H - 10}" class="fp-ax" text-anchor="middle">${r}</text>`;
+      g += `<line x1="${L}" x2="${W - R}" y1="${Y(d.goal)}" y2="${Y(d.goal)}" class="rv-goal"/>`;
+      g += `<rect x="${X(r0)}" y="${T}" width="${X(r0 + 1) - X(r0)}" height="${H - T - B}" class="rv-now"/>`;
+      g += `<polyline fill="none" class="rv-past" points="${d.history.slice(rs).map((v, k) => `${X(rs + k).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}"/>`;
+      s.futures.forEach((f) => {
+        g += `<polyline fill="none" stroke="${color}" stroke-width="1.6" stroke-opacity=".8" points="${f.path.map((v, k) => `${X(r0 + k).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}"/>`;
+        const last = f.path.length - 1;
+        if (f.breakout) g += `<circle cx="${X(r0 + last)}" cy="${Y(f.path[last])}" r="3.5" fill="var(--pink)"/>`;
+      });
+      return g + '</svg>';
+    };
+    return `<h3>Step 4 · Simulate the rest of the game from each candidate</h3>
+      <p>For each candidate a, A copies the game, puts B’s stock where its estimate says it is (it can’t see the truth), plays a this round, then lets π₀ play every later round while B answers with its LP. It does this K = ${d.K} times per candidate; the futures differ because π₀ draws its mode at random.</p>
+      ${rvMath(`s<sub>${d.round}</sub> → a → π₀ → π₀ → … → round ${d.rounds} &nbsp;&nbsp;(K = ${d.K} futures per candidate, ${d.K * d.scores.length} games in all)`)}
+      <div class="rv-multi">${rvCandList().map(panel).join('')}</div>
+      <p class="rv-key"><span><i class="rv-k-past"></i>The real game so far</span><span><i class="rv-k-now"></i>This round</span><span><i class="rv-k-goal"></i>Breakout goal (${fmt(d.goal, 0)})</span><span><i class="rv-k-bo"></i>Breakout</span><span>x axis: round · y axis: B’s cumulative progress</span></p>`;
+  }
+  // Step 5: score = 1000 x breakout + final progress, averaged over futures
+  function rvScore() {
+    const d = rvData;
+    const lo = Math.min(...d.scores.map((s) => s.score)), hi = Math.max(...d.scores.map((s) => s.score), 1);
+    const rows = rvCandList().map(({ s, color }) => `<tr${s.idx === d.best ? ' class="best"' : ''}><td><i class="rv-dot" style="background:${color}"></i>${actName(s.action)}</td>
+      <td class="rv-futs">${s.futures.map((f) => `<span class="${f.breakout ? 'bo' : ''}" title="final progress ${fmt(f.progress, 0)}${f.breakout ? `, breakout in round ${f.end_round}` : ''}">${fmt(f.cost, 0)}</span>`).join('')}</td>
+      <td class="num"><span class="rv-bar" style="--w:${(100 * s.score / hi).toFixed(1)};--c:${color}"></span><b>${fmt(s.score, 0)}</b></td></tr>`).join('');
+    return `<h3>Step 5 · Score each future, average per candidate</h3>
+      <p>A’s cost for a simulated game is B’s final progress, plus a penalty of 1000 if B broke out, so any breakout is worse than any non-breakout. Averaging over the K futures estimates the value of playing a now and following π₀ afterwards:</p>
+      ${rvMath(`c = 1000 · 1[C<sub>T</sub> ≥ G] + C<sub>T</sub> &nbsp;&nbsp;&nbsp; Q̂<sub>π₀</sub>(s, a) = (1/K) Σ<sub>k=1..K</sub> c<sub>k</sub>`)}
+      <table class="compare-table rv-score"><thead><tr><th>Candidate a</th><th>Cost of each future (red: breakout)</th><th class="num">Q̂(s, a)</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="hint">${lo < hi ? `The spread between the best and worst candidate is ${fmt(hi - lo, 0)}. ` : ''}With small K the estimates are noisy; the step that follows is only as good as these averages.</p>`;
+  }
+  // Step 6: choose the argmin; this one step of improvement, every round, is the rollout policy
+  function rvImprove() {
+    const d = rvData, top = rvTop();
+    const best = d.scores.find((s) => s.idx === d.best), topS = d.scores.find((s) => s.idx === top);
+    const same = d.best === top;
+    return `<h3>Step 6 · Improve: play the best candidate</h3>
+      ${rvMath('π₁(s) = argmin<sub>a ∈ C</sub> Q̂<sub>π₀</sub>(s, a)')}
+      <p>Rollout plays <b>${actName(best.action)}</b> (Q̂ = ${fmt(best.score, 0)}). ${same ? 'That is also the heat rule’s most likely action here, so in this state rollout agrees with π₀.' : `The heat rule would most likely have played <b>${actName(topS ? topS.action : d.actions[top])}</b>${topS ? ` (Q̂ = ${fmt(topS.score, 0)})` : ''}. Looking ahead shows that its choice leaves B better off.`}</p>
+      <p>Doing this at every round, from whatever state the real game reaches, defines a new policy π₁: the rollout policy. It is exactly one step of policy iteration starting from π₀. Because π₀’s own action is always a candidate, the policy improvement theorem gives</p>
+      ${rvMath('Q<sub>π₀</sub>(s, π₁(s)) ≤ V<sub>π₀</sub>(s) for every s &nbsp;⇒&nbsp; V<sub>π₁</sub>(s) ≤ V<sub>π₀</sub>(s)')}
+      <p>(exactly, with perfect Q; approximately, with K simulated futures). Over 100 games:</p>
+      <table class="compare-table"><thead><tr><th>A policy (baseline B)</th><th class="num">Breakouts per 100</th><th class="num">B progress</th></tr></thead><tbody>
+        <tr><td>π₀: heat rule</td><td class="num">49</td><td class="num">926</td></tr>
+        <tr><td>π₁: rollout, K = 1</td><td class="num">31</td><td class="num">844</td></tr>
+        <tr><td>π₁: rollout, K = 3</td><td class="num">27</td><td class="num">790</td></tr>
+        <tr class="best"><td>π₁: rollout, K = 5</td><td class="num">24</td><td class="num">769</td></tr>
+        <tr class="ref"><td>Rollout from the true stock, K = 3 (perfect intelligence)</td><td class="num">4</td><td class="num">631</td></tr>
+      </tbody></table>
+      <p class="hint">The model of B matters: if B really rushes and A’s simulations assume the baseline B, rollout allows 47 breakouts, worse than the heat rule’s 34 against that B.</p>
+      <button type="button" class="btn" id="rv-play">Play seed ${d.seed} with rollout (K = ${d.K}) from round ${d.round}</button>`;
+  }
+  // Step 7: repeat evaluation and improvement over stage schedules (policy iteration)
+  function rvPI() {
+    const opts = PI.map((v, k) => ({ v, k })).filter(({ v }) => v.report || !document.body.classList.contains('deploy'));
+    return `<h3>Step 7 · Keep improving: policy iteration</h3>
+      <p>Rollout takes one improvement step. Policy iteration repeats the two halves, <b>evaluate</b> the current policy and <b>improve</b> it against that evaluation, until nothing changes. A full policy over every possible state is too big to search, so A chooses one policy per stage of the game: 5 stages of 4 rounds, each from a menu. Evaluating a schedule means playing 100 games with it (seeds 1–100):</p>
+      ${rvMath('J(σ) = (1/100) Σ<sub>games</sub> [ 1000 · 1[breakout] + C<sub>T</sub> + strike cost × strikes ] &nbsp;&nbsp;&nbsp; σ<sub>s</sub> ← argmin<sub>π ∈ menu</sub> J(σ with stage s set to π)')}
+      <p>One stage at a time, last stage first, A tries every policy in that stage with the others fixed and keeps the best. A sweep covers all 5 stages; it stops when a sweep changes nothing. Each switch can only lower J, so it always converges, to a schedule that no single-stage change can improve.</p>
+      <label for="rv-pi-variant" class="select-label">Menu and strike cost</label>
+      <select id="rv-pi-variant" class="select pi-select">${opts.map(({ v, k }) => `<option value="${k}"${k === rvPiIdx ? ' selected' : ''}>${v.label}</option>`).join('')}</select>
+      <div class="rv-pi-ctrl"><button type="button" class="btn btn-sm" id="rv-pi-prev">Back</button><input type="range" id="rv-pi-range" min="-1" value="-1" step="1"><button type="button" class="btn btn-sm" id="rv-pi-next">Next evaluation</button><button type="button" class="btn btn-sm" id="rv-pi-end">Jump to the end</button></div>
+      <div id="rv-pi-body"></div>`;
+  }
+  function rvPIWire() {
+    const sel = $('rv-pi-variant');
+    if (!PI[rvPiIdx] || ![...sel.options].some((o) => +o.value === rvPiIdx)) rvPiIdx = +sel.options[0].value;
+    sel.value = String(rvPiIdx);
+    const range = $('rv-pi-range');
+    const sync = () => { range.max = PI[rvPiIdx].steps.length; range.value = rvPiStep; rvRangeFill(range); rvPIDraw(); };
+    sel.addEventListener('change', () => { rvPiIdx = +sel.value; rvPiStep = -1; sync(); });
+    range.addEventListener('input', () => { rvPiStep = +range.value; rvRangeFill(range); rvPIDraw(); });
+    $('rv-pi-prev').addEventListener('click', () => { rvPiStep = Math.max(-1, rvPiStep - 1); sync(); });
+    $('rv-pi-next').addEventListener('click', () => { rvPiStep = Math.min(PI[rvPiIdx].steps.length, rvPiStep + 1); sync(); });
+    $('rv-pi-end').addEventListener('click', () => { rvPiStep = PI[rvPiIdx].steps.length; sync(); });
+    sync();
+  }
+  function rvRangeFill(r) { r.style.setProperty('--pct', `${100 * (+r.value - +r.min) / Math.max(1, +r.max - +r.min)}%`); }
+  function rvPIDraw() {
+    const v = PI[rvPiIdx], steps = v.steps, n = steps.length;
+    const strip = (sched, hl) => `<div class="pi-strip">${sched.map((p, s) => `<div class="pi-cell${s === hl ? ' rv-hl' : ''}" style="--c:${PI_COLORS[p]}"><small>Rounds ${4 * s + 1}–${4 * s + 4}</small><b>${PI_NAMES[p]}</b></div>`).join('')}</div>`;
+    // cost after each evaluation: the best Q in that stage
+    const costs = [v.start.cost, ...steps.map((st) => Math.min(...st.Q.map((q) => q.cost)))];
+    const W = 600, H = 150, L = 44, B = 24, T = 10;
+    const hi = Math.max(...costs), lo = Math.min(...costs);
+    const X = (k) => L + (W - L - 40) * k / n, Y = (c) => T + (H - T - B) * (1 - (c - lo) / Math.max(1, hi - lo));
+    let g = `<svg viewBox="0 0 ${W} ${H}" class="rv-svg" role="img" aria-label="A's cost after each evaluation">`;
+    [lo, hi].forEach((c) => { g += `<line x1="${L}" x2="${W - 10}" y1="${Y(c)}" y2="${Y(c)}" class="fp-grid"/><text x="${L - 5}" y="${Y(c) + 4}" class="fp-ax" text-anchor="end">${fmt(c, 0)}</text>`; });
+    for (let k = 5; k <= n; k += 5) g += `<line x1="${X(k)}" x2="${X(k)}" y1="${T}" y2="${H - B}" class="fp-grid"/><text x="${X(k)}" y="${H - 8}" class="fp-ax" text-anchor="middle">sweep ${k / 5}</text>`;
+    const upto = Math.min(n, Math.max(0, rvPiStep + 1));
+    g += `<polyline fill="none" stroke="var(--teal)" stroke-width="2" points="${costs.slice(0, upto + 1).map((c, k) => `${X(k).toFixed(1)},${Y(c).toFixed(1)}`).join(' ')}"/>`;
+    g += `<circle cx="${X(upto)}" cy="${Y(costs[upto])}" r="4" fill="var(--teal)"/></svg>`;
+    let body;
+    if (rvPiStep < 0) {
+      body = `<p><b>Start:</b> the heat rule in every stage. J = <b>${fmt(v.start.cost, 0)}</b> (${fmt(v.start.breakouts, 0)} breakouts per 100, B progress ${fmt(v.start.progress, 0)}).</p>${strip(['heat', 'heat', 'heat', 'heat', 'heat'], -1)}`;
+    } else if (rvPiStep >= n) {
+      body = `<p><b>Converged after ${v.sweeps.length} sweeps:</b> the last sweep changed nothing, so no single-stage switch lowers J. J fell from ${fmt(v.start.cost, 0)} to <b>${fmt(v.final.cost, 0)}</b>; breakouts per 100 from ${fmt(v.start.breakouts, 0)} to <b>${fmt(v.final.breakouts, 0)}</b>; B’s progress from ${fmt(v.start.progress, 0)} to ${fmt(v.final.progress, 0)}.</p>${strip(v.schedule, -1)}
+        <p class="hint">This is the best schedule the menu offers in the sense policy iteration guarantees: a fixed point of stage-by-stage improvement. A richer menu (the full menu adds anticipating A) finds a lower J.</p>
+        <button type="button" class="btn" id="rv-pi-play">Play seed 1 with this schedule</button>`;
+    } else {
+      const st = steps[rvPiStep];
+      const qs = st.Q.map((q) => q.cost), qlo = Math.min(...qs), qhi = Math.max(...qs);
+      const rows = v.menu.map((m, a) => `<tr${m === st.pick ? ' class="best"' : ''}><td><i class="rv-dot" style="background:${PI_COLORS[m]}"></i>${PI_NAMES[m]}${m === st.before[st.stage] ? ' <small class="muted">(current)</small>' : ''}</td><td class="num"><span class="rv-bar" style="--w:${(100 * qs[a] / qhi).toFixed(1)};--c:${PI_COLORS[m]}"></span>${fmt(qs[a], 0)}</td><td class="num">${fmt(st.Q[a].breakouts, 0)}</td></tr>`).join('');
+      const changed = st.pick !== st.before[st.stage];
+      const after = st.before.slice(); after[st.stage] = st.pick;
+      body = `<p><b>Sweep ${st.sweep}, evaluation ${rvPiStep + 1} of ${n}:</b> try every policy in rounds ${4 * st.stage + 1}–${4 * st.stage + 4}, other stages fixed.</p>${strip(st.before, st.stage)}
+        <table class="compare-table rv-score"><thead><tr><th>Policy in this stage</th><th class="num">J (100 games)</th><th class="num">Breakouts per 100</th></tr></thead><tbody>${rows}</tbody></table>
+        <p>${changed ? `Switch to <b>${PI_NAMES[st.pick]}</b>: J ${fmt(st.Q[v.menu.indexOf(st.before[st.stage])].cost, 0)} → <b>${fmt(qlo, 0)}</b>.` : `Keep <b>${PI_NAMES[st.pick]}</b>: nothing in the menu beats it here.`}</p>${changed ? strip(after, st.stage) : ''}`;
+    }
+    $('rv-pi-body').innerHTML = `${g}${body}`;
+    if ($('rv-pi-play')) $('rv-pi-play').addEventListener('click', () => {
+      piIdx = rvPiIdx;
+      setViewMode('deploy', true);
+      renderPIOptions();
+      loadExample({ seed: 1, a_policy: 'schedule' }, 0);
+    });
+  }
+
   // ---------- wiring ----------
   function wire() {
     document.querySelectorAll('input[name="view_mode"]').forEach((r) => r.addEventListener('change', () => setViewMode(r.value, true)));
@@ -1549,18 +1833,23 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
     $('btn-play').addEventListener('click', togglePlay);
     $('btn-compare').addEventListener('click', runCompare);
     document.querySelectorAll('.ex-tab').forEach((b) => b.addEventListener('click', () => showExample(+b.dataset.ex)));
-    $('pi-variant').innerHTML = PI.map((v, k) => `<option value="${k}">${v.label}</option>`).join('');
     $('pi-variant').addEventListener('change', () => { piIdx = +$('pi-variant').value; renderPI(); if ($('p-a_policy').value === 'schedule') scheduleApply(); });
     renderPI();
-    $('ex1-learn').addEventListener('click', () => loadExample({ seed: 40, a_policy: 'anticipate', b_learns: 1 }, 0));
-    $('ex1-mix').addEventListener('click', () => loadExample({ seed: 40, a_policy: 'anticipate_mix', ant_mix: 0.3, b_learns: 1 }, 0));
+    $('ex1-learn').addEventListener('click', () => loadExample({ seed: 1, a_policy: 'anticipate', b_learns: 1 }, 0));
+    $('ex1-mix').addEventListener('click', () => loadExample({ seed: 1, a_policy: 'anticipate_mix', ant_mix: 0.4, b_learns: 1 }, 0));
     drawMix();
-    $('ex3-schedule').addEventListener('click', () => loadExample({ seed: 40, a_policy: 'schedule' }, 0));
-    $('ex1-load').addEventListener('click', () => loadExample({ seed: 40 }, 7, runCompare));
-    $('ex3-load').addEventListener('click', () => loadExample({ seed: 40, a_policy: 'rollout' }, 0));
-    $('ex3-compare').addEventListener('click', () => loadExample({ seed: 40 }, 7, runCompare));
+    $('ex3-schedule').addEventListener('click', () => loadExample({ seed: 1, a_policy: 'schedule' }, 0));
+    $('ex1-load').addEventListener('click', () => loadExample({ seed: 1 }, 11, runCompare));
+    $('ex1-heat').addEventListener('click', () => loadExample({ seed: 1 }, 0));
+    $('ex1-eq').addEventListener('click', () => loadExample({ seed: 1, a_policy: 'stage_eq' }, 0));
+    $('ex3-load').addEventListener('click', () => loadExample({ seed: 5, a_policy: 'rollout' }, 0));
+    $('ex3-walk').addEventListener('click', () => { setViewMode('rollout', true); window.scrollTo(0, 0); });
+    const quiet = { a_policy: 'stage_eq', remote_on: 1, remote_amt: 0 };
+    $('ex4-quiet').addEventListener('click', () => loadExample(Object.assign({ seed: QUIET_SEED }, quiet), 0));
+    $('ex4-w').addEventListener('click', () => loadExample(Object.assign({ seed: QUIET_SEED, a_est_w: 0.5 }, quiet), 0));
+    $('ex4-audit').addEventListener('click', () => loadExample(Object.assign({ seed: QUIET_SEED, audit_share: 0.25 }, quiet), 0));
     $('ex2-random').addEventListener('click', () => { fpRuns.push(fpStart(`Your history ${fpRuns.length - 4}`, Math.random)); drawFP(); });
-    document.querySelectorAll('[data-net]').forEach((b) => b.addEventListener('click', () => loadExample({ seed: 40, network: b.dataset.net }, 0, () => { $('p-network').value = b.dataset.net; })));
+    document.querySelectorAll('[data-net]').forEach((b) => b.addEventListener('click', () => loadExample({ seed: 1, network: b.dataset.net }, 0, () => { $('p-network').value = b.dataset.net; })));
     $('btn-tour').addEventListener('click', runTournament);
     $('btn-tour-stop').addEventListener('click', () => { tourStop = true; });
     initLLM();
@@ -1589,8 +1878,8 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
     buildForm();
     buildMap();
     wire();
-    let mode = 'simple';
-    try { mode = localStorage.getItem('breakout_view') === 'explore' ? 'explore' : 'simple'; } catch (e) { /* private mode */ }
+    let mode = 'deploy';
+    try { mode = localStorage.getItem('breakout_view') || 'deploy'; } catch (e) { /* private mode */ }
     setViewMode(mode, false);
     applyForm();
     S.loadSolver()

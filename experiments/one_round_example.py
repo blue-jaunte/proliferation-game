@@ -29,8 +29,10 @@ def main():
     ap.add_argument('--seed', type=int, default=40)
     ap.add_argument('--type', default='H')
     ap.add_argument('--round', type=int, default=7)
+    ap.add_argument('--b_belief', default='bayes')
+    ap.add_argument('--suffix', default='')
     a = ap.parse_args()
-    g = E.new_game(dict(seed=a.seed, a_type=a.type))
+    g = E.new_game(dict(seed=a.seed, a_type=a.type, b_belief=a.b_belief))
     while g.t < a.round:
         E.step(g)
     p = g.params
@@ -67,7 +69,7 @@ def main():
                              inspect_marginal=round(pi[i], 4), strike_prob=round(atk[i], 4),
                              blockade_prob=round(beta, 4), b_br_progress=round(br['progress'], 2)))
     os.makedirs(OUT, exist_ok=True)
-    with open(os.path.join(OUT, 'one_round_example.csv'), 'w', newline='') as fh:
+    with open(os.path.join(OUT, f'one_round_example{a.suffix}.csv'), 'w', newline='') as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
@@ -87,7 +89,7 @@ def main():
            '| A policy | P(inspect) | P(strike) | P(blockade) | B best-response progress | B payoff |', '|---|---|---|---|---|---|']
     for name, pin, pst, pb, prog, val in summary:
         md.append(f'| {name} | {pin:.2f} | {pst:.2f} | {pb:.2f} | {prog:.1f} | {val:.1f} |')
-    open(os.path.join(OUT, 'one_round_example.md'), 'w').write('\n'.join(md) + '\n')
+    open(os.path.join(OUT, f'one_round_example{a.suffix}.md'), 'w').write('\n'.join(md) + '\n')
     print('\n'.join(md))
 
     import matplotlib
@@ -110,7 +112,7 @@ def main():
     ax.set_ylabel('Inspect (solid) + strike (hatched)'); ax.set_xticks(x); ax.set_xticklabels([f'F{i}' for i in x])
     ax.legend(frameon=False, fontsize=8, ncol=2)
     fig.tight_layout()
-    fig.savefig(os.path.join(OUT, 'one_round_example.png'), dpi=160)
+    fig.savefig(os.path.join(OUT, f'one_round_example{a.suffix}.png'), dpi=160)
 
 
 if __name__ == '__main__':
