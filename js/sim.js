@@ -38,6 +38,9 @@
     current: EDGES,
     dense: EDGES.concat([[1, 2], [2, 3], [1, 6], [2, 4], [5, 8], [6, 10], [6, 8], [5, 7], [7, 10]]),
     complete: Array.from({ length: N }, (_, i) => Array.from({ length: N - i - 1 }, (_, j) => [i + 1, i + j + 2])).flat(),
+    // The report's resilient design: one new road for B. 1-6 is the best of 34 candidates, 3-7 among the worst
+    road_1_6: EDGES.concat([[1, 6]]),
+    road_3_7: EDGES.concat([[3, 7]]),
   };
   const netCache = {};
   function net(p) {

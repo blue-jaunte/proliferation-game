@@ -99,6 +99,8 @@
           <select id="p-network" name="network" class="select">
             <option value="sparse">Sparse: 9 roads, no loops</option>
             <option value="current">Current: 11 roads (report)</option>
+            <option value="road_1_6">Current + new road 1–6 (best for B)</option>
+            <option value="road_3_7">Current + new road 3–7 (among the worst for B)</option>
             <option value="dense">Dense: 20 roads, 5 over the mountain</option>
             <option value="complete">Complete: every pair, 45 roads</option>
           </select>
@@ -336,27 +338,30 @@
         <p class="ex-take"><b>Beyond the game:</b> acting on every insight into the other side’s plans reveals that you have it, and the other side adapts. A clever counter-strategy is worth most when used sparingly and unpredictably, the same reason codebreakers rationed what they acted on.</p>
       </div>
       <div class="ex-body" id="ex-4" hidden>
-        <p><b>Resilient design: A diversifies its intelligence.</b> The equilibrium is optimal given A’s information, but A’s information is heat. If B makes facilities 7–10 quiet (little or no heat per unit of research), the equilibrium that allowed 0 breakouts allows 76. We redesign A’s intelligence so it keeps working when that signal is attacked: a second source that sees w × the true stock (an audit or insider channel), or random audits of 3 facilities in a share of rounds, whose findings replace the estimate for 2 rounds.</p>
-        <table class="compare-table"><thead><tr><th>A design (equilibrium policy)</th><th class="num">Nominal</th><th class="num">Quiet sites, 10% heat</th><th class="num">Quiet sites, no heat</th></tr></thead><tbody>
-          <tr><td>Heat only (current)</td><td class="num">0 (669)</td><td class="num">6 (734)</td><td class="num">76 (983)</td></tr>
-          <tr><td>Second source, w = 0.25</td><td class="num">0 (607)</td><td class="num">1 (645)</td><td class="num">44 (913)</td></tr>
-          <tr><td>Second source, w = 0.5</td><td class="num">0 (557)</td><td class="num">0 (576)</td><td class="num"><b>16</b> (771)</td></tr>
-          <tr><td>Random audits, 10% of rounds</td><td class="num">2 (738)</td><td class="num">8 (759)</td><td class="num">53 (921)</td></tr>
-          <tr><td>Random audits, 25% of rounds</td><td class="num">2 (756)</td><td class="num">4 (779)</td><td class="num"><b>26</b> (861)</td></tr>
+        <p><b>Resilient design: which one new road should B build?</b> We take B’s side: its network of sites and roads is the system under attack. More roads are not more resilience: against the heat rule, connecting every pair of facilities cuts B’s breakouts from 49 to 4 per 100, because most extra roads let B pool stock where one strike destroys it. We add each of the 34 missing roads to the current network in turn and play the same 100 seeds, nominally and under contested conditions (a strike also cuts the struck site’s roads for the next round).</p>
+        <table class="compare-table"><thead><tr><th>New road</th><th class="num">Nominal</th><th class="num">Contested</th><th class="num">Equilibrium A</th><th class="num">Largest share at one site</th></tr></thead><tbody>
+          <tr><td>none (current)</td><td class="num">49</td><td class="num">47</td><td class="num">0</td><td class="num">38.0%</td></tr>
+          <tr><td><b>1–6</b></td><td class="num"><b>67 (+18)</b></td><td class="num"><b>62 (+15)</b></td><td class="num">0</td><td class="num">36.2%</td></tr>
+          <tr><td>1–7</td><td class="num">62 (+13)</td><td class="num">63 (+16)</td><td class="num">0</td><td class="num">36.9%</td></tr>
+          <tr><td>1–9</td><td class="num">59 (+10)</td><td class="num">59 (+12)</td><td class="num">0</td><td class="num">36.3%</td></tr>
+          <tr><td>2–7</td><td class="num">59 (+10)</td><td class="num">58 (+11)</td><td class="num">1</td><td class="num">37.3%</td></tr>
+          <tr><td>4–10</td><td class="num">37 (−12)</td><td class="num">36 (−11)</td><td class="num">0</td><td class="num">39.6%</td></tr>
+          <tr><td>7–10</td><td class="num">36 (−13)</td><td class="num">39 (−8)</td><td class="num">0</td><td class="num">39.3%</td></tr>
+          <tr><td>3–7</td><td class="num">36 (−13)</td><td class="num">39 (−8)</td><td class="num">0</td><td class="num">39.8%</td></tr>
         </tbody></table>
-        <p class="hint">Breakouts per 100 games (B’s mean progress), baseline B. The design settings are in “Resilient design” under Model parameters; they apply to the equilibrium policy.</p>
-        <div class="ex-row"><button type="button" class="btn" id="ex4-quiet">Play: quiet sites, heat only</button><button type="button" class="btn" id="ex4-w">Play: quiet sites, second source 0.5</button><button type="button" class="btn" id="ex4-audit">Play: quiet sites, audits 25%</button></div>
-        <p class="ex-take"><b>Beyond the game:</b> a monitoring system tuned to one signal is only as strong as that signal. Once the other side learns which signature you follow, it suppresses it. Independent sources and unannounced random checks cost little when nothing is wrong (0–2 breakouts nominal) and keep detection working when the main signal is defeated.</p>
-        <h3 class="llm-title">Supporting analysis: B’s road network</h3>
-        <p><b>More roads made B weaker.</b> Against the heat rule, breakouts fall as roads are added, because B’s one-round planner uses the extra roads to pool stock at its best site, where a single strike destroys it. Cutting a struck site’s roads for a round (contested) barely matters. This leans on B’s one-round planner; a B that looks ahead may disperse instead.</p>
+        <p class="hint">Breakouts per 100 games (change from the current network) against the heat rule, baseline B; the four best and three worst of 34 candidates. On a 300-seed check, 1–6 stays first (62.3 vs 48.3 nominal, 59.0 vs 47.3 contested).</p>
+        <p><b>The best road is 1–6</b>, a second road out of port 1 that bypasses hub 5. It lets B spread its stock, so the heat rule finds less of it. The worst roads link the remote sites 7–10 to the interior; they let B’s planner pool stock at one site, where a single strike destroys more. Against the one-round equilibrium no road helps: every candidate gives 0–1 breakouts.</p>
+        <div class="ex-row"><button type="button" class="btn" data-net="current">Play current network</button><button type="button" class="btn" data-net="road_1_6">Play with road 1–6</button><button type="button" class="btn" data-net="road_3_7">Play with road 3–7</button></div>
+        <h3 class="llm-title">Context: more roads in general</h3>
         <table class="compare-table"><thead><tr><th>Roads</th><th class="num">Nominal</th><th class="num">Contested</th></tr></thead><tbody>
           <tr><td>Sparse (9)</td><td class="num">49</td><td class="num">48</td></tr>
           <tr><td>Current (11)</td><td class="num">49</td><td class="num">47</td></tr>
           <tr><td>Dense (20)</td><td class="num">24</td><td class="num">23</td></tr>
           <tr><td>Complete (45)</td><td class="num">4</td><td class="num">2</td></tr>
         </tbody></table>
-        <p class="hint">Breakouts per 100 games, heat-rule A, baseline B.</p>
-        <div class="ex-row"><button type="button" class="btn" data-net="sparse">Play sparse</button><button type="button" class="btn" data-net="current">Play current</button><button type="button" class="btn" data-net="dense">Play dense</button><button type="button" class="btn" data-net="complete">Play complete</button></div>
+        <p class="hint">Breakouts per 100 games, heat-rule A, baseline B. The roads added for the dense network include the strongest pooling roads (5–7, 7–10, 5–8), which outweigh 1–6 in the same set.</p>
+        <div class="ex-row"><button type="button" class="btn" data-net="sparse">Play sparse</button><button type="button" class="btn" data-net="dense">Play dense</button><button type="button" class="btn" data-net="complete">Play complete</button></div>
+        <p class="ex-take"><b>Beyond the game:</b> building roads is not resilience by itself; which road you build matters more than how many. A second route out of the supply entry point lets the program disperse, and dispersal defeats an inspector who chases visible signatures. Against an inspector who randomizes as the equilibrium prescribes, no single road changes the outcome, so unpredictable inspection is the hedge against an adversary’s network investments.</p>
       </div>
     </section>
 
@@ -506,7 +511,7 @@
         <label>Seed <input type="number" id="rv-seed" value="5" min="1" step="1"></label>
         <label>Round <input type="number" id="rv-round" value="7" min="1" max="20" step="1"></label>
         <label>Futures per candidate K
-          <select id="rv-k"><option value="1">1</option><option value="3">3</option><option value="5" selected>5</option><option value="10">10</option></select>
+          <select id="rv-k"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10" selected>10</option></select>
         </label>
         <button type="submit" class="btn btn-primary" id="rv-run">Run rollout at this state</button>
         <span class="hint" id="rv-status" aria-live="polite"></span>

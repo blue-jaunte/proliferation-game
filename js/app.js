@@ -74,8 +74,8 @@
       ],
     },
     {
-      title: 'Resilient design', open: true, params: [
-        { key: 'remote_on', type: 'toggle', label: 'Quiet sites behind the mountain', help: 'Facilities 7–10 give off less heat per unit of research (more discreet), so A’s heat-based estimate undercounts them and B pays less for the heat it makes there. This is the attack on A’s intelligence in the report’s resilient-design result; off in the nominal game' },
+      title: 'A’s intelligence (extension)', explore: true, open: true, params: [
+        { key: 'remote_on', type: 'toggle', label: 'Quiet sites behind the mountain', help: 'Facilities 7–10 give off less heat per unit of research (more discreet), so A’s heat-based estimate undercounts them and B pays less for the heat it makes there. An extension (not in the report); off in the nominal game' },
         { key: 'remote_amt', label: 'Heat at 7–10 (share of normal)', min: 0, max: 0.9, step: 0.05, dp: 2, help: 'Used when quiet sites are on. At 0.1, a budget near 65–70 restores the report’s balance; at 0 (A sees no heat there at all), a budget near 55' },
         { key: 'a_est_w', label: 'Second intelligence source w', min: 0, max: 1, step: 0.05, dp: 2, help: 'With the one-round equilibrium: A solves it on w × the true stock + (1 − w) × its heat estimate, as if an audit or insider channel reported part of the truth. 0 in the report’s nominal game' },
         { key: 'audit_share', label: 'Random audits (share of rounds)', min: 0, max: 0.5, step: 0.05, dp: 2, help: 'With the one-round equilibrium: in this share of rounds A inspects 3 facilities picked at random. What any inspection finds replaces the estimate at that facility for 2 rounds. 0 in the report’s nominal game' },
@@ -1846,10 +1846,6 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
     $('ex1-eq').addEventListener('click', () => loadExample({ seed: 1, a_policy: 'stage_eq' }, 0));
     $('ex3-load').addEventListener('click', () => loadExample({ seed: 5, a_policy: 'rollout' }, 0));
     $('ex3-walk').addEventListener('click', () => { setViewMode('rollout', true); window.scrollTo(0, 0); });
-    const quiet = { a_policy: 'stage_eq', remote_on: 1, remote_amt: 0 };
-    $('ex4-quiet').addEventListener('click', () => loadExample(Object.assign({ seed: QUIET_SEED }, quiet), 0));
-    $('ex4-w').addEventListener('click', () => loadExample(Object.assign({ seed: QUIET_SEED, a_est_w: 0.5 }, quiet), 0));
-    $('ex4-audit').addEventListener('click', () => loadExample(Object.assign({ seed: QUIET_SEED, audit_share: 0.25 }, quiet), 0));
     $('ex2-random').addEventListener('click', () => { fpRuns.push(fpStart(`Your history ${fpRuns.length - 4}`, Math.random)); drawFP(); });
     document.querySelectorAll('[data-net]').forEach((b) => b.addEventListener('click', () => loadExample({ seed: 1, network: b.dataset.net }, 0, () => { $('p-network').value = b.dataset.net; })));
     $('btn-tour').addEventListener('click', runTournament);
