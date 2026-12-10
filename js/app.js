@@ -1583,7 +1583,7 @@ Answer with only a JSON object: {"research": [{"facility": n, "open": x, "covert
   const actName = (a) => (a.kind === 'inspect' ? `Inspect F${a.set.map((i) => i + 1).join(', F')}` : a.kind === 'facility' ? `Strike F${a.id}` : 'Blockade the ports');
   const modeName = { inspect: 'Inspect', facility: 'Strike', blockade: 'Blockade' };
   function rvParams(seed) {
-    return Object.assign({}, S.DEFAULTS, { seed, a_type: 'H', b_belief: 'known', a_policy: 'heat', b_posture: 'baseline' });
+    return Object.assign({}, S.DEFAULTS, { seed, a_type: 'H', b_belief: 'known', a_policy: 'heat', b_posture: 'baseline' }, window.RV_EXTRA || {});
   }
   function rvInit() {
     if (!$('rv-steps').childElementCount) {
