@@ -1,0 +1,21 @@
+a_policy,b_posture,breakout_rate,mean_progress,games
+always inspect,baseline,1.0,1009.1,100
+always inspect,rush,0.0,625.01,100
+always inspect,stealth,1.0,1010.78,100
+always inspect,cautious,1.0,1006.82,100
+always inspect,stash_surge,0.0,551.98,100
+always strike,baseline,0.01,730.66,100
+always strike,rush,0.52,957.7,100
+always strike,stealth,0.0,634.76,100
+always strike,cautious,0.0,613.18,100
+always strike,stash_surge,0.0,590.78,100
+always blockade,baseline,1.0,1009.86,100
+always blockade,rush,1.0,1006.9,100
+always blockade,stealth,1.0,1009.38,100
+always blockade,cautious,1.0,1007.44,100
+always blockade,stash_surge,0.92,1011.37,100
+"heat rule (single A, High)",baseline,0.84,985.61,100
+"heat rule (single A, High)",rush,0.46,944.18,100
+"heat rule (single A, High)",stealth,0.78,984.56,100
+"heat rule (single A, High)",cautious,0.82,989.21,100
+"heat rule (single A, High)",stash_surge,0.0,693.64,100

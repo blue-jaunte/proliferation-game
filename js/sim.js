@@ -478,6 +478,9 @@
     const e = exposure(p), cap = p.site_cap > 0 ? p.site_cap : 0, hs = heatScale(p), val = stockValue(p);
     const obj = [[-v * I, 'beta'], [p.budget, 'mu']];
     for (let i = 1; i <= N; i++) obj.push([m[i - 1], `lam_${i}`]);
+    // Political/escalation cost of a strike to A, in B-payoff units (wargame/stage_game.py). With a
+    // cost the round is no longer zero-sum; the LP gives A's best commitment.
+    if (p.strike_cost) obj.push([p.strike_cost, 'PS']);
     if (cap) for (let i = 1; i <= N; i++) obj.push([cap, `nu_${i}`]);
     const rows = [];
     let k = 0;
@@ -824,7 +827,8 @@
     let best = 0, bestV = -Infinity;
     actions.forEach((a, k) => {
       const sc = scoreAction(p, mA, result, a);
-      if (sc.removed - sc.progress > bestV + 1e-9) { bestV = sc.removed - sc.progress; best = k; }
+      const val = sc.removed - sc.progress - (a.kind === 'facility' ? (p.strike_cost || 0) : 0);
+      if (val > bestV + 1e-9) { bestV = val; best = k; }
     });
     return { best, bestV };
   }
@@ -850,7 +854,7 @@
       if (best >= 0) cands.add(best);
     });
     cands.add(sample(ownProbs, makeRng((p.seed * 7 + t * 131 + 5) >>> 0)));
-    const base = Object.assign({}, p, { a_policy: 'heat', b_posture: p.rollout_model_b || (p.b_posture === 'llm' ? 'baseline' : p.b_posture) });
+    const base = Object.assign({}, p, { a_policy: p.rollout_base || 'heat', b_posture: p.rollout_model_b || (p.b_posture === 'llm' ? 'baseline' : p.b_posture) });
     const scores = [];
     const drawIdx = sample(ownProbs, makeRng((p.seed * 7 + t * 131 + 5) >>> 0));
     for (const idx of [...cands].sort((x, y) => x - y)) {
@@ -863,7 +867,8 @@
         });
         await stepSim(c, { forceIdx: idx });
         while (await stepSim(c)) { /* play out with the heat rule */ }
-        const cost = 1000 * (c.cum_p >= p.breakout_goal ? 1 : 0) + c.cum_p;
+        const nStrikes = p.strike_cost ? c.history.slice(t).filter((s) => s.strike).length : 0;
+        const cost = 1000 * (c.cum_p >= p.breakout_goal ? 1 : 0) + c.cum_p + (p.strike_cost || 0) * nStrikes;
         tot += cost;
         if (trace) {
           const first = c.history[t];
@@ -995,7 +1000,10 @@
       // Rollout (one step of policy iteration): score each mode's best target, and the heat
       // rule's own draw, by playing the rest of the game K times with the heat rule against
       // B's LP; play the candidate with the lowest average score (1000 x breakout + progress).
-      const r = await rolloutScores(sim, actions, policy === 'rollout_full' ? curr_m : m_hat, ownProbs, t);
+      // Base policy whose own draw is a candidate: the heat rule, or the one-round equilibrium
+      let baseProbs = ownProbs;
+      if (p.rollout_base === 'stage_eq') baseProbs = (await stageEquilibriumProbs(sim, actions, m_hat, t)).probs;
+      const r = await rolloutScores(sim, actions, policy === 'rollout_full' ? curr_m : m_hat, baseProbs, t);
       ownProbs = actions.map((_, k) => (k === r.best ? 1 : 0));
       policyInfo = { rollout: r.scores, full: policy === 'rollout_full' };
     } else if (policy === 'doctrine_inspect' || policy === 'doctrine_strike') {

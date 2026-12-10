@@ -31,8 +31,11 @@ def main():
     ap.add_argument('--round', type=int, default=7)
     ap.add_argument('--b_belief', default='bayes')
     ap.add_argument('--suffix', default='')
+    ap.add_argument('--budget', type=float, default=None)
+    ap.add_argument('--strike_cost', type=float, default=0.0)
     a = ap.parse_args()
-    g = E.new_game(dict(seed=a.seed, a_type=a.type, b_belief=a.b_belief))
+    extra = {} if a.budget is None else {'budget': a.budget}
+    g = E.new_game(dict(seed=a.seed, a_type=a.type, b_belief=a.b_belief, **extra))
     while g.t < a.round:
         E.step(g)
     p = g.params
@@ -49,7 +52,7 @@ def main():
         'Heat rule, High type': heat(p['phi_high']),
     }
     for name, mm in (('Equilibrium on heat estimate', m_hat), ('Equilibrium on true stock', g.m)):
-        sol = SG.solve_stage(p, mm, g.t)
+        sol = SG.solve_stage(p, mm, g.t, strike_cost=a.strike_cost)
         pols[name] = (sol.pi, sol.atk, sol.beta)
 
     # What B actually did this round (it plans against the heat rule)

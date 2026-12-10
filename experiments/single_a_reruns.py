@@ -28,6 +28,8 @@ from wargame.postures import POSTURES                              # noqa: E402
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'results')
 SINGLE = dict(a_type='H', b_belief='known')
+STRIKE_COST = 0.0
+SUFFIX = '_single'
 ROUNDS = (5, 10, 15, 20)
 B_MENU = ['baseline', 'rush', 'stealth', 'cautious', 'stash_surge']
 A_ROWS = ['always inspect', 'always strike', 'always blockade', 'heat rule (single A, High)']
@@ -55,7 +57,7 @@ def exploit_seed(seed):
             pi, atk = E.marginals(g.actions, pr)
             pols = {'heat rule (zeta 10)': (pi, atk, pr[-1])}
             for name, mm in (('equilibrium on heat estimate', m_hat), ('equilibrium on true stock', g.m)):
-                sol = SG.solve_stage(p, mm, g.t)
+                sol = SG.solve_stage(p, mm, g.t, strike_cost=STRIKE_COST)
                 pols[name] = (sol.pi, sol.atk, sol.beta)
             for name, (pi, atk, beta) in pols.items():
                 br = SG.b_best_response(p, g.m, g.t, pi, atk, beta, need=need)
@@ -78,7 +80,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--seeds', default='1-100')
     ap.add_argument('--workers', type=int, default=4)
+    ap.add_argument('--budget', type=float, default=None)
+    ap.add_argument('--strike_cost', type=float, default=0.0)
+    ap.add_argument('--suffix', default='_single')
     a = ap.parse_args()
+    global STRIKE_COST, SUFFIX
+    STRIKE_COST, SUFFIX = a.strike_cost, a.suffix
+    if a.budget is not None:
+        SINGLE['budget'] = a.budget
     seeds = parse_range(a.seeds)
     with Pool(a.workers) as pool:
         ex = [r for rows in pool.map(exploit_seed, seeds) for r in rows]
@@ -96,13 +105,13 @@ def main():
         L.append(f'| {pol} | ' + ' | '.join(cells_t) + ' |')
     n = {t: len([r for r in ex if r['policy'] == pols[0] and r['round'] == t and r['cap_slack']]) for t in ROUNDS}
     L.append(f'\nStates per round: {n}')
-    open(os.path.join(OUT, 'exploitability_single.md'), 'w').write('\n'.join(L) + '\n')
+    open(os.path.join(OUT, f'exploitability{SUFFIX}.md'), 'w').write('\n'.join(L) + '\n')
     print('\n'.join(L))
 
     P = np.zeros((4, 5)); prog = np.zeros((4, 5))
     for i, j, b, c in cells:
         P[i, j] += b / len(seeds); prog[i, j] += c / len(seeds)
-    with open(os.path.join(OUT, 'fp_doctrine_single.csv'), 'w', newline='') as fh:
+    with open(os.path.join(OUT, f'fp_doctrine{SUFFIX}.csv'), 'w', newline='') as fh:
         w = csv.writer(fh)
         w.writerow(['a_policy', 'b_posture', 'breakout_rate', 'mean_progress', 'games'])
         for i in range(4):
@@ -125,7 +134,7 @@ def main():
         h = fictitious_play(P, 20000, ia, ib)
         g = h['gap']
         L.append(f"| {lab} | {100 * g[9]:.1f} | {100 * g[99]:.1f} | {100 * g[999]:.1f} | {100 * g[-1]:.2f} | {fm(h['x'][-1], A_ROWS)} | {fm(h['y'][-1], B_MENU)} |")
-    open(os.path.join(OUT, 'fp_doctrine_single.md'), 'w').write('\n'.join(L) + '\n')
+    open(os.path.join(OUT, f'fp_doctrine{SUFFIX}.md'), 'w').write('\n'.join(L) + '\n')
     print('\n'.join(L))
 
 

@@ -11,11 +11,18 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from wargame.fictitious_play import fictitious_play, minimax      # noqa: E402
 
 R = os.path.join(os.path.dirname(__file__), '..', 'results')
-rows = list(csv.DictReader(open(os.path.join(R, 'fp_matrix.csv'))))
-P = np.zeros((9, 5))
-for r in rows:
-    P[int(r['i']), int(r['j'])] = float(r['breakout_rate'])
-Q = P[[6, 7, 8, 1]]
+# Optional: python experiments/fp_plot.py <suffix> reads results/fp_doctrine<suffix>.csv (4 x 5,
+# the single-A doctrine menu) and writes results/fp_convergence<suffix>.png
+SUFFIX = sys.argv[1] if len(sys.argv) > 1 else ''
+if SUFFIX:
+    rows = list(csv.DictReader(open(os.path.join(R, f'fp_doctrine{SUFFIX}.csv'))))
+    Q = np.array([float(r['breakout_rate']) for r in rows]).reshape(4, 5)
+else:
+    rows = list(csv.DictReader(open(os.path.join(R, 'fp_matrix.csv'))))
+    P = np.zeros((9, 5))
+    for r in rows:
+        P[int(r['i']), int(r['j'])] = float(r['breakout_rate'])
+    Q = P[[6, 7, 8, 1]]
 v, x, y = minimax(Q)
 rng = np.random.default_rng(2026)
 for _ in range(2):          # the doctrine menu is first in the experiment, so its starts come first
@@ -45,6 +52,6 @@ axes[2].set_yscale('log')
 axes[0].legend(frameon=False, fontsize=8)
 fig.suptitle(f'Fictitious play on the doctrine menu: five starting histories, one equilibrium (value {100 * v:.1f} breakouts per 100)')
 fig.tight_layout()
-fig.savefig(os.path.join(R, 'fp_convergence.png'), dpi=160)
+fig.savefig(os.path.join(R, f'fp_convergence{SUFFIX}.png'), dpi=160)
 print('value', v, 'x', x.round(3), 'y', y.round(3))
 print('Q', (Q * 100).round(0).tolist())
