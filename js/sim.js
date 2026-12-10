@@ -863,12 +863,14 @@
       for (let k = 0; k < K; k++) {
         const c = Object.assign({}, sim, {
           params: base, curr_m: m0.slice(), curr_h: sim.curr_h.slice(), history: sim.history.slice(),
-          beliefW: sim.beliefW && sim.beliefW.slice(), auditObs: sim.auditObs.slice(), auditRng: makeRng(3), rng: makeRng((p.seed * 1000003 + t * 1009 + k * 17 + idx) >>> 0),
+          beliefW: sim.beliefW && sim.beliefW.slice(), auditObs: sim.auditObs.slice(), auditRng: makeRng(3), rng: makeRng((p.seed * 1000003 + t * 1009 + k * 17 + (p.rollout_crn ? 0 : idx)) >>> 0),
         });
         await stepSim(c, { forceIdx: idx });
         while (await stepSim(c)) { /* play out with the heat rule */ }
         const nStrikes = p.strike_cost ? c.history.slice(t).filter((s) => s.strike).length : 0;
-        const cost = 1000 * (c.cum_p >= p.breakout_goal ? 1 : 0) + c.cum_p + (p.strike_cost || 0) * nStrikes;
+        // Optional: an earlier breakout is worse (rollout_time_penalty per round of the game left)
+        const early = c.cum_p >= p.breakout_goal && p.rollout_time_penalty ? p.rollout_time_penalty * (p.rounds - (c.end_round || p.rounds)) : 0;
+        const cost = 1000 * (c.cum_p >= p.breakout_goal ? 1 : 0) + c.cum_p + (p.strike_cost || 0) * nStrikes + early;
         tot += cost;
         if (trace) {
           const first = c.history[t];
