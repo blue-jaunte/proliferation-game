@@ -1,0 +1,31 @@
+a_policy,b_posture,cost,breakout_rate,mean_progress,strikes,games
+always inspect,baseline,2009.1,1.0,1009.1,0.0,100
+always inspect,rush,625.01,0.0,625.01,0.0,100
+always inspect,stealth,2010.78,1.0,1010.78,0.0,100
+always inspect,cautious,2006.82,1.0,1006.82,0.0,100
+always inspect,stash_surge,551.98,0.0,551.98,0.0,100
+strike if heat > 40,baseline,2356.66,0.99,1009.66,3.57,100
+strike if heat > 40,rush,782.0,0.0,641.0,1.41,100
+strike if heat > 40,stealth,2273.32,0.91,1003.32,3.6,100
+strike if heat > 40,cautious,2301.37,0.94,1006.37,3.55,100
+strike if heat > 40,stash_surge,927.37,0.0,611.37,3.16,100
+strike if heat > 80,baseline,2143.22,1.0,1008.22,1.35,100
+strike if heat > 80,rush,625.01,0.0,625.01,0.0,100
+strike if heat > 80,stealth,2138.18,0.97,1009.18,1.59,100
+strike if heat > 80,cautious,2128.48,1.0,1008.48,1.2,100
+strike if heat > 80,stash_surge,576.03,0.0,553.03,0.23,100
+always blockade,baseline,2009.86,1.0,1009.86,0.0,100
+always blockade,rush,2006.9,1.0,1006.9,0.0,100
+always blockade,stealth,2009.38,1.0,1009.38,0.0,100
+always blockade,cautious,2007.44,1.0,1007.44,0.0,100
+always blockade,stash_surge,1931.37,0.92,1011.37,0.0,100
+heat rule,baseline,2280.61,0.84,985.61,4.55,100
+heat rule,rush,1859.18,0.46,944.18,4.55,100
+heat rule,stealth,2268.56,0.78,984.56,5.04,100
+heat rule,cautious,2308.21,0.82,989.21,4.99,100
+heat rule,stash_surge,1211.64,0.0,693.64,5.18,100
+one-round equilibrium,baseline,1306.36,0.33,932.36,0.44,100
+one-round equilibrium,rush,1249.05,0.31,899.05,0.4,100
+one-round equilibrium,stealth,1201.49,0.21,917.49,0.74,100
+one-round equilibrium,cautious,1230.4,0.24,917.4,0.73,100
+one-round equilibrium,stash_surge,869.97,0.03,757.97,0.82,100
