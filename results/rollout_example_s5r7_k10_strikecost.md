@@ -1,6 +1,6 @@
 # Rollout example (strike cost): seed 5, round 7, K = 10
 
-Settings: single A (heat rule, phi 0.7), B knows A's rule, budget 100, strike cost 100. A's heat rule picks a mode, then rollout tries that mode's best action and plays K = 10 futures for each, with the heat rule afterwards.
+Settings: single A (heat rule, phi 0.7), B knows A's rule, budget 100, strike cost 100. Rollout scores the best action of each mode (inspect, strike, blockade) by playing K = 10 futures after it, with the heat rule afterwards.
 Cost of one future: 1000 x breakout + B's final progress + 100 x A's strikes from round 7 on. Q-hat is the average over the 10 futures (lower is better for A).
 
 State at round 7: B's progress so far 376.4.
